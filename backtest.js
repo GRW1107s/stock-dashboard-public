@@ -2207,8 +2207,8 @@
         state.defs[state.mode].forEach(function (def, di) {
           var row = document.createElement("div");
           row.className = "bt-regime-assign-row";
+          row.style.justifyContent = "space-between";
           row.innerHTML = '<span class="bt-regime-assign-name">' + esc(names[di]) + '</span>' +
-            '<span class="bt-regime-assign-sum">' + esc(trendSummary(def)) + '</span>' +
             '<span class="bt-regime-assign-arrow">→</span>' +
             '<strong>' + (fixedBuyGroup(di) === "trend" ? "順張り（固定）" : fixedBuyGroup(di) === "reversal" ? "逆張り（固定）" : "新規買いなし") + '</strong>';
           assignEl.appendChild(row);
