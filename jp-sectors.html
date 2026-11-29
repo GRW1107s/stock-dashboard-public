@@ -301,7 +301,8 @@ div.rank-entry.ind-jump:hover{background:#eef4fc}
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="smaGc25_75" aria-label="条件を有効化"></span><span class="bt-item-text">25MA＞75MA</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="emaCross9_21" aria-label="条件を有効化"></span><span class="bt-item-text">9EMA＞21EMA</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="macdCross" aria-label="条件を有効化"></span><span class="bt-item-text">MACDがシグナル線より上</span></div>
-<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="breakout" aria-label="条件を有効化"></span><span class="bt-item-text"><select class="bt-select" data-bt-num="breakoutDays" aria-label="ブレイクアウトの日数"><option value="20" selected>20</option><option value="60">60</option><option value="120">120</option><option value="252">252</option></select>日来高値更新</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="highRenew3" aria-label="条件を有効化"></span><span class="bt-item-text">3日来高値更新</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="highRenew5" aria-label="条件を有効化"></span><span class="bt-item-text">5日来高値更新</span></div>
 <p class="bt-group">押し目買い</p>
 
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="trendlineLower" aria-label="条件を有効化"></span><span class="bt-item-text">トレンドライン下限（Pivot <select class="bt-select" data-bt-num="pbTrendPivot" aria-label="トレンドライン下限 Pivot"><option value="3">3</option><option value="5">5</option><option value="10" selected>10</option><option value="15">15</option><option value="20">20</option></select>、許容幅 <select class="bt-select" data-bt-num="pbTrendTol" aria-label="トレンドライン下限 許容幅"><option value="0">0</option><option value="0.5">0.5</option><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option></select>%）</span></div>
@@ -327,6 +328,7 @@ div.rank-entry.ind-jump:hover{background:#eef4fc}
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="bollinger2" aria-label="条件を有効化"></span><span class="bt-item-text">ボリンジャーバンド（20日）−2σ以下</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="bollinger25" aria-label="条件を有効化"></span><span class="bt-item-text">ボリンジャーバンド（20日）−2.5σ以下</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="bollinger3" aria-label="条件を有効化"></span><span class="bt-item-text">ボリンジャーバンド（20日）−3σ以下</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="highRenew252" aria-label="条件を有効化"></span><span class="bt-item-text">252日来高値更新</span></div>
 <p class="bt-group bt-group-parent">補助</p>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="vol15" aria-label="条件を有効化"></span><span class="bt-item-text">出来高(20)が1.5倍以上</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="vol20" aria-label="条件を有効化"></span><span class="bt-item-text">出来高(20)が2.0倍以上</span></div>
@@ -1187,5 +1189,5 @@ document.addEventListener('click',function(e){
  }
 });
 </script>
-<script src="./backtest.js?v=20261129highlabel" defer></script>
+<script src="./backtest.js?v=20261129highrenew" defer></script>
 </body></html>
