@@ -1214,13 +1214,14 @@
         var head = block.querySelector(".bt-block-head");
         if (!head) return;
         var kind = block.classList.contains("screen") ? "screen" : block.classList.contains("buy") ? "buy" : "sell";
-        var btn = makeBtn(!!saved["b:" + kind]);
+        var blockKey = "b:" + (block.dataset.signalBlock || kind);
+        var btn = makeBtn(!!saved[blockKey]);
         function apply() {
-          var closed = !!saved["b:" + kind];
+          var closed = !!saved[blockKey];
           btn.textContent = closed ? "＋" : "−";
           block.classList.toggle("bt-closed", closed);
         }
-        btn.addEventListener("click", function () { saved["b:" + kind] = !saved["b:" + kind]; persist(); apply(); });
+        btn.addEventListener("click", function () { saved[blockKey] = !saved[blockKey]; persist(); apply(); });
         head.insertBefore(btn, head.firstChild);
         apply();
       });
@@ -1399,6 +1400,7 @@
       var fb = panel.querySelector('.bt-formula[data-formula="buy"]');
       var fs = panel.querySelector('.bt-formula[data-formula="sell"]');
       var bb = panel.querySelector(".bt-block.buy"), bs = panel.querySelector(".bt-block.sell");
+       if (panel.querySelector(".bt-signal-grid")) { if (fb) fb.style.marginTop = "0"; if (fs) fs.style.marginTop = "0"; return; }
       if (!fb || !fs || !bb || !bs) return;
       fb.style.marginTop = "10px"; fs.style.marginTop = "10px";
       if (Math.abs(bb.getBoundingClientRect().top - bs.getBoundingClientRect().top) > 2) return;
@@ -1798,8 +1800,10 @@
       var buyHead = panel.querySelector(".bt-block.buy .bt-block-head h3");
       var sellHead = panel.querySelector(".bt-block.sell .bt-block-head h3");
       function paintTabs() {
-        if (buyHead) buyHead.textContent = "買いシグナル（戦略" + (active + 1) + "）";
-        if (sellHead) sellHead.textContent = "売りシグナル（戦略" + (active + 1) + "）";
+        if (!panel.querySelector(".bt-signal-grid")) {
+          if (buyHead) buyHead.textContent = "買いシグナル（戦略" + (active + 1) + "）";
+          if (sellHead) sellHead.textContent = "売りシグナル（戦略" + (active + 1) + "）";
+        }
         if (tabsEl) Array.from(tabsEl.children).forEach(function (el, i) { el.classList.toggle("active", i === active); });
       }
       if (tabsEl) {
