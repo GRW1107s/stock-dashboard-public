@@ -1151,6 +1151,7 @@
         if (/^emaCross\d+_\d+$/.test(v)) return "emaCross";
         if (/^emaCrossDn\d+_\d+$/.test(v)) return "emaCrossDn";
         if (/^priceMa\d+$/.test(v)) return "priceMa";
+        if (v === "rsiLe25" || v === "rsiLe30") return "rsiBuy";
         return null;
       }
       var kids = Array.from(block.children);
