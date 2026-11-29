@@ -530,29 +530,44 @@
       }return out;
     });
   }
-  function stageFourRows(rows, legacyStages) {
-    var closes=rows.map(function(r){return +r[4];}), highs=rows.map(function(r){return +r[2];}), vols=rows.map(function(r){return r[5]==null?NaN:+r[5];});
+  function stageFourRows(rows) {
+    var closes=rows.map(function(r){return +r[4];}), highs=rows.map(function(r){return +r[2];}), lows=rows.map(function(r){return +r[3];}), vols=rows.map(function(r){return r[5]==null?NaN:+r[5];});
     var sum=0, ma=closes.map(function(v,i){sum+=v-(i>=200?closes[i-200]:0);return i>=199?sum/200:null;});
-    var stage=-1, resistance=null;
+    var stage=-1, resistance=null, support=null;
+    function addRange(i) {
+      if(Number.isFinite(highs[i])&&highs[i]>0)resistance=resistance===null?highs[i]:Math.max(resistance,highs[i]);
+      if(Number.isFinite(lows[i])&&lows[i]>0)support=support===null?lows[i]:Math.min(support,lows[i]);
+    }
+    function enter(next,i) {
+      stage=next;resistance=null;support=null;
+      if(stage===0||stage===2)addRange(i);
+      return stage;
+    }
     return closes.map(function(c,i){
       if(i<109)return -1;
-      var maOk=i>=209&&ma[i]!=null&&ma[i-10]!=null&&ma[i]>ma[i-10]&&c>ma[i];
+      if(i<209){if(stage!==0)return enter(0,i);addRange(i);return stage;}
+      var rising=ma[i]>ma[i-10], falling=ma[i]<ma[i-10];
+      var maOk=rising&&c>ma[i], maDown=falling&&c<ma[i];
+      // Initialization: no preceding Stage3 is known when the 200MA slope first becomes available.
+      if(i===209&&maDown)return enter(3,i);
       if(stage===0&&maOk&&resistance!==null&&c>resistance&&closes[i-1]<=resistance){
         var total=0, valid=i>=20;
         if(valid)for(var j=i-20;j<i;j++){if(!Number.isFinite(vols[j])||vols[j]<0){valid=false;break;}total+=vols[j];}
         var avg=total/20;
-        if(valid&&avg>0&&Number.isFinite(vols[i])&&vols[i]>=avg*1.5){stage=1;return stage;}
+        if(valid&&avg>0&&Number.isFinite(vols[i])&&vols[i]>=avg*1.5)return enter(1,i);
       }
-      if(legacyStages[i]===3){stage=3;resistance=null;return stage;}
-      if(stage===1||stage===2){stage=maOk?1:2;return stage;}
-      if(stage!==0){stage=0;resistance=null;}
-      // Only completed Stage1 sessions contribute to the next day's resistance.
-      if(Number.isFinite(highs[i])&&highs[i]>0)resistance=resistance===null?highs[i]:Math.max(resistance,highs[i]);
-      return stage;
+      // A failed Stage1 base can resume the previous decline, using its own support.
+      if((stage===2||stage===0)&&maDown&&support!==null&&c<support&&closes[i-1]>=support)return enter(3,i);
+      if(stage===3)return maDown?stage:enter(0,i);
+      if(stage===1)return maOk?stage:enter(2,i);
+      if(stage===2&&maOk)return enter(1,i);
+      if(stage===0||stage===2){addRange(i);return stage;}
+      return enter(0,i);
     });
   }
 
   function scoreTrendRows(rows, settings, mode) {
+    if(mode === "4") return stageFourRows(rows);
     var p = settings || {}, n = rows.length;
     function num(k, fallback, max) { var v = Number(p[k]); return Number.isFinite(v) && v >= 1 ? Math.min(max, Math.floor(v)) : fallback; }
     var lengths = trendMaLengths(p);
@@ -573,9 +588,9 @@
       if(direction)last=direction;
       if(mode==="2")return direction===1?0:direction===-1?1:last===1?0:last===-1?1:-1;
       if(mode==="3")return direction===1?0:direction===-1?2:1;
-      return direction===1?1:direction===-1?3:last===-1?0:last===1?2:-1;
+      return -1;
     });
-    return mode === "4" ? stageFourRows(rows, scored) : scored;
+    return scored;
   }
 
   function runBacktest(rows, cfg) {
@@ -2125,7 +2140,7 @@
         scoreControls.style.gap="8px 14px";
         cardsEl.style.gridTemplateColumns = "repeat(" + (TREND_NAMES[state.mode].length + 1) + ", minmax(0, 1fr))";
         var p = state.scoreSettings;
-        scoreControls.innerHTML='<span>移動平均線 MA 20/50/100（固定）'+(state.mode==="4"?'・Stage2は200MA':'')+'</span><span class="bt-res-note">Pivot 10（固定）</span>';
+        scoreControls.innerHTML=state.mode==="4"?'<span>200MA（固定）</span><span class="bt-res-note">傾き：10日前比（固定）</span>':'<span>移動平均線 MA 20/50/100（固定）</span><span class="bt-res-note">Pivot 10（固定）</span>';
         var ma="MA", periods=trendMaLengths(p);
         var names=TREND_NAMES[state.mode];
         names.forEach(function(name,di){
@@ -2133,8 +2148,9 @@
           var down=di===names.length-1;
           var card=document.createElement("div");card.className="bt-regime-card";
           var h='<div class="bt-regime-card-head"><strong>'+esc(name)+'</strong>';
-          var stage2=state.mode==="4"&&di===1;
+          var stage2=state.mode==="4"&&di===1, stage4=state.mode==="4"&&di===3;
           if(stage2) h+='<span>4 / 4 条件（固定）</span>';
+          else if(stage4) h+='<span>3 / 3 条件（固定）</span>';
           else if(up||down) h+='<span>組み合わせ <label>'+(down&&state.mode==="3"?'<strong>3</strong>':scoreInput(up?"upThreshold":"downThreshold",10))+' / 10 条件以上'+(down&&state.mode==="3"?"（固定）":"")+'</label></span>';
           h+='</div><div class="bt-regime-items">';
           function group(title,items,checked){
@@ -2146,6 +2162,10 @@
             group("Stage2への移行条件",["200MAが上向き","株価＞200MA","Stage1の抵抗線をブレイクアウト","ブレイクアウト時の出来高増加"]);
             h+='<div class="bt-res-note">全条件必須。傾き：10日前比。抵抗線：Stage1の直前日までの最高値。出来高：直前20日平均の1.5倍以上。</div>';
             h+='<div class="bt-res-note">移行後は200MAの2条件で継続判定。Stage4条件で下落へ移行。</div>';
+          }else if(stage4){
+            group("Stage4への移行条件",["200MAが下向き","株価＜200MA","Stage3の支持線を下抜け"]);
+            h+='<div class="bt-res-note">全条件必須。傾き：10日前比。支持線：Stage3の直前日までの最安値。出来高条件なし。</div>';
+            h+='<div class="bt-res-note">Stage1からの下落再開はStage1の支持線を使用。初回200MA傾き確定時はMAの2条件で初期判定。移行後はMAの2条件で継続。</div>';
           }else if(up||down){
             var op=up?"＞":"＜", slope=up?"上向き":"下向き";
             ["MA"].forEach(function(kind){
@@ -2158,7 +2178,7 @@
             h+='<div class="bt-res-note">反対方向より高得点。傾き：3・5・10日前比（固定）</div>';
           }else{
             h+='<div class="bt-regime-group">移行条件</div>';
-            group("移行条件",state.mode==="3"?["上昇・下落の確定条件をいずれも満たさない"]:di===0?["Stage2未成立・Stage4条件未成立","抵抗線をStage1期間中の高値で更新"]:["Stage2成立後に200MAの上向きまたは株価＞200MAを満たさない","Stage4条件未成立"]);
+            group("移行条件",state.mode==="3"?["上昇・下落の確定条件をいずれも満たさない"]:di===0?["Stage2未成立・Stage4条件未成立","抵抗線・支持線をStage1期間中の高値・安値で更新"]:["Stage2成立後に200MAの上向きまたは株価＞200MAを満たさない","Stage4条件未成立"]);
           }
           card.innerHTML=h+'</div>';cardsEl.appendChild(card);
         });
@@ -2168,6 +2188,7 @@
         var i=state.defs[state.mode].indexOf(def), p=state.scoreSettings;
         var up=state.mode==="4"?i===1:i===0;
         if(state.mode==="4"&&i===1)return "200MA上向き・株価＞200MA・抵抗線突破・出来高増加（4/4）";
+        if(state.mode==="4"&&i===3)return "200MA下向き・株価＜200MA・支持線下抜け（3/3）";
         if(up||i===state.defs[state.mode].length-1) return "MA "+trendMaLengths(p).join("/")+" "+(up?"上昇":"下落")+" "+(up?p.upThreshold:state.mode==="3"?3:p.downThreshold)+"/10以上";
         return state.mode==="3"?"上昇・下落未確定":i===0?"Stage2未成立・Stage4条件未成立":"Stage2成立後に200MA条件が崩れる";
       }
