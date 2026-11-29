@@ -93,6 +93,8 @@
 .page-tabs a:first-child{margin-left:0}
 .page-tabs a[aria-current="page"]{position:relative;z-index:1}
 
+
+.bt-grid.bt-signal-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.bt-signal-grid>.bt-formula{grid-column:1/-1;min-width:0;margin:0}.bt-signal-grid>.bt-block{min-width:0}.bt-signal-grid .bt-item{max-width:100%;white-space:normal}.bt-signal-grid .bt-fam{flex:1 1 100%}@media(max-width:800px){.bt-grid.bt-signal-grid{grid-template-columns:minmax(0,1fr)}}
 </style><link rel="stylesheet" href="./dashboard-nav.css?v=20261106inset30"><link rel="stylesheet" href="./sector-screener.css?v=20261119tgt"><script src="./dashboard-nav.js?v=20261128resultsrestore" defer></script><script src="./asof-date.js?v=20261118asof" defer></script><script src="./industry-ja.js?v=20261117gics" defer></script><script src="./us-industry-panels.js?v=20261125rk" defer></script><script src="./sector-column-filter.js?v=20261119qoq" defer></script><script src="./sector-screener.js?v=20261125us30" defer></script></head><body><main><nav class="page-tabs" aria-label="ページ切り替え"><a href="./index.html">市場概況</a><a href="./jp-sectors.html">日本株</a><a href="./sectors.html" aria-current="page">米国株</a><a href="./semiconductors.html">日経半導体</a><a href="./us-semiconductors.html">米国半導体</a><a href="./us-anomalies.html">米国アノマリー</a><a href="./jp-themes.html">日本株テーマ投資</a></nav>
 <h1>S&P500 11セクター 日次観測</h1><p class="sub">11セクターETFの騰落率・出来高増減率・判定</p>
 <div class="guide"><span class="dot buy">✓</span> 買い集め：上昇＋出来高増加　 <span class="dot sell">×</span> 売り抜け：−0.20%以下＋出来高増加　 <span class="ftd">FTD</span> 反発試行4日目以降に+1.25%以上＋出来高増加<br><span class="muted">「強さ」はETFの当日騰落率−SPYの当日騰落率（％ポイント）。判定はETFの出来高を使用した独自の簡易指標で、セクター全銘柄への資金流入を直接測定するものではありません。<br>※ IBD公式判定の完全再現ではなく、Stalling Dayは含みません。</span><div class="dd-expiry-note" aria-label="DDの失効条件"><strong>DD失効条件</strong> ① 発生日から25取引日が経過 ② DD当日の終値から5%以上上昇。どちらかに該当すると有効DD件数から除外します。</div></div>
@@ -282,10 +284,9 @@
 </div>
 <div class="bt-main">
 <div class="bt-strat-tabs" id="bt-strat-tabs"></div>
-<div class="bt-grid">
-<div class="bt-block buy">
-<div class="bt-block-head"><h3>買いシグナル</h3><button type="button" class="bt-clear" data-bt-clear="buy">すべて外す</button></div>
-<p class="bt-group bt-group-parent">順張り</p>
+<div class="bt-grid bt-signal-grid">
+<div class="bt-block buy" data-signal-block="buy-trend">
+<div class="bt-block-head"><h3>買いシグナル（順張り）</h3><button type="button" class="bt-clear" data-bt-clear="buy">すべて外す</button></div>
 <p class="bt-group">ブレイクアウト</p>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="emaCross9_21" aria-label="条件を有効化"></span><span class="bt-item-text">9EMA＞21EMA</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="macdCross" aria-label="条件を有効化"></span><span class="bt-item-text">MACDがシグナル線より上</span></div>
@@ -300,7 +301,9 @@
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="sigmaPullback" aria-label="条件を有効化"></span><span class="bt-item-text">標準偏差による押し目（期間 <select class="bt-select" data-bt-num="pbSigmaDays" aria-label="標準偏差による押し目 期間"><option value="20">20</option><option value="60" selected>60</option><option value="252">252</option></select>日、下落 <select class="bt-select" data-bt-num="pbSigma" aria-label="標準偏差による押し目 下落"><option value="1">1</option><option value="1.5" selected>1.5</option><option value="2">2</option><option value="2.5">2.5</option><option value="3">3</option></select>σ以上）</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="atrPullback" aria-label="条件を有効化"></span><span class="bt-item-text">ATR押し目（ATR <select class="bt-select" data-bt-num="pbATRDays" aria-label="ATR押し目 ATR"><option value="10">10</option><option value="14" selected>14</option><option value="20">20</option></select>日、高値期間 <select class="bt-select" data-bt-num="pbATRHigh" aria-label="ATR押し目 高値期間"><option value="10">10</option><option value="20" selected>20</option><option value="50">50</option></select>日、下落 <select class="bt-select" data-bt-num="pbATRMult" aria-label="ATR押し目 下落"><option value="1">1</option><option value="1.5">1.5</option><option value="2" selected>2</option><option value="2.5">2.5</option><option value="3">3</option></select>ATR以上）</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="breakoutRetest" aria-label="条件を有効化"></span><span class="bt-item-text">ブレイクアウト後の押し目（高値期間 <select class="bt-select" data-bt-num="pbBreakDays" aria-label="ブレイクアウト後の押し目 高値期間"><option value="10">10</option><option value="20" selected>20</option><option value="50">50</option><option value="60">60</option><option value="120">120</option></select>日、突破後 <select class="bt-select" data-bt-num="pbBreakAge" aria-label="ブレイクアウト後の押し目 突破後"><option value="5">5</option><option value="10" selected>10</option><option value="20">20</option><option value="30">30</option></select>日以内、許容幅 <select class="bt-select" data-bt-num="pbBreakTol" aria-label="ブレイクアウト後の押し目 許容幅"><option value="0">0</option><option value="0.5">0.5</option><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option></select>%）</span></div>
-<p class="bt-group bt-group-parent">逆張り</p>
+</div>
+<div class="bt-block buy" data-signal-block="buy-reversal">
+<div class="bt-block-head"><h3>買いシグナル（逆張り）</h3><button type="button" class="bt-clear" data-bt-clear="buy">すべて外す</button></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="rsi2Le2" aria-label="条件を有効化"></span><span class="bt-item-text">RSI（2日）が2以下</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="rsi2Le5" aria-label="条件を有効化"></span><span class="bt-item-text">RSI（2日）が5以下</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="rsiLe25" aria-label="条件を有効化"></span><span class="bt-item-text">RSI（14日）が25以下</span></div>
@@ -310,13 +313,12 @@
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="bollinger2" aria-label="条件を有効化"></span><span class="bt-item-text">ボリンジャーバンド（20日）−2σ以下</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="bollinger25" aria-label="条件を有効化"></span><span class="bt-item-text">ボリンジャーバンド（20日）−2.5σ以下</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="bollinger3" aria-label="条件を有効化"></span><span class="bt-item-text">ボリンジャーバンド（20日）−3σ以下</span></div>
-<p class="bt-group bt-group-parent">補助</p>
+<p class="bt-group bt-group-parent">補助（買い共通）</p>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="vol15" aria-label="条件を有効化"></span><span class="bt-item-text">出来高が20日平均の1.5倍以上</span></div>
-<div class="bt-formula" data-formula="buy"><div class="bt-formula-head">論理式（買い）<span class="bt-formula-state"></span></div><div class="bt-formula-chips"></div><div class="bt-formula-tools"><button type="button" data-fop="and">AND</button><button type="button" data-fop="or">OR</button><button type="button" data-fop="(">(</button><button type="button" data-fop=")">)</button><button type="button" data-fop="del">← 消す</button><button type="button" data-fop="clear">クリア</button></div></div>
 </div>
-<div class="bt-block sell">
-<div class="bt-block-head"><h3>売りシグナル</h3><button type="button" class="bt-clear" data-bt-clear="sell">すべて外す</button></div>
-<p class="bt-group bt-group-parent">利確</p>
+<div class="bt-formula" data-formula="buy"><div class="bt-formula-head">論理式（買い）<span class="bt-formula-state"></span></div><div class="bt-formula-chips"></div><div class="bt-formula-tools"><button type="button" data-fop="and">AND</button><button type="button" data-fop="or">OR</button><button type="button" data-fop="(">(</button><button type="button" data-fop=")">)</button><button type="button" data-fop="del">← 消す</button><button type="button" data-fop="clear">クリア</button></div></div>
+<div class="bt-block sell" data-signal-block="sell-profit">
+<div class="bt-block-head"><h3>売りシグナル（利確）</h3><button type="button" class="bt-clear" data-bt-clear="sell">すべて外す</button></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="takeProfit" aria-label="条件を有効化"></span><span class="bt-item-text">買値から<select class="bt-select" data-bt-num="profitPct" aria-label="利確の上昇率"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10" selected>10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option></select>%上昇</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="rsiLe" aria-label="条件を有効化"></span><span class="bt-item-text">RSI（14日）が<select class="bt-select" data-bt-num="rsiSell" aria-label="売りのRSI閾値"><option value="75">75</option><option value="80" selected>80</option><option value="85">85</option></select>以上</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="bollingerUp" aria-label="条件を有効化"></span><span class="bt-item-text">終値がボリンジャーバンド上限（20日、+<select class="bt-select" data-bt-num="bollSellSigma" aria-label="ボリンジャーバンドのσ"><option value="1.5">1.5</option><option value="2" selected>2</option><option value="2.5">2.5</option><option value="3">3</option></select>σ）以上</span></div>
@@ -324,15 +326,17 @@
 <p class="bt-group">天井警戒</p>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="rsiDivDn" aria-label="条件を有効化"></span><span class="bt-item-text">RSI弱気のダイバージェンス</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="adlDivDn" aria-label="条件を有効化"></span><span class="bt-item-text">ADL弱気のダイバージェンス</span></div>
-<p class="bt-group bt-group-parent">損切り</p>
+</div>
+<div class="bt-block sell" data-signal-block="sell-stop">
+<div class="bt-block-head"><h3>売りシグナル（損切り）</h3><button type="button" class="bt-clear" data-bt-clear="sell">すべて外す</button></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="emaCrossDn9_21" aria-label="条件を有効化"></span><span class="bt-item-text">9EMA＜21EMA</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="emaCrossDn21_50" aria-label="条件を有効化"></span><span class="bt-item-text">21EMA＜50EMA</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="ma50" checked aria-label="条件を有効化"></span><span class="bt-item-text">株価が<select class="bt-select" data-bt-num="maSellDays" aria-label="売りの移動平均日数"><option value="20">20</option><option value="50" selected>50</option><option value="200">200</option></select>日移動平均を下回る</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="high25" aria-label="条件を有効化"></span><span class="bt-item-text">52週高値から<select class="bt-select" data-bt-num="highPct" aria-label="52週高値からの下落率"><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="20" selected>20</option></select>%以上下落</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="dropPct" aria-label="条件を有効化"></span><span class="bt-item-text">前日終値から<select class="bt-select" data-bt-num="dropSell" aria-label="前日終値からの下落率"><option value="3">3</option><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>%以上下落</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="loss8" checked aria-label="条件を有効化"></span><span class="bt-item-text">買値から<select class="bt-select" data-bt-num="lossPct" aria-label="買値からの下落率"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8" selected>8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option></select>%下落</span></div>
-<div class="bt-formula" data-formula="sell"><div class="bt-formula-head">論理式（売り）<span class="bt-formula-state"></span></div><div class="bt-formula-chips"></div><div class="bt-formula-tools"><button type="button" data-fop="and">AND</button><button type="button" data-fop="or">OR</button><button type="button" data-fop="(">(</button><button type="button" data-fop=")">)</button><button type="button" data-fop="del">← 消す</button><button type="button" data-fop="clear">クリア</button></div></div>
 </div>
+<div class="bt-formula" data-formula="sell"><div class="bt-formula-head">論理式（売り）<span class="bt-formula-state"></span></div><div class="bt-formula-chips"></div><div class="bt-formula-tools"><button type="button" data-fop="and">AND</button><button type="button" data-fop="or">OR</button><button type="button" data-fop="(">(</button><button type="button" data-fop=")">)</button><button type="button" data-fop="del">← 消す</button><button type="button" data-fop="clear">クリア</button></div></div>
 </div>
 </div>
 <p class="bt-summary" id="bt-summary"></p>
@@ -461,7 +465,8 @@
     });
   });
   panel.querySelectorAll('[data-bt-clear]').forEach(btn=>btn.addEventListener('click',()=>{
-    boxes.filter(b=>b.dataset.bt===btn.dataset.btClear).forEach(b=>{b.checked=false;});
+    const block=btn.closest('[data-signal-block]');
+    boxes.filter(b=>b.dataset.bt===btn.dataset.btClear&&(!block||block.contains(b))).forEach(b=>{if(b.checked){b.checked=false;b.dispatchEvent(new Event('change',{bubbles:true}));}});
     save();
   }));
   save();
@@ -690,6 +695,6 @@ document.addEventListener('click',function(e){
   },250);
  }
 });
-</script><script src="./backtest.js?v=20261129bbchecks" defer></script>
+</script><script src="./backtest.js?v=20261129fourblocks" defer></script>
 <script src="./backtest-results.js?v=20261128restore" defer></script>
 </body></html>
