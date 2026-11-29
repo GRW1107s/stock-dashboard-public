@@ -2072,8 +2072,8 @@
       var targets = MARKET === "us"
         ? [["sp500", "S&P500"], ["nasdaq100", "NASDAQ100"], ["nasdaq", "NASDAQ総合"], ["dow", "ダウ"]]
         : [["1306", "TOPIX連動ETF（1306）"], ["nikkei", "日経225（終値ベース）"]];
-      sec.innerHTML = '<div class="bt-regime-head"><span class="bt-regime-title">トレンド切替</span>' +
-        '<select id="bt-regime-mode" class="bt-select" aria-label="トレンド切替の分類数"><option value="off">使わない</option><option value="2">2分類</option><option value="3">3分類</option><option value="4">4分類</option></select>' +
+      sec.innerHTML = '<div class="bt-regime-head"><span class="bt-regime-title">トレンド</span>' +
+        '<select id="bt-regime-mode" class="bt-select" aria-label="トレンドの分類数"><option value="off">使わない</option><option value="2">2分類</option><option value="3">3分類</option><option value="4">Stage Analysis</option></select>' +
         '<label class="bt-regime-target" style="display:none">判定対象 <select id="bt-regime-target" class="bt-select" aria-label="トレンド判定対象">' + targets.map(function (t) { return '<option value="' + t[0] + '">' + t[1] + "</option>"; }).join("") + "</select></label>" +
         '<span id="bt-regime-score-controls" style="display:none"></span><span class="bt-res-note">通常モードの実行に適用します。各銘柄の株価で判定します。保有中は開いた戦略の売り条件で判定します。</span></div>' +
         '<div class="bt-regime-cards" id="bt-regime-cards"></div>';
@@ -3242,13 +3242,13 @@
         slotsApi.activeExitRules().forEach(function (r) { applied.push("撤退ルール：" + condLabel("buy", r.buy) + "で買った後は" + condLabel("sell", r.sell) + "でのみ売る"); });
         if (slotsApi.activeStartHeld()) applied.push("最初から保有した状態で開始");
         if (ctx.regimeObj) {
-          applied.push("トレンド切替：" + ctx.regimeObj.names.map(function (nm, i) { return nm + "→" + (ctx.regimeObj.strategies[i] ? ctx.regimeObj.strategies[i].__name : "割当なし"); }).join(" / "));
+          applied.push("トレンド：" + ctx.regimeObj.names.map(function (nm, i) { return nm + "→" + (ctx.regimeObj.strategies[i] ? ctx.regimeObj.strategies[i].__name : "割当なし"); }).join(" / "));
           var bd = {};
           entries.forEach(function (e) { if (e.out) e.out.trades.forEach(function (t) { if (t.trend && !t.open) { var b = bd[t.trend] || (bd[t.trend] = { n: 0, w: 0, s: 0 }); b.n++; b.s += t.ret; if (t.ret > 0) b.w++; } }); });
           var bdTxt = ctx.regimeObj.names.filter(function (nm) { return bd[nm]; }).map(function (nm) { var b = bd[nm]; return nm + " " + b.n + "件（勝率" + Math.round(b.w / b.n * 100) + "%・平均" + (b.s / b.n * 100).toFixed(1) + "%）"; }).join(" / ");
           if (bdTxt) applied.push("トレンド別内訳：" + bdTxt);
         } else if (regimeReq) {
-          applied.push("トレンド判定データを取得できなかったため、トレンド切替は適用されませんでした");
+          applied.push("トレンド判定データを取得できなかったため、トレンドは適用されませんでした");
         }
         if (ctx.loaded.some(function (it) { return UNDERLYING[it.code]; })) applied.push(JUDGE_NOTE);
         var notes = '<p class="bt-res-note">適用した条件：' + esc(applied.join(" / ") || "なし") + "<br>判定は終値、売買は翌営業日の始値です（σ下落の買いは当日の終値で買います）。手数料・税金は含みません。シャープレシオは日次リターンから計算しています（無リスク金利0）。" + (buy.length ? "" : "買い条件（判定できるもの）が未選択のため、対象銘柄は期間開始の翌営業日に買います。") + "</p>";
@@ -3257,7 +3257,7 @@
         }
         var finish = function () {
           results.innerHTML = '<div id="bt-stock-results"></div>' + notes;
-          renderStockResults(document.getElementById("bt-stock-results"), entries, { stratName: ctx.regimeObj ? "トレンド切替" : slotsApi.activeName() });
+          renderStockResults(document.getElementById("bt-stock-results"), entries, { stratName: ctx.regimeObj ? "トレンド" : slotsApi.activeName() });
         };
         if (indexKeys.length) {
           var endYear = toVal ? +toVal.slice(0, 4) : new Date().getFullYear();
