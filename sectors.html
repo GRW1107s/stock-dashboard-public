@@ -308,7 +308,9 @@
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="rsiLe30" aria-label="条件を有効化"></span><span class="bt-item-text">RSI（14日）が30以下</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="bounceClose" aria-label="条件を有効化"></span><span class="bt-item-text">前日に<select class="bt-select" data-bt-num="bounceCloseSigma" aria-label="引け成行買いのσ閾値"><option value="1.5">1.5</option><option value="1.6">1.6</option><option value="1.7">1.7</option><option value="1.8">1.8</option><option value="1.9">1.9</option><option value="2" selected>2</option><option value="2.1">2.1</option><option value="2.2">2.2</option><option value="2.3">2.3</option><option value="2.4">2.4</option><option value="2.5">2.5</option><option value="2.6">2.6</option><option value="2.7">2.7</option><option value="2.8">2.8</option><option value="2.9">2.9</option><option value="3">3</option></select>σ以上下落したとき、引け成行で買う</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="streakDrop" aria-label="条件を有効化"></span><span class="bt-item-text">連続下落が<select class="bt-select" data-bt-num="streakPct" aria-label="連続下落の下落率"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option></select>%以上または<select class="bt-select" data-bt-num="streakSigma" aria-label="連続下落のσ"><option value="1.5">1.5</option><option value="1.6">1.6</option><option value="1.7">1.7</option><option value="1.8">1.8</option><option value="1.9">1.9</option><option value="2.0" selected>2.0</option><option value="2.1">2.1</option><option value="2.2">2.2</option><option value="2.3">2.3</option><option value="2.4">2.4</option><option value="2.5">2.5</option><option value="2.6">2.6</option><option value="2.7">2.7</option><option value="2.8">2.8</option><option value="2.9">2.9</option><option value="3.0">3.0</option></select>σ以上</span></div>
-<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="bollinger" aria-label="条件を有効化"></span><span class="bt-item-text">終値がボリンジャーバンド下限（20日、−<select class="bt-select" data-bt-num="bollSigma" aria-label="ボリンジャーバンドのσ"><option value="1.5">1.5</option><option value="2" selected>2</option><option value="2.5">2.5</option><option value="3">3</option></select>σ）以下</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="bollinger2" aria-label="条件を有効化"></span><span class="bt-item-text">ボリンジャーバンド（20日）−2σ以下</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="bollinger25" aria-label="条件を有効化"></span><span class="bt-item-text">ボリンジャーバンド（20日）−2.5σ以下</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="bollinger3" aria-label="条件を有効化"></span><span class="bt-item-text">ボリンジャーバンド（20日）−3σ以下</span></div>
 <div class="bt-formula" data-formula="buy"><div class="bt-formula-head">論理式（買い）<span class="bt-formula-state"></span></div><div class="bt-formula-chips"></div><div class="bt-formula-tools"><button type="button" data-fop="and">AND</button><button type="button" data-fop="or">OR</button><button type="button" data-fop="(">(</button><button type="button" data-fop=")">)</button><button type="button" data-fop="del">← 消す</button><button type="button" data-fop="clear">クリア</button></div></div>
 </div>
 <div class="bt-block sell">
@@ -385,7 +387,8 @@
     const saved=JSON.parse(localStorage.getItem(KEY)||'null');
     if(saved){
       const oldRsiId=Number(saved.nums&&saved.nums.rsiBuy)===25?"rsiLe25":"rsiLe30";
-      ["buy","market","buyFormula","buyOr"].forEach(k=>{if(Array.isArray(saved[k]))saved[k]=saved[k].map(id=>id==="rsiGe"?oldRsiId:id);});
+      const oldBollId=Number(saved.nums&&saved.nums.bollSigma)===3?"bollinger3":Number(saved.nums&&saved.nums.bollSigma)===2.5?"bollinger25":"bollinger2";
+      ["buy","market","buyFormula","buyOr"].forEach(k=>{if(Array.isArray(saved[k]))saved[k]=saved[k].map(id=>id==="rsiGe"?oldRsiId:id==="bollinger"?oldBollId:id);});
       boxes.forEach(b=>{let list=saved[b.dataset.bt]||[];if(b.dataset.bt==='screen'&&saved.buy)list=list.concat(saved.buy);if(b.dataset.bt==='buy'&&saved.market)list=list.concat(saved.market);b.checked=list.includes(b.value);});
       if(saved.buyFormula||saved.sellFormula)window.__btSavedFormulas={buy:saved.buyFormula||[],sell:saved.sellFormula||[]};
       else if(saved.buyOr||saved.sellOr)window.__btSavedRoles={buyOr:saved.buyOr||[],sellOr:saved.sellOr||[]};
@@ -686,6 +689,6 @@ document.addEventListener('click',function(e){
   },250);
  }
 });
-</script><script src="./backtest.js?v=20261129rsi2" defer></script>
+</script><script src="./backtest.js?v=20261129bbchecks" defer></script>
 <script src="./backtest-results.js?v=20261128restore" defer></script>
 </body></html>
