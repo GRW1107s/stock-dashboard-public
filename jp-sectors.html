@@ -1192,41 +1192,56 @@ document.addEventListener('click',function(e){
 (function(){
   const btn=document.getElementById('bt-export-all-jp'), status=document.getElementById('bt-export-all-jp-status');
   if(!btn)return;
-  async function get(url){const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw new Error(url+' '+r.status);return r.json();}
+  async function get(path){
+    for(let i=0;i<3;i++){
+      try{const r=await fetch('./'+path,{cache:'no-cache'});if(!r.ok)throw Error(path+' '+r.status);return new Uint8Array(await r.arrayBuffer());}
+      catch(e){if(i===2)throw e;}
+    }
+  }
+  const enc=new TextEncoder(),dec=new TextDecoder();
+  const table=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=(n&1)?0xedb88320^(n>>>1):n>>>1;return n>>>0;});
+  function crc(bytes){let n=0xffffffff;for(const b of bytes)n=table[(n^b)&255]^(n>>>8);return (n^0xffffffff)>>>0;}
+  function header(n,fields){const a=new Uint8Array(n),v=new DataView(a.buffer);for(const [o,size,value] of fields){if(size===2)v.setUint16(o,value,true);else v.setUint32(o,value,true);}return a;}
   btn.addEventListener('click',async function(){
     btn.disabled=true;
+    let writer=null;
     try{
-      status.textContent='銘柄一覧を取得中…';
-      const [state,coverage]=await Promise.all([get('./ohlcv/backfill10y-state.json'),get('./ohlcv/coverage.json')]);
+      if(typeof showSaveFilePicker==='function'){
+        try{const handle=await showSaveFilePicker({suggestedName:'jp-all-data.zip',types:[{description:'ZIP',accept:{'application/zip':['.zip']}}]});writer=await handle.createWritable();}
+        catch(e){if(e.name==='AbortError'){status.textContent='出力を中止しました';return;}throw e;}
+      }
+      status.textContent='保存データ一覧を取得中…';
+      const indexes=['ohlcv/backfill10y-state.json','ohlcv/coverage.json','screener-archive/index.json','history-index.json'];
+      const raw=await Promise.all(indexes.map(get));
+      const [state,coverage,archive,history]=raw.map(b=>JSON.parse(dec.decode(b)));
       const codes=[...new Set(state.jp)];
-      if(!codes.length || codes.length!==coverage.jp.files)throw new Error('銘柄一覧と保存件数が一致しません');
-      const parts=['ticker,date,open,high,low,close,volume\n'], failures=[];
-      let next=0,done=0,rows=0;
-      async function worker(){
-        while(next<codes.length){
-          const ticker=codes[next++];
-          try{
-            let data;
-            for(let attempt=0;attempt<3;attempt++){
-              try{data=await get('./ohlcv/jp/'+encodeURIComponent(ticker.replace(/\.T$/,'-T'))+'.json');break;}catch(e){if(attempt===2)throw e;}
-            }
-            if(!Array.isArray(data.rows)||!data.rows.length)throw new Error('価格データなし');
-            parts.push(data.rows.map(r=>[ticker,...r.slice(0,6)].join(',')).join('\n')+'\n');
-            rows+=data.rows.length;
-          }catch(e){failures.push(ticker);}
-          done++;if(done%10===0||done===codes.length)status.textContent='取得中 '+done+'/'+codes.length+' 銘柄';
-        }
+      if(!codes.length||codes.length!==coverage.jp.files)throw Error('銘柄一覧と保存件数が一致しません');
+      const paths=[...new Set([...indexes,...codes.map(c=>'ohlcv/jp/'+c.replace(/\.T$/,'-T')+'.json'),...archive.dates.map(d=>'screener-archive/'+d+'.json'),...history.years.map(y=>'history-'+y+'.json'),'data.json','deep-series-jp.json','sector-leaders.json','jp-closes.json','jp-float-shares.json','jp-industries-fine.json','jp-industries.json','jp-margin-balances.json','jp-sectors.json','jp-short-positions.json','jp-tenbaggers.json','jp-yahoo-industries.json','semiconductors.json','semi-summary.json','premarket-universe.json','backtest-results.json'])];
+      let offset=0,done=0;
+      const chunks=[],central=[];
+      async function write(bytes){if(offset+bytes.length>=0xffffffff)throw Error('ZIPの4GB上限を超えました');if(writer)await writer.write(bytes);else chunks.push(bytes);offset+=bytes.length;}
+      let canDeflate=false;try{new CompressionStream('deflate-raw');canDeflate=true;}catch(e){}
+      async function add(path,bytes){
+        const name=enc.encode(path),checksum=crc(bytes);
+        let payload=bytes,method=0;
+        if(canDeflate){const compressed=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());if(compressed.length<bytes.length){payload=compressed;method=8;}}
+        const base=offset,flags=0x800,day=33;
+        await write(header(30,[[0,4,0x04034b50],[4,2,20],[6,2,flags],[8,2,method],[12,2,day],[14,4,checksum],[18,4,payload.length],[22,4,bytes.length],[26,2,name.length]]));
+        await write(name);await write(payload);
+        central.push(header(46,[[0,4,0x02014b50],[4,2,20],[6,2,20],[8,2,flags],[10,2,method],[14,2,day],[16,4,checksum],[20,4,payload.length],[24,4,bytes.length],[28,2,name.length],[42,4,base]]),name);
       }
-      await Promise.all(Array.from({length:8},worker));
-      if(failures.length)throw new Error(failures.length+'銘柄の取得失敗（'+failures.slice(0,10).join(', ')+'）。再実行してください。');
-      const blob=new Blob(parts,{type:'text/csv;charset=utf-8'});
-      let output=blob,filename='jp-all-ohlcv.csv';
-      if(typeof CompressionStream!=='undefined'){
-        output=await new Response(blob.stream().pipeThrough(new CompressionStream('gzip'))).blob();filename+='.gz';
+      for(let i=0;i<paths.length;i+=4){
+        const batch=paths.slice(i,i+4);
+        const items=await Promise.all(batch.map(p=>indexes.includes(p)?raw[indexes.indexOf(p)]:get(p)));
+        for(let j=0;j<batch.length;j++){await add(batch[j],items[j]);done++;status.textContent='取得・圧縮中 '+done+'/'+paths.length+' ファイル';}
       }
-      const url=URL.createObjectURL(output),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-      status.textContent=codes.length+'銘柄・'+rows.toLocaleString('ja-JP')+'行を出力';
-    }catch(e){status.textContent='出力失敗：'+e.message;}finally{btn.disabled=false;}
+      await add('EXPORT-MANIFEST.json',enc.encode(JSON.stringify({exported_at:new Date().toISOString(),jp_tickers:codes.length,archive_dates:archive.dates.length,files:paths,notes:'Original stored JSON; shared market files may include US data. Missing source history is not imputed.'},null,2)));
+      const start=offset;for(const c of central)await write(c);
+      const count=paths.length+1;
+      await write(header(22,[[0,4,0x06054b50],[8,2,count],[10,2,count],[12,4,offset-start],[16,4,start]]));
+      if(writer){await writer.close();writer=null;}else{const url=URL.createObjectURL(new Blob(chunks,{type:'application/zip'})),a=document.createElement('a');a.href=url;a.download='jp-all-data.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+      status.textContent=codes.length+'銘柄・'+count+'ファイルを出力';
+    }catch(e){if(writer)try{await writer.abort();}catch(_){}status.textContent='出力失敗：'+e.message;}finally{btn.disabled=false;}
   });
 })();
 </script></body></html>
