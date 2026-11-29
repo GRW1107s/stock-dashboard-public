@@ -847,7 +847,11 @@
       }
       if (!pos && !pendingBuy) {
         var buySc = null, buyTrend = null, canBuy = false;
-        if (waitRule) { buySc = waitRule.sc; canBuy = buyCond(buySc, waitRule.buy, d); }
+        if (waitRule) {
+          var current = regime ? activeSc(d) : waitRule.sc;
+          if (current && (!regime || !current.__allowedBuy || current.__allowedBuy.indexOf(waitRule.buy) >= 0)) { buySc = current; canBuy = buyCond(buySc, waitRule.buy, d); buyTrend = regime ? regime.names[trendIdxAt(d)] : null; }
+          else if (regime) { waitRule = null; if (current) { buySc = current; canBuy = buyOk(current, d); buyTrend = regime.names[trendIdxAt(d)]; } }
+        }
         else {
           var asc = activeSc(d);
           if (asc) { buySc = asc; canBuy = buyOk(asc, d); buyTrend = regime ? regime.names[trendIdxAt(d)] : null; }
@@ -2105,8 +2109,8 @@
         if(up||i===state.defs[state.mode].length-1) return "SMA "+trendMaLengths(p).join("/")+" "+(up?"上昇":"下落")+" "+(up?p.upThreshold:state.mode==="3"?3:p.downThreshold)+"/10以上";
         return state.mode==="3"?"上昇・下落未確定":i===0?"下落後の中立":"上昇後の中立";
       }
-      function stratOptsFor(def) {
-        return '<option value="-1"' + (def.strat < 0 ? " selected" : "") + ">割当なし</option>" + [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return '<option value="' + i + '"' + (def.strat === i ? " selected" : "") + ">戦略" + (i + 1) + "</option>"; }).join("");
+      function fixedBuyGroup(di) {
+        return di === (state.mode === "4" ? 1 : 0) ? "trend" : di === TREND_NAMES[state.mode].length - 1 ? "reversal" : null;
       }
       function renderAssign() {
         assignEl.innerHTML = "";
@@ -2115,7 +2119,7 @@
         var names = TREND_NAMES[state.mode];
         var title = document.createElement("div");
         title.className = "bt-regime-assign-title";
-        title.textContent = "トレンドに戦略を割当";
+        title.textContent = "トレンドに買い戦略を割当";
         assignEl.appendChild(title);
         state.defs[state.mode].forEach(function (def, di) {
           var row = document.createElement("div");
@@ -2123,7 +2127,7 @@
           row.innerHTML = '<span class="bt-regime-assign-name">' + esc(names[di]) + '</span>' +
             '<span class="bt-regime-assign-sum">' + esc(trendSummary(def)) + '</span>' +
             '<span class="bt-regime-assign-arrow">→</span>' +
-            '<select class="bt-select bt-regime-astrat" data-card="' + di + '" aria-label="使う戦略">' + stratOptsFor(def) + "</select>";
+            '<strong>' + (fixedBuyGroup(di) === "trend" ? "順張り（固定）" : fixedBuyGroup(di) === "reversal" ? "逆張り（固定）" : "新規買いなし") + '</strong>';
           assignEl.appendChild(row);
         });
       }
@@ -2172,7 +2176,7 @@
             target: state.target,
             mode: state.mode, scoreSettings: Object.assign({},state.scoreSettings,{maType:"SMA",maPeriods:"20/50/100"},state.mode==="3"?{downThreshold:3}:{}),
             names: TREND_NAMES[state.mode].slice(),
-            defs: state.defs[state.mode].map(function (d) { return { items: d.items.slice(), nums: Object.assign({}, d.nums), join: d.join, strat: d.strat }; })
+            defs: state.defs[state.mode].map(function (d, i) { return { items: d.items.slice(), nums: Object.assign({}, d.nums), join: d.join, buyGroup: fixedBuyGroup(i) }; })
           };
         }
       };
@@ -2261,7 +2265,7 @@
             return;
           }
           var res = runBacktest(rows, {
-            fromIdx: fromIdx, toIdx: toIdx, buy: cfgBase.buy, sell: cfgBase.sell, screen: cfgBase.screen, buyFormula: cfgBase.buyFormula, sellFormula: cfgBase.sellFormula,
+            fromIdx: fromIdx, toIdx: toIdx, regime: cfgBase.regime || null, buy: cfgBase.buy, sell: cfgBase.sell, screen: cfgBase.screen, buyFormula: cfgBase.buyFormula, sellFormula: cfgBase.sellFormula,
             ddLimit: cfgBase.ddLimit, rsiBuy: rsiBuyVal, rsiSell: rsiSellVal, dropPct: dropPctVal, ddSell: ddSellVal, lossPct: lossPctVal, highPct: highPctVal, bounceCloseSigma: bounceCloseSigmaVal, streakPct: streakPctVal, streakSigma: streakSigmaVal, maDays: maDaysVal, bollSigma: bollSigmaVal, bollSellSigma: bollSellSigmaVal, breakoutDays: breakoutDaysVal, pbTrendPivot: numOf("pbTrendPivot"), pbTrendTol: numOf("pbTrendTol"), pbMA: numOf("pbMA"), pbMATol: numOf("pbMATol"), pbFibPivot: numOf("pbFibPivot"), pbFib: numOf("pbFib"), pbHighDays: numOf("pbHighDays"), pbHighPct: numOf("pbHighPct"), pbSigmaDays: numOf("pbSigmaDays"), pbSigma: numOf("pbSigma"), pbATRDays: numOf("pbATRDays"), pbATRHigh: numOf("pbATRHigh"), pbATRMult: numOf("pbATRMult"), pbBreakDays: numOf("pbBreakDays"), pbBreakAge: numOf("pbBreakAge"), pbBreakTol: numOf("pbBreakTol"), chBPivot: 3, chBRise: 20, chBMinDepth: 8, chBMaxDepth: 40, chBRim: 10, chBHandle: 15, chBMinDays: 3, chBMaxDays: 30, chBVolume: 1.2, chDPivot: 3, chDRise: 20, chDMinDepth: 8, chDMaxDepth: 40, chDRim: 10, chDHandle: 15, chDMinDays: 3, chDMaxDays: 30, profitPct: profitPctVal, holdDays: holdDaysVal, reentry: slotsApi.activeReentry(), exitRules: slotsApi.activeExitRules(), startHeld: slotsApi.activeStartHeld()
           });
           out.push({ title: title, out: res });
@@ -3116,11 +3120,27 @@
         return (regimeReq.scoreSettings ? Promise.resolve([]) : loadBenchRows(regimeReq.target, fromVal, toVal)).then(function (brows) {
           if (!regimeReq.scoreSettings && (!brows || brows.length < 2)) { ctx.regimeObj = null; return ctx; }
           var byDate = regimeReq.scoreSettings ? new Map() : computeTrendIdx(brows, regimeReq.defs);
-          var states = slotsApi.allStates();
+          var nums = {};
+          panel.querySelectorAll("[data-bt-num]").forEach(function (el) { nums[el.getAttribute("data-bt-num")] = el.value; });
+          var base = stratCfg({buy: buyCfg, sell: sell, screen: screen, nums: nums, buyFormula: buyFormulaNow, sellFormula: sellFormulaNow, reentry: slotsApi.activeReentry(), exitRules: slotsApi.activeExitRules(), startHeld: slotsApi.activeStartHeld()}, null);
+          function astTokens(node) {
+            if (!node) return [];
+            if (node.k === "item") return [node.id];
+            if (node.k === "not") return ["not"].concat(astTokens(node.a));
+            return ["("].concat(astTokens(node.a), [node.k], astTokens(node.b), [")"]);
+          }
           var strategies = regimeReq.defs.map(function (def) {
-            if (def.strat == null || def.strat < 0) return null;
-            var sc = stratCfg(states[def.strat].state, null);
-            sc.__name = "戦略" + (def.strat + 1);
+            if (!def.buyGroup) return null;
+            var block = panel.querySelector('[data-signal-block="buy-' + def.buyGroup + '"]');
+            if (!block) return null;
+            var allowed = Array.from(block.querySelectorAll('input[data-bt="buy"]')).map(function (el) { return el.value; });
+            var ids = base.buy.filter(function (id) { return allowed.indexOf(id) >= 0; });
+            if (!ids.some(function (id) { return id !== "vol15"; })) return null;
+            var ast = parseFormula(base.buyFormula, function (id) { return ids.indexOf(id) >= 0; });
+            var formula = ast ? astTokens(ast) : buildDefaultFormula(ids, []);
+            var sc = Object.assign({}, base, {buy: ids, buyFormula: formula, reentry: base.reentry.filter(function (rule) { return allowed.indexOf(rule.buy) >= 0; }), exitRules: base.exitRules.filter(function (rule) { return ids.indexOf(rule.buy) >= 0; })});
+            sc.__name = def.buyGroup === "trend" ? "順張り" : "逆張り";
+            sc.__allowedBuy = allowed;
             return sc;
           });
           ctx.regimeObj = { byDate: byDate, strategies: strategies, names: regimeReq.names, defs: regimeReq.defs, mode: regimeReq.mode, scoreSettings: regimeReq.scoreSettings };
@@ -3182,7 +3202,7 @@
           var startYear = fromVal ? +fromVal.slice(0, 4) : 1971;
           var indexYears = [];
           for (var iy = startYear - 1; iy <= endYear; iy++) indexYears.push(iy);
-          loadIndexEntries(indexKeys, indexYears, { buy: buyCfg, sell: sell, screen: screen, buyFormula: buyFormulaNow, sellFormula: sellFormulaNow, ddLimit: ddLimit }, fromVal, toVal, periodYears)
+          loadIndexEntries(indexKeys, indexYears, { regime: ctx.regimeObj || null, buy: buyCfg, sell: sell, screen: screen, buyFormula: buyFormulaNow, sellFormula: sellFormulaNow, ddLimit: ddLimit }, fromVal, toVal, periodYears)
             .then(function (ixEntries) { entries.push.apply(entries, ixEntries); finish(); })
             .catch(function () { finish(); });
         } else {
