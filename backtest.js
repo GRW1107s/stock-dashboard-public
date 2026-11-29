@@ -53,7 +53,7 @@
     dropPct: "前日終値から閾値%以上下落",
     high25: "52週高値から閾値%以上下落",
        emaCrossDn9_21: "9EMA＜21EMA",  emaCrossDn21_50: "21EMA＜50EMA", 
-    bollingerUp: "終値がボリンジャーバンド上限（20日、+閾値σ）以上",
+    bollingerUp: "ボリンジャーバンド（20日） +閾値σ以上",
     takeProfit: "買値から閾値%上昇", holdDays: "保有期間：閾値日", 
 
     rsiLe: "RSI（14日）が閾値以上", rsiDivDn: "RSI弱気のダイバージェンス", adlDivDn: "ADL弱気のダイバージェンス"
@@ -2788,7 +2788,7 @@
       if (cxL) return cxL[3] + (cxL[1] === "maCross" ? "MA" : "EMA") + (cxL[2] ? "＜" : "＞") + cxL[4] + (cxL[1] === "maCross" ? "MA" : "EMA");
       if (id === "bollinger") return "終値がボリンジャーバンド下限（20日、−" + (bollSigmaVal == null ? "閾値" : bollSigmaVal) + "σ）以下";
       if (id === "breakout") return (breakoutDaysVal == null ? "○○" : breakoutDaysVal) + "日来高値更新";
-      if (id === "bollingerUp") return "終値がボリンジャーバンド上限（20日、+" + (bollSellSigmaVal == null ? "閾値" : bollSellSigmaVal) + "σ）以上";
+      if (id === "bollingerUp") return "ボリンジャーバンド（20日） +" + (bollSellSigmaVal == null ? "閾値" : bollSellSigmaVal) + "σ以上";
       if (id === "takeProfit") return "買値から" + (profitPctVal == null ? "閾値" : profitPctVal) + "%上昇";
       if (id === "holdDays") return "保有期間：" + (holdDaysVal == null ? "閾値" : holdDaysVal) + "日";
       var pmL = /^priceMa(\d+)$/.exec(id); if (pmL) return "株価＞" + pmL[1] + "MA";
