@@ -14,6 +14,7 @@
 
   var PULLBACK_DEFS = [{"id":"trendlineLower","name":"トレンドライン下限","params":[["pbTrendPivot",[3,5,10,15,20],10,"Pivot "],["pbTrendTol",[0,0.5,1,2,3],1,"許容幅 ","%"]]},{"id":"maTouch","name":"移動平均線タッチ・接近","params":[["pbMA",[5,10,20,50,100,200],20,"","","ma"],["pbMATol",[0,0.5,1,2,3],0,"許容幅 ","%"]]},{"id":"fibRetracement","name":"Fibonacci Retracement","params":[["pbFibPivot",[3,5,10,15,20],10,"Pivot "],["pbFib",[38.2,50,61.8],38.2,"戻し ","%"]]},{"id":"highPullback","name":"直近高値からの調整","params":[["pbHighDays",[10,20,50],20,"直近 ","日"],["pbHighPct",[3,5,8,10,15],5,"下落 ","%以上"]]},{"id":"sigmaPullback","name":"標準偏差による押し目","params":[["pbSigmaDays",[20,60,252],60,"期間 ","日"],["pbSigma",[1,1.5,2,2.5,3],1.5,"下落 ","σ以上"]]},{"id":"atrPullback","name":"ATR押し目","params":[["pbATRDays",[10,14,20],14,"ATR ","日"],["pbATRHigh",[10,20,50],20,"高値期間 ","日"],["pbATRMult",[1,1.5,2,2.5,3],2,"下落 ","ATR以上"]]},{"id":"breakoutRetest","name":"ブレイクアウト後の押し目","params":[["pbBreakDays",[10,20,50,60,120],20,"高値期間 ","日"],["pbBreakAge",[5,10,20,30],10,"突破後 ","日以内"],["pbBreakTol",[0,0.5,1,2,3],1,"許容幅 ","%"]]}];
   var BUY_LABELS = {
+    priceMa5: "株価＞5MA", priceMa20: "株価＞20MA",
     eps25: "EPS増加率（前年同期比）が25%以上",
     roe17: "ROEが17%以上",
     rsi2Le2: "RSI（2日）が2以下", rsi2Le5: "RSI（2日）が5以下", rsiLe25: "RSI（14日）が25以下", rsiLe30: "RSI（14日）が30以下",
@@ -56,7 +57,7 @@
 
     rsiLe: "RSI（14日）が閾値以上", rsiDivDn: "RSI弱気のダイバージェンス", adlDivDn: "ADL弱気のダイバージェンス"
   };
-  var BUY_EVALUABLE = { trendlineLower: 1, maTouch: 1, fibRetracement: 1, highPullback: 1, sigmaPullback: 1, atrPullback: 1, breakoutRetest: 1, vol15: 1, vol20: 1, vol25: 1, tt1: 1, tt2: 1, tt3: 1, tt4: 1, tt5: 1, tt6: 1, tt7: 1, rsi2Le2: 1, rsi2Le5: 1, rsiLe25: 1, rsiLe30: 1, bounceClose: 1, streakDrop: 1, smaGc5_25: 1, smaGc25_75: 1, smaGc20_50: 1, smaGc5_20: 1, emaCross9_21: 1, macdCross: 1, priceMa20: 1, bollinger2: 1, bollinger25: 1, bollinger3: 1, bollinger: 1, breakout: 1 };
+  var BUY_EVALUABLE = { trendlineLower: 1, maTouch: 1, fibRetracement: 1, highPullback: 1, sigmaPullback: 1, atrPullback: 1, breakoutRetest: 1, vol15: 1, vol20: 1, vol25: 1, tt1: 1, tt2: 1, tt3: 1, tt4: 1, tt5: 1, tt6: 1, tt7: 1, rsi2Le2: 1, rsi2Le5: 1, rsiLe25: 1, rsiLe30: 1, bounceClose: 1, streakDrop: 1, smaGc5_25: 1, smaGc25_75: 1, smaGc20_50: 1, smaGc5_20: 1, emaCross9_21: 1, macdCross: 1, priceMa5: 1, priceMa20: 1, bollinger2: 1, bollinger25: 1, bollinger3: 1, bollinger: 1, breakout: 1 };
   var SELL_EVALUABLE = { ma50: 1, loss8: 1, high25: 1, rsiLe: 1, dropPct: 1, emaCrossDn9_21: 1, emaCrossDn21_50: 1, bollingerUp: 1, takeProfit: 1, holdDays: 1, rsiDivDn: 1, adlDivDn: 1 };
 
   function sma(arr, i, n) {
@@ -1270,7 +1271,7 @@
     // per-item re-entry selects. Data shapes are unchanged.
     var curReentryRules = [];
     var curExitRules = [];
-    var BUY_RULE_IDS = ["trendlineLower", "maTouch", "fibRetracement", "highPullback", "sigmaPullback", "atrPullback", "breakoutRetest", "vol15", "vol20", "vol25", "emaCross9_21", "rsi2Le2", "rsi2Le5", "rsiLe25", "rsiLe30", "bounceClose", "macdCross", "bollinger2", "bollinger25", "bollinger3", "breakout", "priceMa20", "streakDrop"];
+    var BUY_RULE_IDS = ["trendlineLower", "maTouch", "fibRetracement", "highPullback", "sigmaPullback", "atrPullback", "breakoutRetest", "vol15", "vol20", "vol25", "emaCross9_21", "rsi2Le2", "rsi2Le5", "rsiLe25", "rsiLe30", "bounceClose", "macdCross", "bollinger2", "bollinger25", "bollinger3", "breakout", "priceMa5", "priceMa20", "streakDrop"];
     BUY_RULE_IDS = BUY_RULE_IDS.concat(MARKET === "us" ? ["smaGc5_20", "smaGc20_50"] : ["smaGc5_25", "smaGc25_75"]);
     var SELL_RULE_IDS = ["emaCrossDn9_21", "emaCrossDn21_50", "ma50", "loss8", "dropPct", "high25", "rsiLe", "bollingerUp", "takeProfit", "holdDays", "rsiDivDn", "adlDivDn"];
     // IF rows live inside the formula frames, anchored on the TRIGGER
@@ -1734,7 +1735,7 @@
           if (id === "maCrossDn") { var k2 = sl.nums.maShortDn + "_" + sl.nums.maLongDn; return MA_PAIRS.indexOf(k2) >= 0 ? "maCrossDn" + k2 : null; }
           if (id === "emaCross") return (+sl.nums.emaShort === 9 && +sl.nums.emaLong === 21) ? "emaCross9_21" : null;
           if (id === "emaCrossDn") return (+sl.nums.emaShortDn === 9 && +sl.nums.emaLongDn === 21) ? "emaCrossDn9_21" : null;
-          if (id === "priceMa") { var pd = +sl.nums.priceMaDays; return [20, 50, 100, 150, 200].indexOf(pd) >= 0 ? "priceMa" + pd : "priceMa200"; }
+          if (id === "priceMa") { var pd = +sl.nums.priceMaDays; return [5, 20, 50, 100, 150, 200].indexOf(pd) >= 0 ? "priceMa" + pd : "priceMa200"; }
           return id;
         };
         var mapArr = function (arr, dropNull) { return Array.isArray(arr) ? arr.map(function (id) { var m = crossId(id); return dropNull ? m : (m || id); }).filter(function (x) { return x != null; }) : arr; };
@@ -1752,7 +1753,7 @@
         if (!Array.isArray(sl.exitRules)) sl.exitRules = [];
         if (!Array.isArray(sl.buyFormula)) sl.buyFormula = buildDefaultFormula(sl.buy || [], sl.buyOr || []);
         if (!Array.isArray(sl.sellFormula)) sl.sellFormula = buildDefaultFormula(sl.sell || [], Array.isArray(sl.sellOr) ? sl.sellOr : (sl.sell || []));
-        var keepBuy = function (id) { return id !== "cupHandleBreak" && id !== "cupHandleDip" && id !== "ftd" && (!/^priceMa\d+$/.test(id) || id === "priceMa20") && (!/^(?:maCross|emaCross)\d+_\d+$/.test(id) || id === "emaCross9_21"); };
+        var keepBuy = function (id) { return id !== "cupHandleBreak" && id !== "cupHandleDip" && id !== "ftd" && (!/^priceMa\d+$/.test(id) || id === "priceMa5" || id === "priceMa20") && (!/^(?:maCross|emaCross)\d+_\d+$/.test(id) || id === "emaCross9_21"); };
         sl.buy = sl.buy.filter(keepBuy);
         sl.buyFormula = normalizeFormula(sl.buyFormula.filter(keepBuy));
         var keepSell = function (id) { return ["macdCrossDn","ddGe","emaCrossDn9_50","maCrossDn20_50","maCrossDn20_200","maCrossDn50_200"].indexOf(id) < 0; };
