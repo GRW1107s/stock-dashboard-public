@@ -31,7 +31,7 @@
     bollinger2: "ボリンジャーバンド（20日）−2σ以下", bollinger25: "ボリンジャーバンド（20日）−2.5σ以下", bollinger3: "ボリンジャーバンド（20日）−3σ以下",
     bollinger: "終値がボリンジャーバンド下限（20日、−閾値σ）以下",
 
-    breakout: "○○日高値突破",
+    breakout: "○○日来高値更新",
     bounceClose: "前日にσ以上下落したとき、引け成行で買う",
     streakDrop: "連続下落が閾値%以上または閾値σ以上",
     sector: "所属セクターが上位を維持",
@@ -2766,7 +2766,7 @@
       var cxL = /^(maCross|emaCross)(Dn)?(\d+)_(\d+)$/.exec(id);
       if (cxL) return cxL[3] + (cxL[1] === "maCross" ? "MA" : "EMA") + (cxL[2] ? "＜" : "＞") + cxL[4] + (cxL[1] === "maCross" ? "MA" : "EMA");
       if (id === "bollinger") return "終値がボリンジャーバンド下限（20日、−" + (bollSigmaVal == null ? "閾値" : bollSigmaVal) + "σ）以下";
-      if (id === "breakout") return (breakoutDaysVal == null ? "○○" : breakoutDaysVal) + "日高値突破";
+      if (id === "breakout") return (breakoutDaysVal == null ? "○○" : breakoutDaysVal) + "日来高値更新";
       if (id === "bollingerUp") return "終値がボリンジャーバンド上限（20日、+" + (bollSellSigmaVal == null ? "閾値" : bollSellSigmaVal) + "σ）以上";
       if (id === "takeProfit") return "買値から" + (profitPctVal == null ? "閾値" : profitPctVal) + "%上昇";
       if (id === "holdDays") return "保有期間：" + (holdDaysVal == null ? "閾値" : holdDaysVal) + "日";
