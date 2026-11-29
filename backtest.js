@@ -2079,15 +2079,12 @@
           }
           if(up||down){
             var op=up?"＞":"＜", slope=up?"上向き":"下向き";
-            h+='<div class="bt-regime-group">株価</div>';
             ["SMA"].forEach(function(kind){
               var active=kind===ma;
-              h+='<div class="bt-regime-group" style="font-weight:500">'+kind+'</div>';
               group("株価と移動平均線 "+kind,periods.map(function(n){return "株価"+op+n+kind;}),active);
               group("移動平均線の傾き "+kind,periods.map(function(n){return n+kind+"が"+slope;}),active);
               group("移動平均線の配列 "+kind,[periods[0]+kind+op+periods[1]+kind,periods[1]+kind+op+periods[2]+kind],active);
             });
-            h+='<div class="bt-regime-group">共通</div>';
             group("高値・安値",up?["安値切り上げ","高値切り上げ・高値突破"]:["高値切り下げ","安値切り下げ・安値割れ"]);
             h+='<div class="bt-res-note">反対方向より高得点。傾き：3・5・10日前比（固定）</div>';
           }else{
