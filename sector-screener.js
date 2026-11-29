@@ -45,6 +45,7 @@ panel.innerHTML=
 (market==="jp"?'<label class="ls-tt-item"><input type="checkbox" class="ls-rk-input" value="ind1"><span>業種①が上位を維持</span></label>'+
 '<label class="ls-tt-item"><input type="checkbox" class="ls-rk-input" value="ind2"><span>業種②が上位を維持</span></label>':'')+
 '<p class="ls-tt-note">複数チェックはAND条件です。上位の目安は各ランキング表示と同じ（セクター・業種①は上位3分の1、業種②は上位10分の1）で、3・10・25取引日のすべてで上位を維持した場合に該当します。</p></div>'+
+(market==="jp"?'<div class="ls-rk-card"><div class="ls-tt-head"><h3>出来高・需給</h3><button type="button" class="ls-tt-clear" id="ls-vol-clear">すべて外す</button></div><label class="ls-tt-item"><input type="checkbox" id="ls-vol5"><span>出来高が出来高(20)の5倍以上</span></label><p class="ls-tt-note">直前20営業日の平均出来高との比較です。</p></div>':'')+
 '<div class="ls-fd-card"><div class="ls-tt-head"><h3>ファンダメンタルズ</h3><button type="button" class="ls-tt-clear" id="ls-fd-clear">すべて外す</button></div>'+
 '<label class="ls-tt-item"><input type="checkbox" class="ls-fd-input" value="eps"><span>年間EPS増加率が<select class="ls-fd-num ls-fd-select" data-fd-num="eps" aria-label="年間EPS増加率の閾値"><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25" selected>25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option></select>%以上</span></label>'+
 '<label class="ls-tt-item"><input type="checkbox" class="ls-fd-input" value="epsq"><span>EPS増加率（前年同期比）が<select class="ls-fd-num ls-fd-select" data-fd-num="epsq" aria-label="EPS増加率（前年同期比）の閾値"><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25" selected>25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option></select>%以上</span></label>'+
@@ -448,6 +449,14 @@ function setupItemSort(container,itemSelector,storageKey){
 setupItemSort(panel.querySelector(".ls-rk-card"),".ls-tt-item","stock-dashboard-rk-order");
 setupItemSort(panel.querySelector(".ls-fd-card"),".ls-tt-item","stock-dashboard-fd-order");
 setupItemSort(panel.querySelector(".ls-tt-card"),".ls-tt-item","stock-dashboard-tt-order");
+const vol5Input=panel.querySelector("#ls-vol5");
+const VOL5_KEY="stock-dashboard-jp-vol5-v1";
+if(vol5Input){
+ try{vol5Input.checked=localStorage.getItem(VOL5_KEY)==="1";}catch(e){}
+ const changed=()=>{try{localStorage.setItem(VOL5_KEY,vol5Input.checked?"1":"0");}catch(e){}filterChanged();};
+ vol5Input.addEventListener("change",changed);
+ panel.querySelector("#ls-vol-clear").addEventListener("click",()=>{vol5Input.checked=false;changed();});
+}
 function values(){
  const search="";
  const rs=0,high=100,roeChoice="",roeMin=null,order="rs";
@@ -459,6 +468,7 @@ function values(){
   if(high<100&&(!finite(r.high52_distance_pct)||r.high52_distance_pct>high))return false;
   if(roeChoice==="missing"){if(roeValue(r)!==null)return false;}
   else if(roeMin!==null&&(!finite(roeValue(r))||roeValue(r)<roeMin))return false;
+  if(vol5Input&&vol5Input.checked&&(!finite(r.rvol20)||r.rvol20<5))return false;
   if(!ttMatches(r))return false;
   if(!rkMatches(r))return false;
   if(!fdMatches(r))return false;
