@@ -20,7 +20,7 @@
     roe17: "ROEが17%以上",
     rsi2Le2: "RSI（2日）が2以下", rsi2Le5: "RSI（2日）が5以下", rsiLe25: "RSI（14日）が25以下", rsiLe30: "RSI（14日）が30以下",
     vol15: "出来高(20)が1.5倍以上", vol20: "出来高(20)が2.0倍以上", vol25: "出来高(20)が2.5倍以上",
-    smaGc5_25: "5MA＞25MA", smaGc25_75: "25MA＞75MA", smaGc20_50: "20SMAが50SMAを上抜け", smaGc5_20: "5SMAが20SMAを上抜け",
+    smaGc5_25: "5MA＞25MA", smaGc25_75: "25MA＞75MA", smaGc20_50: "20MAが50MAを上抜け", smaGc5_20: "5MAが20MAを上抜け",
     emaCross9_21: "9EMA＞21EMA", macdCross: "MACDがシグナル線より上",
     trendlineLower: "トレンドライン下限",
     maTouch: "移動平均線タッチ・接近",
@@ -471,7 +471,7 @@
   }
   function pbLabel(id,nums) {
     var d=PULLBACK_DEFS.find(function(x){return x.id===id;});if(!d)return null;
-    return d.name+"（"+d.params.map(function(p){var v=nums[p[0]]==null?p[2]:Number(nums[p[0]]);return p[5]==="ma"?Math.abs(v)+(v<0?"EMA":"SMA"):(p[3]||"")+v+(p[4]||"");}).join("、")+"）";
+    return d.name+"（"+d.params.map(function(p){var v=nums[p[0]]==null?p[2]:Number(nums[p[0]]);return p[5]==="ma"?Math.abs(v)+(v<0?"EMA":"MA"):(p[3]||"")+v+(p[4]||"");}).join("、")+"）";
   }
   var pullbackCache=new WeakMap();
   function pullbackData(rows,key,make){var m=pullbackCache.get(rows);if(!m){m={};pullbackCache.set(rows,m);}return m[key]||(m[key]=make());}
@@ -532,6 +532,28 @@
       }return out;
     });
   }
+  function stageFourRows(rows, legacyStages) {
+    var closes=rows.map(function(r){return +r[4];}), highs=rows.map(function(r){return +r[2];}), vols=rows.map(function(r){return r[5]==null?NaN:+r[5];});
+    var sum=0, ma=closes.map(function(v,i){sum+=v-(i>=200?closes[i-200]:0);return i>=199?sum/200:null;});
+    var stage=-1, resistance=null;
+    return closes.map(function(c,i){
+      if(i<109)return -1;
+      var maOk=i>=209&&ma[i]!=null&&ma[i-10]!=null&&ma[i]>ma[i-10]&&c>ma[i];
+      if(stage===0&&maOk&&resistance!==null&&c>resistance&&closes[i-1]<=resistance){
+        var total=0, valid=i>=20;
+        if(valid)for(var j=i-20;j<i;j++){if(!Number.isFinite(vols[j])||vols[j]<0){valid=false;break;}total+=vols[j];}
+        var avg=total/20;
+        if(valid&&avg>0&&Number.isFinite(vols[i])&&vols[i]>=avg*1.5){stage=1;return stage;}
+      }
+      if(legacyStages[i]===3){stage=3;resistance=null;return stage;}
+      if(stage===1||stage===2){stage=maOk?1:2;return stage;}
+      if(stage!==0){stage=0;resistance=null;}
+      // Only completed Stage1 sessions contribute to the next day's resistance.
+      if(Number.isFinite(highs[i])&&highs[i]>0)resistance=resistance===null?highs[i]:Math.max(resistance,highs[i]);
+      return stage;
+    });
+  }
+
   function scoreTrendRows(rows, settings, mode) {
     var p = settings || {}, n = rows.length;
     function num(k, fallback, max) { var v = Number(p[k]); return Number.isFinite(v) && v >= 1 ? Math.min(max, Math.floor(v)) : fallback; }
@@ -542,7 +564,7 @@
     var ma = lengths.map(function(len) { var sum=0; return c.map(function(v,i){ sum+=v-(i>=len?c[i-len]:0);return i>=len-1?sum/len:null;}); });
     var ready = Math.max.apply(null,lengths.map(function(v,j){return v+lags[j];}))-1;
     var lh=null,ph=null,ll=null,pl=null,last=-1;
-    return c.map(function(v,i){
+    var scored = c.map(function(v,i){
       if(i>=pivot*2){var k=i-pivot, high=true, low=true;for(var j=k-pivot;j<=k+pivot;j++){if(j===k)continue;if(h[j]>h[k]||(j>k&&h[j]===h[k]))high=false;if(l[j]<l[k]||(j>k&&l[j]===l[k]))low=false;}if(high){ph=lh;lh=h[k];}if(low){pl=ll;ll=l[k];}}
       if(i<ready)return -1;
       var a=ma[0][i],b=ma[1][i],d=ma[2][i];
@@ -555,6 +577,7 @@
       if(mode==="3")return direction===1?0:direction===-1?2:1;
       return direction===1?1:direction===-1?3:last===-1?0:last===1?2:-1;
     });
+    return mode === "4" ? stageFourRows(rows, scored) : scored;
   }
 
   function runBacktest(rows, cfg) {
@@ -2105,24 +2128,30 @@
         scoreControls.style.gap="8px 14px";
         cardsEl.style.gridTemplateColumns = "repeat(" + (TREND_NAMES[state.mode].length + 1) + ", minmax(0, 1fr))";
         var p = state.scoreSettings;
-        scoreControls.innerHTML='<span>移動平均線 SMA 20/50/100（固定）</span><span class="bt-res-note">Pivot 10（固定）</span>';
-        var ma="SMA", periods=trendMaLengths(p);
+        scoreControls.innerHTML='<span>移動平均線 MA 20/50/100（固定）'+(state.mode==="4"?'・Stage2は200MA':'')+'</span><span class="bt-res-note">Pivot 10（固定）</span>';
+        var ma="MA", periods=trendMaLengths(p);
         var names=TREND_NAMES[state.mode];
         names.forEach(function(name,di){
           var up=state.mode==="4"?di===1:di===0;
           var down=di===names.length-1;
           var card=document.createElement("div");card.className="bt-regime-card";
           var h='<div class="bt-regime-card-head"><strong>'+esc(name)+'</strong>';
-          if(up||down) h+='<span>組み合わせ <label>'+(down&&state.mode==="3"?'<strong>3</strong>':scoreInput(up?"upThreshold":"downThreshold",10))+' / 10 条件以上'+(down&&state.mode==="3"?"（固定）":"")+'</label></span>';
+          var stage2=state.mode==="4"&&di===1;
+          if(stage2) h+='<span>4 / 4 条件（固定）</span>';
+          else if(up||down) h+='<span>組み合わせ <label>'+(down&&state.mode==="3"?'<strong>3</strong>':scoreInput(up?"upThreshold":"downThreshold",10))+' / 10 条件以上'+(down&&state.mode==="3"?"（固定）":"")+'</label></span>';
           h+='</div><div class="bt-regime-items">';
           function group(title,items,checked){
             h+='<div class="bt-regime-fam" aria-label="'+esc(title)+'">';
             items.forEach(function(t){h+='<label class="bt-regime-item"><input type="checkbox"'+(checked===false?"":" checked")+' disabled aria-label="'+esc(t)+'（一括選択）"> '+esc(t)+'</label>';});
             h+='</div>';
           }
-          if(up||down){
+          if(stage2){
+            group("Stage2への移行条件",["200MAが上向き","株価＞200MA","Stage1の抵抗線をブレイクアウト","ブレイクアウト時の出来高増加"]);
+            h+='<div class="bt-res-note">全条件必須。傾き：10日前比。抵抗線：Stage1の直前日までの最高値。出来高：直前20日平均の1.5倍以上。</div>';
+            h+='<div class="bt-res-note">移行後は200MAの2条件で継続判定。Stage4条件で下落へ移行。</div>';
+          }else if(up||down){
             var op=up?"＞":"＜", slope=up?"上向き":"下向き";
-            ["SMA"].forEach(function(kind){
+            ["MA"].forEach(function(kind){
               var active=kind===ma;
               group("株価と移動平均線 "+kind,periods.map(function(n){return "株価"+op+n+kind;}),active);
               group("移動平均線の傾き "+kind,periods.map(function(n){return n+kind+"が"+slope;}),active);
@@ -2132,7 +2161,7 @@
             h+='<div class="bt-res-note">反対方向より高得点。傾き：3・5・10日前比（固定）</div>';
           }else{
             h+='<div class="bt-regime-group">移行条件</div>';
-            group("移行条件",state.mode==="3"?["上昇・下落の確定条件をいずれも満たさない"]:["上昇・下落の確定条件をいずれも満たさない",di===0?"直前の確定トレンドが下落":"直前の確定トレンドが上昇"]);
+            group("移行条件",state.mode==="3"?["上昇・下落の確定条件をいずれも満たさない"]:di===0?["Stage2未成立・Stage4条件未成立","抵抗線をStage1期間中の高値で更新"]:["Stage2成立後に200MAの上向きまたは株価＞200MAを満たさない","Stage4条件未成立"]);
           }
           card.innerHTML=h+'</div>';cardsEl.appendChild(card);
         });
@@ -2141,8 +2170,9 @@
       function trendSummary(def) {
         var i=state.defs[state.mode].indexOf(def), p=state.scoreSettings;
         var up=state.mode==="4"?i===1:i===0;
-        if(up||i===state.defs[state.mode].length-1) return "SMA "+trendMaLengths(p).join("/")+" "+(up?"上昇":"下落")+" "+(up?p.upThreshold:state.mode==="3"?3:p.downThreshold)+"/10以上";
-        return state.mode==="3"?"上昇・下落未確定":i===0?"下落後の中立":"上昇後の中立";
+        if(state.mode==="4"&&i===1)return "200MA上向き・株価＞200MA・抵抗線突破・出来高増加（4/4）";
+        if(up||i===state.defs[state.mode].length-1) return "MA "+trendMaLengths(p).join("/")+" "+(up?"上昇":"下落")+" "+(up?p.upThreshold:state.mode==="3"?3:p.downThreshold)+"/10以上";
+        return state.mode==="3"?"上昇・下落未確定":i===0?"Stage2未成立・Stage4条件未成立":"Stage2成立後に200MA条件が崩れる";
       }
       function fixedBuyGroup(di) {
         return di === (state.mode === "4" ? 1 : 0) ? "trend" : di === TREND_NAMES[state.mode].length - 1 ? "reversal" : null;
@@ -3717,7 +3747,7 @@
         }
         function renderRollAll() {
           var ddTxt = function (v) { return v == null ? "—" : v > 0 ? "-" + (v * 100).toFixed(2) + "%" : "0.00%"; };
-          var AXIS_LABEL = { bollingerUp2: "ボリンジャーバンド（20日） +2σ以上", bollingerUp25: "ボリンジャーバンド（20日） +2.5σ以上", bollingerUp3: "ボリンジャーバンド（20日） +3σ以上",  highRenew3: "3日来高値更新", highRenew5: "5日来高値更新", highRenew252: "252日来高値更新",  smaGc5_25: "5MA＞25MA", smaGc25_75: "25MA＞75MA", smaGc20_50: "20SMAが50SMAを上抜け", smaGc5_20: "5SMAが20SMAを上抜け", rsi2Le2: "RSI2日・2以下", rsi2Le5: "RSI2日・5以下", rsiLe25: "RSI25以下", rsiLe30: "RSI30以下", vol15: "出来高(20)1.5倍", vol20: "出来高(20)2.0倍", vol25: "出来高(20)2.5倍", bounceClose: "前日σ下落（引け）", dd: "DD以下", ma50: "MA日数", loss8: "買値から%", dropPct: "前日終値から%", highPct: "52週高値から%", ddGe: "DD以上", rsiLe: "売りRSI", macdCross: "MACDクロス", macdCrossDn: "MACDクロス", bollinger2: "BB−2σ", bollinger25: "BB−2.5σ", bollinger3: "BB−3σ", bollinger: "ボリンジャーσ", bollingerUp: "ボリンジャーσ", breakout: "ブレイク日数", takeProfit: "利確%", holdDays: "保有期間", streakDrop: "連続下落%", rsiDivDn: "RSI弱気ダイバージェンス", adlDivDn: "ADL弱気ダイバージェンス" };
+          var AXIS_LABEL = { bollingerUp2: "ボリンジャーバンド（20日） +2σ以上", bollingerUp25: "ボリンジャーバンド（20日） +2.5σ以上", bollingerUp3: "ボリンジャーバンド（20日） +3σ以上",  highRenew3: "3日来高値更新", highRenew5: "5日来高値更新", highRenew252: "252日来高値更新",  smaGc5_25: "5MA＞25MA", smaGc25_75: "25MA＞75MA", smaGc20_50: "20MAが50MAを上抜け", smaGc5_20: "5MAが20MAを上抜け", rsi2Le2: "RSI2日・2以下", rsi2Le5: "RSI2日・5以下", rsiLe25: "RSI25以下", rsiLe30: "RSI30以下", vol15: "出来高(20)1.5倍", vol20: "出来高(20)2.0倍", vol25: "出来高(20)2.5倍", bounceClose: "前日σ下落（引け）", dd: "DD以下", ma50: "MA日数", loss8: "買値から%", dropPct: "前日終値から%", highPct: "52週高値から%", ddGe: "DD以上", rsiLe: "売りRSI", macdCross: "MACDクロス", macdCrossDn: "MACDクロス", bollinger2: "BB−2σ", bollinger25: "BB−2.5σ", bollinger3: "BB−3σ", bollinger: "ボリンジャーσ", bollingerUp: "ボリンジャーσ", breakout: "ブレイク日数", takeProfit: "利確%", holdDays: "保有期間", streakDrop: "連続下落%", rsiDivDn: "RSI弱気ダイバージェンス", adlDivDn: "ADL弱気ダイバージェンス" };
           function groupedHeat(gi) {
             var dB = dims[gi.rsiGe], dS = dims[gi.rsiLe], dD = dims[gi.ddGe];
             var stateTxt = function (dim, si) { var v = dim.states[si]; return v === null ? "なし" : v === "on" ? "あり" : v; };
@@ -3981,7 +4011,7 @@
         }
         function renderAll() {
           var ddTxt = function (v) { return v > 0 ? "-" + (v * 100).toFixed(2) + "%" : "0.00%"; };
-          var AXIS_LABEL = { bollingerUp2: "ボリンジャーバンド（20日） +2σ以上", bollingerUp25: "ボリンジャーバンド（20日） +2.5σ以上", bollingerUp3: "ボリンジャーバンド（20日） +3σ以上",  highRenew3: "3日来高値更新", highRenew5: "5日来高値更新", highRenew252: "252日来高値更新",  smaGc5_25: "5MA＞25MA", smaGc25_75: "25MA＞75MA", smaGc20_50: "20SMAが50SMAを上抜け", smaGc5_20: "5SMAが20SMAを上抜け", rsi2Le2: "RSI2日・2以下", rsi2Le5: "RSI2日・5以下", rsiLe25: "RSI25以下", rsiLe30: "RSI30以下", vol15: "出来高(20)1.5倍", vol20: "出来高(20)2.0倍", vol25: "出来高(20)2.5倍", bounceClose: "前日σ下落（引け）", dd: "DD以下", ma50: "MA日数", loss8: "買値から%", dropPct: "前日終値から%", highPct: "52週高値から%", ddGe: "DD以上", rsiLe: "売りRSI", macdCross: "MACDクロス", macdCrossDn: "MACDクロス", bollinger2: "BB−2σ", bollinger25: "BB−2.5σ", bollinger3: "BB−3σ", bollinger: "ボリンジャーσ", bollingerUp: "ボリンジャーσ", breakout: "ブレイク日数", takeProfit: "利確%", holdDays: "保有期間", streakDrop: "連続下落%", rsiDivDn: "RSI弱気ダイバージェンス", adlDivDn: "ADL弱気ダイバージェンス" };
+          var AXIS_LABEL = { bollingerUp2: "ボリンジャーバンド（20日） +2σ以上", bollingerUp25: "ボリンジャーバンド（20日） +2.5σ以上", bollingerUp3: "ボリンジャーバンド（20日） +3σ以上",  highRenew3: "3日来高値更新", highRenew5: "5日来高値更新", highRenew252: "252日来高値更新",  smaGc5_25: "5MA＞25MA", smaGc25_75: "25MA＞75MA", smaGc20_50: "20MAが50MAを上抜け", smaGc5_20: "5MAが20MAを上抜け", rsi2Le2: "RSI2日・2以下", rsi2Le5: "RSI2日・5以下", rsiLe25: "RSI25以下", rsiLe30: "RSI30以下", vol15: "出来高(20)1.5倍", vol20: "出来高(20)2.0倍", vol25: "出来高(20)2.5倍", bounceClose: "前日σ下落（引け）", dd: "DD以下", ma50: "MA日数", loss8: "買値から%", dropPct: "前日終値から%", highPct: "52週高値から%", ddGe: "DD以上", rsiLe: "売りRSI", macdCross: "MACDクロス", macdCrossDn: "MACDクロス", bollinger2: "BB−2σ", bollinger25: "BB−2.5σ", bollinger3: "BB−3σ", bollinger: "ボリンジャーσ", bollingerUp: "ボリンジャーσ", breakout: "ブレイク日数", takeProfit: "利確%", holdDays: "保有期間", streakDrop: "連続下落%", rsiDivDn: "RSI弱気ダイバージェンス", adlDivDn: "ADL弱気ダイバージェンス" };
           function groupedHeat(gi) {
             var dB = dims[gi.rsiGe], dS = dims[gi.rsiLe], dD = dims[gi.ddGe];
             var stateTxt = function (dim, si) { var v = dim.states[si]; return v === null ? "なし" : v === "on" ? "あり" : v; };
