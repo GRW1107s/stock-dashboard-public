@@ -18,7 +18,7 @@
     roe17: "ROEが17%以上",
     rsi2Le2: "RSI（2日）が2以下", rsi2Le5: "RSI（2日）が5以下", rsiLe25: "RSI（14日）が25以下", rsiLe30: "RSI（14日）が30以下",
     vol15: "出来高(20)が1.5倍以上", vol20: "出来高(20)が2.0倍以上", vol25: "出来高(20)が2.5倍以上",
-    smaGc5_25: "5SMAが25SMAを上抜け", smaGc25_75: "25SMAが75SMAを上抜け", smaGc20_50: "20SMAが50SMAを上抜け", smaGc5_20: "5SMAが20SMAを上抜け",
+    smaGc5_25: "5MA＞25MA", smaGc25_75: "25MA＞75MA", smaGc20_50: "20SMAが50SMAを上抜け", smaGc5_20: "5SMAが20SMAを上抜け",
     emaCross9_21: "9EMA＞21EMA", macdCross: "MACDがシグナル線より上",
     trendlineLower: "トレンドライン下限",
     maTouch: "移動平均線タッチ・接近",
@@ -3686,7 +3686,7 @@
         }
         function renderRollAll() {
           var ddTxt = function (v) { return v == null ? "—" : v > 0 ? "-" + (v * 100).toFixed(2) + "%" : "0.00%"; };
-          var AXIS_LABEL = { smaGc5_25: "5SMAが25SMAを上抜け", smaGc25_75: "25SMAが75SMAを上抜け", smaGc20_50: "20SMAが50SMAを上抜け", smaGc5_20: "5SMAが20SMAを上抜け", rsi2Le2: "RSI2日・2以下", rsi2Le5: "RSI2日・5以下", rsiLe25: "RSI25以下", rsiLe30: "RSI30以下", vol15: "出来高(20)1.5倍", vol20: "出来高(20)2.0倍", vol25: "出来高(20)2.5倍", bounceClose: "前日σ下落（引け）", dd: "DD以下", ma50: "MA日数", loss8: "買値から%", dropPct: "前日終値から%", highPct: "52週高値から%", ddGe: "DD以上", rsiLe: "売りRSI", macdCross: "MACDクロス", macdCrossDn: "MACDクロス", bollinger2: "BB−2σ", bollinger25: "BB−2.5σ", bollinger3: "BB−3σ", bollinger: "ボリンジャーσ", bollingerUp: "ボリンジャーσ", breakout: "ブレイク日数", takeProfit: "利確%", holdDays: "保有期間", streakDrop: "連続下落%", rsiDivDn: "RSI弱気ダイバージェンス", adlDivDn: "ADL弱気ダイバージェンス" };
+          var AXIS_LABEL = { smaGc5_25: "5MA＞25MA", smaGc25_75: "25MA＞75MA", smaGc20_50: "20SMAが50SMAを上抜け", smaGc5_20: "5SMAが20SMAを上抜け", rsi2Le2: "RSI2日・2以下", rsi2Le5: "RSI2日・5以下", rsiLe25: "RSI25以下", rsiLe30: "RSI30以下", vol15: "出来高(20)1.5倍", vol20: "出来高(20)2.0倍", vol25: "出来高(20)2.5倍", bounceClose: "前日σ下落（引け）", dd: "DD以下", ma50: "MA日数", loss8: "買値から%", dropPct: "前日終値から%", highPct: "52週高値から%", ddGe: "DD以上", rsiLe: "売りRSI", macdCross: "MACDクロス", macdCrossDn: "MACDクロス", bollinger2: "BB−2σ", bollinger25: "BB−2.5σ", bollinger3: "BB−3σ", bollinger: "ボリンジャーσ", bollingerUp: "ボリンジャーσ", breakout: "ブレイク日数", takeProfit: "利確%", holdDays: "保有期間", streakDrop: "連続下落%", rsiDivDn: "RSI弱気ダイバージェンス", adlDivDn: "ADL弱気ダイバージェンス" };
           function groupedHeat(gi) {
             var dB = dims[gi.rsiGe], dS = dims[gi.rsiLe], dD = dims[gi.ddGe];
             var stateTxt = function (dim, si) { var v = dim.states[si]; return v === null ? "なし" : v === "on" ? "あり" : v; };
@@ -3950,7 +3950,7 @@
         }
         function renderAll() {
           var ddTxt = function (v) { return v > 0 ? "-" + (v * 100).toFixed(2) + "%" : "0.00%"; };
-          var AXIS_LABEL = { smaGc5_25: "5SMAが25SMAを上抜け", smaGc25_75: "25SMAが75SMAを上抜け", smaGc20_50: "20SMAが50SMAを上抜け", smaGc5_20: "5SMAが20SMAを上抜け", rsi2Le2: "RSI2日・2以下", rsi2Le5: "RSI2日・5以下", rsiLe25: "RSI25以下", rsiLe30: "RSI30以下", vol15: "出来高(20)1.5倍", vol20: "出来高(20)2.0倍", vol25: "出来高(20)2.5倍", bounceClose: "前日σ下落（引け）", dd: "DD以下", ma50: "MA日数", loss8: "買値から%", dropPct: "前日終値から%", highPct: "52週高値から%", ddGe: "DD以上", rsiLe: "売りRSI", macdCross: "MACDクロス", macdCrossDn: "MACDクロス", bollinger2: "BB−2σ", bollinger25: "BB−2.5σ", bollinger3: "BB−3σ", bollinger: "ボリンジャーσ", bollingerUp: "ボリンジャーσ", breakout: "ブレイク日数", takeProfit: "利確%", holdDays: "保有期間", streakDrop: "連続下落%", rsiDivDn: "RSI弱気ダイバージェンス", adlDivDn: "ADL弱気ダイバージェンス" };
+          var AXIS_LABEL = { smaGc5_25: "5MA＞25MA", smaGc25_75: "25MA＞75MA", smaGc20_50: "20SMAが50SMAを上抜け", smaGc5_20: "5SMAが20SMAを上抜け", rsi2Le2: "RSI2日・2以下", rsi2Le5: "RSI2日・5以下", rsiLe25: "RSI25以下", rsiLe30: "RSI30以下", vol15: "出来高(20)1.5倍", vol20: "出来高(20)2.0倍", vol25: "出来高(20)2.5倍", bounceClose: "前日σ下落（引け）", dd: "DD以下", ma50: "MA日数", loss8: "買値から%", dropPct: "前日終値から%", highPct: "52週高値から%", ddGe: "DD以上", rsiLe: "売りRSI", macdCross: "MACDクロス", macdCrossDn: "MACDクロス", bollinger2: "BB−2σ", bollinger25: "BB−2.5σ", bollinger3: "BB−3σ", bollinger: "ボリンジャーσ", bollingerUp: "ボリンジャーσ", breakout: "ブレイク日数", takeProfit: "利確%", holdDays: "保有期間", streakDrop: "連続下落%", rsiDivDn: "RSI弱気ダイバージェンス", adlDivDn: "ADL弱気ダイバージェンス" };
           function groupedHeat(gi) {
             var dB = dims[gi.rsiGe], dS = dims[gi.rsiLe], dD = dims[gi.ddGe];
             var stateTxt = function (dim, si) { var v = dim.states[si]; return v === null ? "なし" : v === "on" ? "あり" : v; };
