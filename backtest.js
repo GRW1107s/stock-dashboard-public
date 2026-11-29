@@ -2080,7 +2080,7 @@
           if(up||down){
             var op=up?"＞":"＜", slope=up?"上向き":"下向き";
             h+='<div class="bt-regime-group">株価</div>';
-            ["SMA","EMA"].forEach(function(kind){
+            ["SMA"].forEach(function(kind){
               var active=kind===ma;
               h+='<div class="bt-regime-group" style="font-weight:500">'+kind+'</div>';
               group("株価と移動平均線 "+kind,periods.map(function(n){return "株価"+op+n+kind;}),active);
