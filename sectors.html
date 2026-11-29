@@ -304,7 +304,9 @@
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="atrPullback" aria-label="条件を有効化"></span><span class="bt-item-text">ATR押し目（ATR <select class="bt-select" data-bt-num="pbATRDays" aria-label="ATR押し目 ATR"><option value="10">10</option><option value="14" selected>14</option><option value="20">20</option></select>日、高値期間 <select class="bt-select" data-bt-num="pbATRHigh" aria-label="ATR押し目 高値期間"><option value="10">10</option><option value="20" selected>20</option><option value="50">50</option></select>日、下落 <select class="bt-select" data-bt-num="pbATRMult" aria-label="ATR押し目 下落"><option value="1">1</option><option value="1.5">1.5</option><option value="2" selected>2</option><option value="2.5">2.5</option><option value="3">3</option></select>ATR以上）</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="breakoutRetest" aria-label="条件を有効化"></span><span class="bt-item-text">ブレイクアウト後の押し目（高値期間 <select class="bt-select" data-bt-num="pbBreakDays" aria-label="ブレイクアウト後の押し目 高値期間"><option value="10">10</option><option value="20" selected>20</option><option value="50">50</option><option value="60">60</option><option value="120">120</option></select>日、突破後 <select class="bt-select" data-bt-num="pbBreakAge" aria-label="ブレイクアウト後の押し目 突破後"><option value="5">5</option><option value="10" selected>10</option><option value="20">20</option><option value="30">30</option></select>日以内、許容幅 <select class="bt-select" data-bt-num="pbBreakTol" aria-label="ブレイクアウト後の押し目 許容幅"><option value="0">0</option><option value="0.5">0.5</option><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option></select>%）</span></div>
 <p class="bt-group bt-group-parent">補助</p>
-<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="vol15" aria-label="条件を有効化"></span><span class="bt-item-text">出来高が20日平均の1.5倍以上</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="vol15" aria-label="条件を有効化"></span><span class="bt-item-text">出来高(20)が1.5倍以上</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="vol20" aria-label="条件を有効化"></span><span class="bt-item-text">出来高(20)が2.0倍以上</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="vol25" aria-label="条件を有効化"></span><span class="bt-item-text">出来高(20)が2.5倍以上</span></div>
 </div>
 <div class="bt-block buy" data-signal-block="buy-reversal">
 <div class="bt-block-head"><h3>買いシグナル（逆張り）</h3><button type="button" class="bt-clear" data-bt-clear="buy">すべて外す</button></div>
@@ -318,7 +320,9 @@
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="bollinger25" aria-label="条件を有効化"></span><span class="bt-item-text">ボリンジャーバンド（20日）−2.5σ以下</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="bollinger3" aria-label="条件を有効化"></span><span class="bt-item-text">ボリンジャーバンド（20日）−3σ以下</span></div>
 <p class="bt-group bt-group-parent">補助</p>
-<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="vol15" aria-label="条件を有効化"></span><span class="bt-item-text">出来高が20日平均の1.5倍以上</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="vol15" aria-label="条件を有効化"></span><span class="bt-item-text">出来高(20)が1.5倍以上</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="vol20" aria-label="条件を有効化"></span><span class="bt-item-text">出来高(20)が2.0倍以上</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="vol25" aria-label="条件を有効化"></span><span class="bt-item-text">出来高(20)が2.5倍以上</span></div>
 </div>
 <div class="bt-formula" data-formula="buy"><div class="bt-formula-head">論理式（買い）<span class="bt-formula-state"></span></div><div class="bt-formula-chips"></div><div class="bt-formula-tools"><button type="button" data-fop="and">AND</button><button type="button" data-fop="or">OR</button><button type="button" data-fop="(">(</button><button type="button" data-fop=")">)</button><button type="button" data-fop="del">← 消す</button><button type="button" data-fop="clear">クリア</button></div></div>
 <div class="bt-block sell" data-signal-block="sell">
@@ -698,6 +702,6 @@ document.addEventListener('click',function(e){
   },250);
  }
 });
-</script><script src="./backtest.js?v=20261129smatouch" defer></script>
+</script><script src="./backtest.js?v=20261129vollevels" defer></script>
 <script src="./backtest-results.js?v=20261128restore" defer></script>
 </body></html>
