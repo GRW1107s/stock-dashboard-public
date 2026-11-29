@@ -1156,7 +1156,7 @@
       if (!block) return;
       var own = item.querySelector("input.bt-check");
       if (!own) return;
-      var copies = Array.from(block.querySelectorAll(".bt-item")).filter(function (it) { var b = it.querySelector("input.bt-check"); return b && b.value === own.value && it !== item; });
+      var copies = Array.from(panel.querySelectorAll(".bt-block." + (block.classList.contains("buy") ? "buy" : "sell") + " .bt-item")).filter(function (it) { var b = it.querySelector("input.bt-check"); return b && b.value === own.value && it !== item; });
       if (!copies.length) return;
       if (tg === own) copies.forEach(function (it) { it.querySelector("input.bt-check").checked = own.checked; });
       if (tg.hasAttribute && tg.hasAttribute("data-bt-num")) { var k = tg.getAttribute("data-bt-num"); copies.forEach(function (it) { var s2 = it.querySelector('select[data-bt-num="' + k + '"]'); if (s2) s2.value = tg.value; }); }
