@@ -164,6 +164,19 @@
       listBody.innerHTML = rows.join("") || '<tr><td colspan="2" class="bt-flow-list-empty">（ブロックをグリッドに配置してください）</td></tr>';
     }
 
+    // Keep the 内容 column's condition details in sync with the real
+    // スクリーニング checkboxes and 論理式（買い／売り） formulas, whichever
+    // element placed in the grid is currently showing them (GRW 2026-12-06).
+    document.addEventListener("change", function (e) {
+      if (e.target && e.target.closest && e.target.closest(".bt-block.screen")) renderList();
+    });
+    ["buy", "sell"].forEach(function (g) {
+      var chipsEl = document.querySelector('.bt-formula[data-formula="' + g + '"] .bt-formula-chips');
+      if (chipsEl && window.MutationObserver) {
+        new MutationObserver(function () { renderList(); }).observe(chipsEl, { childList: true, subtree: true, characterData: true });
+      }
+    });
+
     function restoreFrom(state) {
       cells.forEach(function (c) { renderCell(c, state[c.getAttribute("data-cell")] || null); });
       save();
