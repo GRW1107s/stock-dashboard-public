@@ -1,0 +1,210 @@
+(function () {
+  "use strict";
+
+  var TYPES = {
+    start: { cls: "bt-flow-start", label: "開始" },
+    screen1: { cls: "bt-flow-screen1", label: "スクリーニング<br>条件①" },
+    screen2: { cls: "bt-flow-screen2", label: "スクリーニング<br>条件②" },
+    buycond: { cls: "bt-flow-buycond", label: "買い条件" },
+    buyexec: { cls: "bt-flow-buyexec", label: "買い執行" },
+    sellcond: { cls: "bt-flow-sellcond", label: "売り条件" },
+    sellexec: { cls: "bt-flow-sellexec", label: "売り執行" }
+  };
+  var CELL_ORDER = ["A1", "B1", "A2", "B2"];
+  var HISTORY_LIMIT = 20;
+
+  function jumpTargetSelector(type) {
+    if (type === "screen1" || type === "screen2") return ".bt-block.screen";
+    if (type === "buycond" || type === "buyexec") return '[data-signal-block^="buy"]';
+    if (type === "sellcond" || type === "sellexec") return '[data-signal-block="sell"]';
+    return null;
+  }
+
+  function initFlowEditor(root) {
+    var grid = root.querySelector(".bt-flow-grid");
+    if (!grid) return;
+    var cells = Array.prototype.slice.call(grid.querySelectorAll(".bt-flow-cell"));
+    var listBody = root.querySelector(".bt-flow-list-body");
+    var undoBtn = root.querySelector(".bt-flow-undo");
+    var resetBtn = root.querySelector(".bt-flow-reset");
+    var tiles = Array.prototype.slice.call(root.querySelectorAll(".bt-flow-tile"));
+    var LS_KEY = "btFlowLayout:" + location.pathname;
+    var history = [];
+    var selectedTile = null;
+
+    function readState() {
+      var s = {};
+      cells.forEach(function (c) {
+        var t = c.getAttribute("data-filled");
+        if (t) s[c.getAttribute("data-cell")] = t;
+      });
+      return s;
+    }
+
+    function pushHistory() {
+      history.push(JSON.stringify(readState()));
+      if (history.length > HISTORY_LIMIT) history.shift();
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(LS_KEY, JSON.stringify(readState()));
+      } catch (e) {}
+    }
+
+    function load() {
+      try {
+        var raw = localStorage.getItem(LS_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function clearSelection() {
+      tiles.forEach(function (t) { t.classList.remove("bt-flow-tile-selected"); });
+      selectedTile = null;
+    }
+
+    function jumpTo(type) {
+      var sel = jumpTargetSelector(type);
+      if (!sel) {
+        root.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      var els = Array.prototype.slice.call(document.querySelectorAll(sel));
+      if (!els.length) return;
+      els[0].scrollIntoView({ behavior: "smooth", block: "center" });
+      els.forEach(function (el) {
+        el.classList.add("bt-flow-target-highlight");
+        setTimeout(function () { el.classList.remove("bt-flow-target-highlight"); }, 1400);
+      });
+    }
+
+    function renderCell(cell, type) {
+      cell.innerHTML = "";
+      cell.removeAttribute("data-filled");
+      if (!type || !TYPES[type]) return;
+      var def = TYPES[type];
+      cell.setAttribute("data-filled", type);
+      var block = document.createElement("div");
+      block.className = "bt-flow-block " + def.cls;
+      block.setAttribute("draggable", "true");
+      block.innerHTML =
+        '<span class="bt-flow-block-label">' + def.label + "</span>" +
+        '<button type="button" class="bt-flow-block-remove" aria-label="削除">×</button>';
+      block.addEventListener("dragstart", function (e) {
+        e.dataTransfer.setData("text/plain", JSON.stringify({ type: type, from: cell.getAttribute("data-cell") }));
+        e.dataTransfer.effectAllowed = "move";
+      });
+      block.querySelector(".bt-flow-block-label").addEventListener("click", function (e) {
+        e.stopPropagation();
+        jumpTo(type);
+      });
+      block.querySelector(".bt-flow-block-remove").addEventListener("click", function (e) {
+        e.stopPropagation();
+        pushHistory();
+        renderCell(cell, null);
+        save();
+        renderList();
+      });
+      cell.appendChild(block);
+    }
+
+    function renderList() {
+      if (!listBody) return;
+      var state = readState();
+      var rows = CELL_ORDER.filter(function (k) { return state[k]; }).map(function (k) {
+        var def = TYPES[state[k]];
+        var label = def ? def.label.replace(/<br\s*\/?>/g, "") : "";
+        return "<tr><td>" + k + "</td><td>" + label + "</td></tr>";
+      });
+      listBody.innerHTML = rows.join("") || '<tr><td colspan="2" class="bt-flow-list-empty">（ブロックをグリッドに配置してください）</td></tr>';
+    }
+
+    function restoreFrom(state) {
+      cells.forEach(function (c) { renderCell(c, state[c.getAttribute("data-cell")] || null); });
+      save();
+      renderList();
+    }
+
+    // initial load
+    var saved = load();
+    cells.forEach(function (c) { renderCell(c, saved[c.getAttribute("data-cell")] || null); });
+    renderList();
+
+    // drop targets
+    cells.forEach(function (c) {
+      c.addEventListener("dragover", function (e) {
+        e.preventDefault();
+        c.classList.add("bt-flow-cell-over");
+      });
+      c.addEventListener("dragleave", function () { c.classList.remove("bt-flow-cell-over"); });
+      c.addEventListener("drop", function (e) {
+        e.preventDefault();
+        c.classList.remove("bt-flow-cell-over");
+        var raw = e.dataTransfer.getData("text/plain");
+        if (!raw) return;
+        var data;
+        try { data = JSON.parse(raw); } catch (err) { return; }
+        if (!TYPES[data.type]) return;
+        pushHistory();
+        if (data.from && data.from !== c.getAttribute("data-cell")) {
+          var fromCell = cells.filter(function (x) { return x.getAttribute("data-cell") === data.from; })[0];
+          if (fromCell) renderCell(fromCell, null);
+        }
+        renderCell(c, data.type);
+        save();
+        renderList();
+      });
+      // click-to-place fallback for touch devices (only when clicking bare cell background)
+      c.addEventListener("click", function (e) {
+        if (e.target !== c) return;
+        if (!selectedTile) return;
+        pushHistory();
+        renderCell(c, selectedTile.getAttribute("data-type"));
+        save();
+        renderList();
+        clearSelection();
+      });
+    });
+
+    // palette tiles: drag source + tap-to-select fallback
+    tiles.forEach(function (t) {
+      t.addEventListener("dragstart", function (e) {
+        e.dataTransfer.setData("text/plain", JSON.stringify({ type: t.getAttribute("data-type") }));
+        e.dataTransfer.effectAllowed = "copy";
+      });
+      t.addEventListener("click", function () {
+        if (selectedTile === t) { clearSelection(); return; }
+        clearSelection();
+        t.classList.add("bt-flow-tile-selected");
+        selectedTile = t;
+      });
+    });
+
+    if (undoBtn) {
+      undoBtn.addEventListener("click", function () {
+        if (!history.length) return;
+        var prev = JSON.parse(history.pop());
+        restoreFrom(prev);
+      });
+    }
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        pushHistory();
+        restoreFrom({});
+      });
+    }
+  }
+
+  function init() {
+    Array.prototype.slice.call(document.querySelectorAll(".bt-flow-editor")).forEach(initFlowEditor);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
