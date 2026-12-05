@@ -2878,7 +2878,8 @@
       if (!ids.length) { if (note) note.textContent = "条件を選んでください"; return; }
       if (typeof window.leaderScreenerEvalScreen !== "function") { if (note) note.textContent = "スクリーナーの読み込み待ちです"; return; }
       var rsMin = parseInt((document.getElementById("bt-tt-rs") || {}).value || "70", 10);
-      var codes = window.leaderScreenerEvalScreen(ids, rsMin);
+      var capMin = parseInt((document.getElementById("bt-cap-min") || {}).value || "1", 10);
+      var codes = window.leaderScreenerEvalScreen(ids, rsMin, capMin);
       var input = document.getElementById("bt-symbols");
       if (input) {
         input.value = codes.join(", ");
@@ -2919,6 +2920,7 @@
       var reRulesNow = slotsApi.activeReentry();
       readRsi(buyAll.concat(reRulesNow.map(function (r) { return r.buy; })), sellAll.concat(reRulesNow.map(function (r) { return r.sell; })));
       var rsMin = parseInt((document.getElementById("bt-tt-rs") || {}).value || "70", 10);
+      var capMin = parseInt((document.getElementById("bt-cap-min") || {}).value || "1", 10);
       var normDate = function (v) { var d = String(v || "").replace(/\D/g, ""); return d.length === 8 ? d.slice(0, 4) + "-" + d.slice(4, 6) + "-" + d.slice(6, 8) : ""; };
       var fromVal = normDate((document.getElementById("bt-from") || {}).value);
       var toVal = normDate((document.getElementById("bt-to") || {}).value) || "9999-12-31";
@@ -2987,7 +2989,7 @@
         startDates.forEach(function (d) {
           chain = chain.then(function () {
             results.innerHTML = '<p class="bt-res-note">実行中… ' + esc(d) + ' 時点のスクリーニング判定</p>';
-            return window.leaderScreenerEvalScreenAt(d, screenIds, rsMin, markets).then(function (res) {
+            return window.leaderScreenerEvalScreenAt(d, screenIds, rsMin, markets, capMin).then(function (res) {
               if (res) {
                 var codes = res.codes;
                 if (spSet) codes = codes.filter(function (c) { return spSet.has(c); });
