@@ -1345,8 +1345,12 @@
     var sellFrameEl = panel.querySelector('.bt-formula[data-formula="sell"]');
     var reentrySec = makeIfSection("reentry");
     var exitSec = makeIfSection("exit");
-    if (buyFrameEl) buyFrameEl.appendChild(exitSec);
-    if (sellFrameEl) sellFrameEl.appendChild(reentrySec);
+    // UI removed per user request (2026-12-06): IF文（撤退ルール）／IF文（再エントリールール）
+    // are no longer shown to the user. The sections are still built (so
+    // renderRules()/event wiring below keep working against detached
+    // nodes) but intentionally never appended to buyFrameEl/sellFrameEl.
+    // curExitRules/curReentryRules therefore stay empty for everyone, and
+    // the simulation/summary code paths that read them simply no-op.
     var rulesFrame = panel; // delegation root for rule events
     function ruleOptions(ids, labels, cur) {
       return ids.map(function (id) { return '<option value="' + id + '"' + (id === cur ? " selected" : "") + ">" + esc(labels[id] || id) + "</option>"; }).join("");
