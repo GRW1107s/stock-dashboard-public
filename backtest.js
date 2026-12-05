@@ -2093,7 +2093,19 @@
         '<label class="bt-regime-target" style="display:none">判定対象 <select id="bt-regime-target" class="bt-select" aria-label="トレンド判定対象">' + targets.map(function (t) { return '<option value="' + t[0] + '">' + t[1] + "</option>"; }).join("") + "</select></label>" +
         '<span id="bt-regime-score-controls" style="display:none"></span><span class="bt-res-note">通常モードの実行に適用します。各銘柄の株価で判定します。保有中は開いた戦略の売り条件で判定します。</span></div>' +
         '<div class="bt-regime-cards" id="bt-regime-cards"></div>';
-      btMain.parentNode.insertBefore(sec, btMain);
+      var screenBlock = panel.querySelector(".bt-block.screen");
+      if (screenBlock) {
+        var row = screenBlock.parentNode.classList && screenBlock.parentNode.classList.contains("bt-screen-trend-row") ? screenBlock.parentNode : null;
+        if (!row) {
+          row = document.createElement("div");
+          row.className = "bt-screen-trend-row";
+          screenBlock.parentNode.insertBefore(row, screenBlock);
+          row.appendChild(screenBlock);
+        }
+        row.appendChild(sec);
+      } else {
+        btMain.parentNode.insertBefore(sec, btMain);
+      }
       var modeEl = sec.querySelector("#bt-regime-mode");
       var targetEl = sec.querySelector("#bt-regime-target");
       var cardsEl = sec.querySelector("#bt-regime-cards");
