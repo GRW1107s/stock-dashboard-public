@@ -52,16 +52,16 @@
     return "";
   }
 
-  // Returns the point where a ray from a rectangle's center (cx,cy),
-  // half-width hw and half-height hh, in direction (dx,dy), exits the
-  // rectangle's boundary. Used to anchor arrow endpoints at a cell's edge
-  // instead of its center (GRW 2026-12-06).
-  function rectEdgePoint(cx, cy, hw, hh, dx, dy) {
-    if (!dx && !dy) return { x: cx, y: cy };
-    var scaleX = dx !== 0 ? hw / Math.abs(dx) : Infinity;
-    var scaleY = dy !== 0 ? hh / Math.abs(dy) : Infinity;
-    var scale = Math.min(scaleX, scaleY);
-    return { x: cx + dx * scale, y: cy + dy * scale };
+  // A cell's arrow direction is a user choice (toggled with the small
+  // →／↓ button on each block), not something inferred from placement
+  // order, so this just finds the one neighboring cell key the arrow
+  // should point to, or null if there is none in that direction
+  // (GRW 2026-12-06).
+  function neighborCellKey(key, dir) {
+    var col = key.charCodeAt(0) - 65, row = +key.slice(1);
+    if (dir === "right") col += 1; else if (dir === "down") row += 1; else return null;
+    if (col < 0 || col > 9 || row < 1 || row > 2) return null;
+    return String.fromCharCode(65 + col) + row;
   }
 
   function jumpTargetSelector(type) {
@@ -92,28 +92,33 @@
     }
     window.addEventListener("resize", scheduleArrows);
 
-    // Draws arrows connecting consecutively-placed blocks (in CELL_ORDER,
-    // i.e. the same order as the 位置／内容 list) directly on the grid, so
-    // the intended flow between blocks is visible at a glance (GRW 2026-12-06).
+    function cellAt(key) {
+      return cells.filter(function (c) { return c.getAttribute("data-cell") === key; })[0];
+    }
+
+    // Draws a short arrow for each placed block, in the direction the user
+    // chose with its →／↓ toggle, reaching just across the gap to the
+    // neighboring cell (not a computed connection between distant blocks)
+    // (GRW 2026-12-06).
     function drawArrows() {
       var w = grid.scrollWidth, h = grid.scrollHeight;
       arrowsSvg.setAttribute("width", w);
       arrowsSvg.setAttribute("height", h);
-      var filled = CELL_ORDER.map(function (k) {
-        return cells.filter(function (c) { return c.getAttribute("data-cell") === k; })[0];
-      }).filter(function (c) { return c && c.getAttribute("data-filled"); });
-      var parts = ['<defs><marker id="btFlowArrowHead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L6,3 L0,6 Z" fill="#64748b"></path></marker></defs>'];
-      for (var i = 0; i < filled.length - 1; i++) {
-        var a = filled[i], b = filled[i + 1];
-        var ax = a.offsetLeft, ay = a.offsetTop, aw = a.offsetWidth, ah = a.offsetHeight;
-        var bx = b.offsetLeft, by = b.offsetTop, bw = b.offsetWidth, bh = b.offsetHeight;
-        var acx = ax + aw / 2, acy = ay + ah / 2, bcx = bx + bw / 2, bcy = by + bh / 2;
-        var dx = bcx - acx, dy = bcy - acy;
-        if (!dx && !dy) continue;
-        var p1 = rectEdgePoint(acx, acy, aw / 2 - 2, ah / 2 - 2, dx, dy);
-        var p2 = rectEdgePoint(bcx, bcy, bw / 2 - 2, bh / 2 - 2, -dx, -dy);
-        parts.push('<line x1="' + p1.x + '" y1="' + p1.y + '" x2="' + p2.x + '" y2="' + p2.y + '" stroke="#64748b" stroke-width="2" marker-end="url(#btFlowArrowHead)"></line>');
-      }
+      var parts = ['<defs><marker id="btFlowArrowHead" markerWidth="14" markerHeight="14" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#64748b"></path></marker></defs>'];
+      cells.forEach(function (c) {
+        if (!c.getAttribute("data-filled")) return;
+        var dir = c.getAttribute("data-arrow-dir") || "right";
+        var key = c.getAttribute("data-cell");
+        var nKey = neighborCellKey(key, dir);
+        var nCell = nKey && cellAt(nKey);
+        if (!nCell) return;
+        var ax = c.offsetLeft, ay = c.offsetTop, aw = c.offsetWidth, ah = c.offsetHeight;
+        var bx = nCell.offsetLeft, by = nCell.offsetTop, bw = nCell.offsetWidth, bh = nCell.offsetHeight;
+        var x1, y1, x2, y2;
+        if (dir === "right") { y1 = ay + ah / 2; y2 = by + bh / 2; x1 = ax + aw; x2 = bx; }
+        else { x1 = ax + aw / 2; x2 = bx + bw / 2; y1 = ay + ah; y2 = by; }
+        parts.push('<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#64748b" stroke-width="3.5" marker-end="url(#btFlowArrowHead)"></line>');
+      });
       arrowsSvg.innerHTML = parts.join("");
     }
 
@@ -121,7 +126,7 @@
       var s = {};
       cells.forEach(function (c) {
         var t = c.getAttribute("data-filled");
-        if (t) s[c.getAttribute("data-cell")] = t;
+        if (t) s[c.getAttribute("data-cell")] = { type: t, dir: c.getAttribute("data-arrow-dir") || "right" };
       });
       return s;
     }
@@ -137,10 +142,22 @@
       } catch (e) {}
     }
 
+    // A cell's saved value is either the current {type, dir} object, or a
+    // bare type string from a layout saved before arrow directions existed
+    // (GRW 2026-12-06) — normalize both into {type, dir} on the way in.
+    function normalizeEntry(v) {
+      if (!v) return null;
+      if (typeof v === "string") return { type: v, dir: "right" };
+      return { type: v.type, dir: v.dir || "right" };
+    }
+
     function load() {
       try {
         var raw = localStorage.getItem(LS_KEY);
-        return raw ? JSON.parse(raw) : {};
+        var parsed = raw ? JSON.parse(raw) : {};
+        var out = {};
+        Object.keys(parsed).forEach(function (k) { out[k] = normalizeEntry(parsed[k]); });
+        return out;
       } catch (e) {
         return {};
       }
@@ -166,25 +183,38 @@
       });
     }
 
-    function renderCell(cell, type) {
+    function renderCell(cell, entry) {
       cell.innerHTML = "";
       cell.removeAttribute("data-filled");
-      if (!type || !TYPES[type]) return;
+      cell.removeAttribute("data-arrow-dir");
+      if (!entry || !TYPES[entry.type]) return;
+      var type = entry.type, dir = entry.dir || "right";
       var def = TYPES[type];
       cell.setAttribute("data-filled", type);
+      cell.setAttribute("data-arrow-dir", dir);
       var block = document.createElement("div");
       block.className = "bt-flow-block " + def.cls;
       block.setAttribute("draggable", "true");
       block.innerHTML =
         '<span class="bt-flow-block-label">' + def.label + "</span>" +
-        '<button type="button" class="bt-flow-block-remove" aria-label="削除">×</button>';
+        '<button type="button" class="bt-flow-block-remove" aria-label="削除">×</button>' +
+        '<button type="button" class="bt-flow-block-dir" aria-label="矢印の向きを切り替え">' + (dir === "down" ? "↓" : "→") + "</button>";
       block.addEventListener("dragstart", function (e) {
-        e.dataTransfer.setData("text/plain", JSON.stringify({ type: type, from: cell.getAttribute("data-cell") }));
+        e.dataTransfer.setData("text/plain", JSON.stringify({ type: type, dir: cell.getAttribute("data-arrow-dir") || "right", from: cell.getAttribute("data-cell") }));
         e.dataTransfer.effectAllowed = "move";
       });
       block.querySelector(".bt-flow-block-label").addEventListener("click", function (e) {
         e.stopPropagation();
         jumpTo(type);
+      });
+      block.querySelector(".bt-flow-block-dir").addEventListener("click", function (e) {
+        e.stopPropagation();
+        pushHistory();
+        var next = cell.getAttribute("data-arrow-dir") === "down" ? "right" : "down";
+        cell.setAttribute("data-arrow-dir", next);
+        e.target.textContent = next === "down" ? "↓" : "→";
+        save();
+        scheduleArrows();
       });
       block.querySelector(".bt-flow-block-remove").addEventListener("click", function (e) {
         e.stopPropagation();
@@ -200,7 +230,7 @@
       if (listBody) {
         var state = readState();
         var rows = CELL_ORDER.filter(function (k) { return state[k]; }).map(function (k) {
-          var type = state[k];
+          var type = state[k].type;
           var def = TYPES[type];
           var label = def ? def.label.replace(/<br\s*\/?>/g, "") : "";
           var detail = conditionDetailFor(type);
@@ -256,7 +286,7 @@
           var fromCell = cells.filter(function (x) { return x.getAttribute("data-cell") === data.from; })[0];
           if (fromCell) renderCell(fromCell, null);
         }
-        renderCell(c, data.type);
+        renderCell(c, { type: data.type, dir: data.dir || "right" });
         save();
         renderList();
       });
@@ -265,7 +295,7 @@
         if (e.target !== c) return;
         if (!selectedTile) return;
         pushHistory();
-        renderCell(c, selectedTile.getAttribute("data-type"));
+        renderCell(c, { type: selectedTile.getAttribute("data-type"), dir: "right" });
         save();
         renderList();
         clearSelection();
