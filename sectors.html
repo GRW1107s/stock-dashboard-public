@@ -155,11 +155,19 @@
 .bt-strat-tab.active{background:#e8eefc;border-color:#2563eb;font-weight:700;color:#000}
 .bt-main .bt-grid{flex:1;min-width:0}
 .bt-block.screen{margin-top:12px}
-.bt-flow{margin:12px 0;padding:12px 14px;border:1px solid #dbe3ec;border-radius:10px;background:#fbfcfe}
-.bt-flow-row{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
-.bt-flow-cell{min-width:64px;min-height:56px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:10px;color:#fff;font-size:12px;font-weight:700;line-height:1.3;padding:4px 8px;box-shadow:0 1px 2px rgba(15,23,42,.18)}
-.bt-flow-arrow{font-size:18px;color:#94a3b8;padding:0 2px;font-weight:700}
-.bt-flow-drop{font-size:18px;color:#94a3b8;font-weight:700;padding:2px 0 2px 30px}
+.bt-flow-editor{margin:12px 0;padding:12px 14px;border:1px solid #dbe3ec;border-radius:10px;background:#fbfcfe}
+.bt-flow-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.bt-flow-title{font-size:12px;color:#5b6b80}
+.bt-flow-actions{display:flex;gap:6px}
+.bt-flow-undo,.bt-flow-reset{font-size:12px;padding:3px 10px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;cursor:pointer;color:#334155}
+.bt-flow-undo:hover,.bt-flow-reset:hover{background:#f1f5f9}
+.bt-flow-grid{display:grid;grid-template-columns:28px repeat(2,minmax(110px,1fr));grid-auto-rows:64px;gap:6px;margin-bottom:10px;max-width:460px}
+.bt-flow-colhead,.bt-flow-rowhead{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#5b6b80}
+.bt-flow-cell{border:1.5px dashed #c6d0db;border-radius:8px;position:relative;display:flex;align-items:stretch;justify-content:stretch;background:#fff}
+.bt-flow-cell-over{border-color:#2563eb;background:#eff6ff}
+.bt-flow-block{width:100%;border-radius:7px;color:#fff;font-size:12px;font-weight:700;line-height:1.25;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;cursor:pointer;padding:4px 18px 4px 6px;box-shadow:0 1px 2px rgba(15,23,42,.18);transition:box-shadow .3s}
+.bt-flow-block-remove{position:absolute;top:0;right:2px;background:transparent;border:0;color:#fff;opacity:.85;font-size:14px;line-height:1.6;cursor:pointer;padding:2px}
+.bt-flow-block-remove:hover{opacity:1}
 .bt-flow-start{background:#f59e0b}
 .bt-flow-screen1{background:#0d9488}
 .bt-flow-screen2{background:#0ea5e9}
@@ -167,7 +175,15 @@
 .bt-flow-buyexec{background:#1d4ed8}
 .bt-flow-sellcond{background:#dc2626}
 .bt-flow-sellexec{background:#991b1b}
-@media (max-width:640px){.bt-flow-drop{padding-left:0}}
+.bt-flow-palette{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px dashed #dbe3ec}
+.bt-flow-tile{min-width:64px;min-height:44px;padding:4px 8px;border-radius:7px;color:#fff;font-size:11px;font-weight:700;line-height:1.25;display:flex;align-items:center;justify-content:center;text-align:center;cursor:grab;box-shadow:0 1px 2px rgba(15,23,42,.18)}
+.bt-flow-tile-selected{outline:2px solid #0f172a;outline-offset:2px}
+.bt-flow-list{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
+.bt-flow-list th,.bt-flow-list td{border:1px solid #e3e9f0;padding:4px 8px;text-align:left}
+.bt-flow-list th{background:#f1f5f9;color:#334155}
+.bt-flow-list-empty{color:#94a3b8;text-align:center}
+.bt-flow-target-highlight{box-shadow:0 0 0 4px rgba(37,99,235,.5)!important}
+@media (max-width:480px){.bt-flow-grid{grid-template-columns:24px repeat(2,minmax(84px,1fr))}}
 @media (max-width:760px){.bt-main{flex-direction:column}.bt-strat-tabs{flex-direction:row;flex-wrap:wrap}.bt-strat-tab{width:auto}}
 
 @media (max-width:640px){.bt-grid{grid-template-columns:1fr}}
@@ -280,24 +296,23 @@
 <span class="bt-hint" id="bt-roll-hint" style="display:none">ローリング：開始日〜終了日の各営業日を開始日としてテストします。ティッカーを入れるとその銘柄が全開始日の対象になり（スクリーニング条件は使いません）、空欄のときは開始日時点でスクリーニング条件を満たす銘柄が対象です。</span>
 </div>
 <div class="bt-index-row"><span class="bt-index-cap">指数</span><label class="bt-index-item"><input type="checkbox" data-bt-index value="sp500">S&P500</label><label class="bt-index-item"><input type="checkbox" data-bt-index value="nasdaq100">NASDAQ100</label><label class="bt-index-item"><input type="checkbox" data-bt-index value="nasdaq">NASDAQ総合</label><label class="bt-index-item"><input type="checkbox" data-bt-index value="dow">ダウ</label></div><div class="bt-index-row"><span class="bt-index-cap">連動ETF</span><label class="bt-index-item"><input type="checkbox" data-bt-etf value="QQQ">NASDAQ100連動（QQQ）</label><label class="bt-index-item"><input type="checkbox" data-bt-etf value="SPY">S&P500連動（SPY）</label><label class="bt-index-item"><input type="checkbox" data-bt-etf value="QLD">NASDAQ100 2倍（QLD）</label><label class="bt-index-item"><input type="checkbox" data-bt-etf value="TQQQ">NASDAQ100 3倍（TQQQ）</label><label class="bt-index-item"><input type="checkbox" data-bt-etf value="SOXX">半導体（SOXX）</label><label class="bt-index-item"><input type="checkbox" data-bt-etf value="SOXL">半導体 3倍（SOXL）</label><span class="bt-note">指数は通常モードのみ対象です。ETFは通常・ローリング両方で対象です。指数は終値ベースで判定します。</span></div>
-<div class="bt-flow" aria-hidden="true">
-<div class="bt-flow-row">
-<div class="bt-flow-cell bt-flow-start">開始</div>
-<div class="bt-flow-arrow">→</div>
-<div class="bt-flow-cell bt-flow-screen1">スクリーニング<br>条件①</div>
-<div class="bt-flow-arrow">→</div>
-<div class="bt-flow-cell bt-flow-screen2">スクリーニング<br>条件②</div>
+<div class="bt-flow-editor">
+<div class="bt-flow-toolbar"><span class="bt-flow-title">バックテストの流れ：下のブロックをマスにドラッグ（スマホはタップで選択→マスをタップ）して自由に配置できます</span><span class="bt-flow-actions"><button type="button" class="bt-flow-undo">↺ 元に戻す</button><button type="button" class="bt-flow-reset">リセット</button></span></div>
+<div class="bt-flow-grid">
+<div></div><div class="bt-flow-colhead">A</div><div class="bt-flow-colhead">B</div>
+<div class="bt-flow-rowhead">1</div><div class="bt-flow-cell" data-cell="A1"></div><div class="bt-flow-cell" data-cell="B1"></div>
+<div class="bt-flow-rowhead">2</div><div class="bt-flow-cell" data-cell="A2"></div><div class="bt-flow-cell" data-cell="B2"></div>
 </div>
-<div class="bt-flow-drop">↓</div>
-<div class="bt-flow-row">
-<div class="bt-flow-cell bt-flow-buycond">買い条件</div>
-<div class="bt-flow-arrow">→</div>
-<div class="bt-flow-cell bt-flow-buyexec">買い執行</div>
-<div class="bt-flow-arrow">→</div>
-<div class="bt-flow-cell bt-flow-sellcond">売り条件</div>
-<div class="bt-flow-arrow">→</div>
-<div class="bt-flow-cell bt-flow-sellexec">売り執行</div>
+<div class="bt-flow-palette">
+<div class="bt-flow-tile bt-flow-start" draggable="true" data-type="start">開始</div>
+<div class="bt-flow-tile bt-flow-screen1" draggable="true" data-type="screen1">スクリーニング<br>条件①</div>
+<div class="bt-flow-tile bt-flow-screen2" draggable="true" data-type="screen2">スクリーニング<br>条件②</div>
+<div class="bt-flow-tile bt-flow-buycond" draggable="true" data-type="buycond">買い条件</div>
+<div class="bt-flow-tile bt-flow-buyexec" draggable="true" data-type="buyexec">買い執行</div>
+<div class="bt-flow-tile bt-flow-sellcond" draggable="true" data-type="sellcond">売り条件</div>
+<div class="bt-flow-tile bt-flow-sellexec" draggable="true" data-type="sellexec">売り執行</div>
 </div>
+<table class="bt-flow-list"><thead><tr><th>位置</th><th>内容</th></tr></thead><tbody class="bt-flow-list-body"></tbody></table>
 </div>
 <div class="bt-block screen">
 <div class="bt-block-head"><h3>スクリーニング</h3><button type="button" class="bt-clear" data-bt-clear="screen">すべて外す</button></div>
@@ -733,5 +748,6 @@ document.addEventListener('click',function(e){
  }
 });
 </script><script src="./backtest.js?v=20261130bb20" defer></script>
+<script src="./bt-flow-editor.js?v=20261205a" defer></script>
 <script src="./backtest-results.js?v=20261128restore" defer></script>
 </body></html>
