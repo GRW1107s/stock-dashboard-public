@@ -52,6 +52,18 @@
     return "";
   }
 
+  // Returns the point where a ray from a rectangle's center (cx,cy),
+  // half-width hw and half-height hh, in direction (dx,dy), exits the
+  // rectangle's boundary. Used to anchor arrow endpoints at a cell's edge
+  // instead of its center (GRW 2026-12-06).
+  function rectEdgePoint(cx, cy, hw, hh, dx, dy) {
+    if (!dx && !dy) return { x: cx, y: cy };
+    var scaleX = dx !== 0 ? hw / Math.abs(dx) : Infinity;
+    var scaleY = dy !== 0 ? hh / Math.abs(dy) : Infinity;
+    var scale = Math.min(scaleX, scaleY);
+    return { x: cx + dx * scale, y: cy + dy * scale };
+  }
+
   function jumpTargetSelector(type) {
     if (type === "screen1" || type === "screen2") return ".bt-block.screen";
     if (type === "buycond" || type === "buyexec") return '[data-signal-block^="buy"]';
@@ -70,6 +82,40 @@
     var LS_KEY = "btFlowLayout:" + location.pathname;
     var history = [];
     var selectedTile = null;
+    var arrowsSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    arrowsSvg.setAttribute("class", "bt-flow-arrows");
+    grid.appendChild(arrowsSvg);
+    var arrowRaf = null;
+    function scheduleArrows() {
+      if (arrowRaf) cancelAnimationFrame(arrowRaf);
+      arrowRaf = requestAnimationFrame(drawArrows);
+    }
+    window.addEventListener("resize", scheduleArrows);
+
+    // Draws arrows connecting consecutively-placed blocks (in CELL_ORDER,
+    // i.e. the same order as the 位置／内容 list) directly on the grid, so
+    // the intended flow between blocks is visible at a glance (GRW 2026-12-06).
+    function drawArrows() {
+      var w = grid.scrollWidth, h = grid.scrollHeight;
+      arrowsSvg.setAttribute("width", w);
+      arrowsSvg.setAttribute("height", h);
+      var filled = CELL_ORDER.map(function (k) {
+        return cells.filter(function (c) { return c.getAttribute("data-cell") === k; })[0];
+      }).filter(function (c) { return c && c.getAttribute("data-filled"); });
+      var parts = ['<defs><marker id="btFlowArrowHead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L6,3 L0,6 Z" fill="#64748b"></path></marker></defs>'];
+      for (var i = 0; i < filled.length - 1; i++) {
+        var a = filled[i], b = filled[i + 1];
+        var ax = a.offsetLeft, ay = a.offsetTop, aw = a.offsetWidth, ah = a.offsetHeight;
+        var bx = b.offsetLeft, by = b.offsetTop, bw = b.offsetWidth, bh = b.offsetHeight;
+        var acx = ax + aw / 2, acy = ay + ah / 2, bcx = bx + bw / 2, bcy = by + bh / 2;
+        var dx = bcx - acx, dy = bcy - acy;
+        if (!dx && !dy) continue;
+        var p1 = rectEdgePoint(acx, acy, aw / 2 - 2, ah / 2 - 2, dx, dy);
+        var p2 = rectEdgePoint(bcx, bcy, bw / 2 - 2, bh / 2 - 2, -dx, -dy);
+        parts.push('<line x1="' + p1.x + '" y1="' + p1.y + '" x2="' + p2.x + '" y2="' + p2.y + '" stroke="#64748b" stroke-width="2" marker-end="url(#btFlowArrowHead)"></line>');
+      }
+      arrowsSvg.innerHTML = parts.join("");
+    }
 
     function readState() {
       var s = {};
@@ -151,17 +197,19 @@
     }
 
     function renderList() {
-      if (!listBody) return;
-      var state = readState();
-      var rows = CELL_ORDER.filter(function (k) { return state[k]; }).map(function (k) {
-        var type = state[k];
-        var def = TYPES[type];
-        var label = def ? def.label.replace(/<br\s*\/?>/g, "") : "";
-        var detail = conditionDetailFor(type);
-        var content = detail ? label + "：" + detail : label;
-        return "<tr><td>" + k + "</td><td>" + esc(content) + "</td></tr>";
-      });
-      listBody.innerHTML = rows.join("") || '<tr><td colspan="2" class="bt-flow-list-empty">（ブロックをグリッドに配置してください）</td></tr>';
+      if (listBody) {
+        var state = readState();
+        var rows = CELL_ORDER.filter(function (k) { return state[k]; }).map(function (k) {
+          var type = state[k];
+          var def = TYPES[type];
+          var label = def ? def.label.replace(/<br\s*\/?>/g, "") : "";
+          var detail = conditionDetailFor(type);
+          var content = detail ? label + "：" + detail : label;
+          return "<tr><td>" + k + "</td><td>" + esc(content) + "</td></tr>";
+        });
+        listBody.innerHTML = rows.join("") || '<tr><td colspan="2" class="bt-flow-list-empty">（ブロックをグリッドに配置してください）</td></tr>';
+      }
+      scheduleArrows();
     }
 
     // Keep the 内容 column's condition details in sync with the real
