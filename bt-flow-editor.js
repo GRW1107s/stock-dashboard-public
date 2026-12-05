@@ -16,6 +16,42 @@
   ];
   var HISTORY_LIMIT = 20;
 
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+
+  function conditionDetailFor(type) {
+    if (type === "screen1" || type === "screen2") {
+      var block = document.querySelector(".bt-block.screen");
+      if (!block) return "";
+      var checked = Array.prototype.slice.call(block.querySelectorAll("input.bt-check:checked"));
+      var mainTexts = [], capTexts = [];
+      checked.forEach(function (cb) {
+        var item = cb.closest(".bt-item");
+        var textEl = item && item.querySelector(".bt-item-text");
+        var txt = textEl ? textEl.textContent.replace(/\s+/g, " ").trim() : "";
+        if (!txt) return;
+        if (/^cap[1-6]$/.test(cb.value)) capTexts.push(txt);
+        else mainTexts.push(txt);
+      });
+      var parts = [];
+      if (mainTexts.length) parts.push(mainTexts.join(" and "));
+      if (capTexts.length) parts.push(capTexts.join(" or "));
+      return parts.join(" and ");
+    }
+    if (type === "buycond" || type === "sellcond") {
+      var group = type === "buycond" ? "buy" : "sell";
+      var frame = document.querySelector('.bt-formula[data-formula="' + group + '"] .bt-formula-chips');
+      if (!frame) return "";
+      var chipEls = Array.prototype.slice.call(frame.querySelectorAll(".bt-fchip"));
+      if (!chipEls.length) return "";
+      return chipEls.map(function (el) { return el.textContent.trim(); }).join(" ");
+    }
+    return "";
+  }
+
   function jumpTargetSelector(type) {
     if (type === "screen1" || type === "screen2") return ".bt-block.screen";
     if (type === "buycond" || type === "buyexec") return '[data-signal-block^="buy"]';
@@ -118,12 +154,28 @@
       if (!listBody) return;
       var state = readState();
       var rows = CELL_ORDER.filter(function (k) { return state[k]; }).map(function (k) {
-        var def = TYPES[state[k]];
+        var type = state[k];
+        var def = TYPES[type];
         var label = def ? def.label.replace(/<br\s*\/?>/g, "") : "";
-        return "<tr><td>" + k + "</td><td>" + label + "</td></tr>";
+        var detail = conditionDetailFor(type);
+        var content = detail ? label + "：" + detail : label;
+        return "<tr><td>" + k + "</td><td>" + esc(content) + "</td></tr>";
       });
       listBody.innerHTML = rows.join("") || '<tr><td colspan="2" class="bt-flow-list-empty">（ブロックをグリッドに配置してください）</td></tr>';
     }
+
+    // Keep the 内容 column's condition details in sync with the real
+    // スクリーニング checkboxes and 論理式（買い／売り） formulas, whichever
+    // element placed in the grid is currently showing them (GRW 2026-12-06).
+    document.addEventListener("change", function (e) {
+      if (e.target && e.target.closest && e.target.closest(".bt-block.screen")) renderList();
+    });
+    ["buy", "sell"].forEach(function (g) {
+      var chipsEl = document.querySelector('.bt-formula[data-formula="' + g + '"] .bt-formula-chips');
+      if (chipsEl && window.MutationObserver) {
+        new MutationObserver(function () { renderList(); }).observe(chipsEl, { childList: true, subtree: true, characterData: true });
+      }
+    });
 
     function restoreFrom(state) {
       cells.forEach(function (c) { renderCell(c, state[c.getAttribute("data-cell")] || null); });
