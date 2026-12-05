@@ -79,7 +79,7 @@ panel.innerHTML=
 '<th>セクター</th>'+
 (market==="jp"?'<th class="ls-industry-heading" title="JPXの33業種分類を使用します。">業種①</th><th class="ls-industry-heading" title="Yahoo Financeの業種分類（細分類）です。">業種②</th>':'<th class="ls-industry-heading" title="GICS Industry（74分類）です。">業種①</th><th class="ls-industry-heading" title="GICS Sub-Industry（163分類）です。GICS対象外の銘柄はNasdaq Industryを表示します。">業種②</th>')+
 '<th>コード</th>'+'<th class="ls-name-heading">候補銘柄</th>'+(market==="us"?'<th title="時価総額はスナップショット時点の米ドル建て（兆ドル／億ドル／万ドル表記）です。">時価総額<br>（ドル）</th>':'<th title="時価総額は円換算。日本株はJPY建てデータのみ表示。">時価総額<br>（円）</th>')+
-'<th title="時価総額による規模分類。超大型＝1兆円以上、大型＝3,000億円以上1兆円未満、中型＝500億円以上3,000億円未満、小型＝100億円以上500億円未満、超小型＝100億円未満">規模</th>'+
+(market==="us"?'<th title="時価総額による規模分類（米ドル建ての固定基準）。超大型＝2,000億ドル以上、大型＝100億ドル以上2,000億ドル未満、中型＝20億ドル以上100億ドル未満、小型＝3億ドル以上20億ドル未満、超小型＝5,000万ドル以上3億ドル未満、ナノ＝5,000万ドル未満">規模</th>':'<th title="時価総額による規模分類。超大型＝1兆円以上、大型＝3,000億円以上1兆円未満、中型＝500億円以上3,000億円未満、小型＝100億円以上500億円未満、超小型＝100億円未満">規模</th>')+
 '<th title="最新の発表済み四半期EPSの前年同期比増加率。公表済みの自動取得値または確認済みの手入力値を表示。">EPS増加率<br>（YoY）</th>'+
 '<th title="最新の発表済み四半期EPSの直前四半期比増加率。公表済みの自動取得値または確認済みの手入力値を表示。">EPS増加率<br>（QoQ）</th>'+
 '<th title="過去3年間の年間EPS平均成長率（CAGR）。取得可能な年間EPSの3年CAGR。取得元の自動算出値または確認済みの手入力から表示。">年間EPS増加率<br>3年CAGR</th>'+
@@ -284,7 +284,7 @@ function screenCond(r,id,rsMin){
 // group: ticking several means "any of these tiers", not "all of them"
 // (a stock cannot be both large- and small-cap at once). Everything
 // else in the ids list is still AND'd via screenCond.
-const CAP_ID_RE=/^cap([1-5])$/;
+const CAP_ID_RE=/^cap([1-6])$/;
 function idsMatch(r,ids,rsMin){
  const capRanks=[];
  for(const id of ids){
@@ -526,15 +526,25 @@ function values(){
 }
 function cellStrong(n,suffix){return '<span class="'+(finite(n)?n>=0?"ls-positive":"ls-negative":"ls-muted")+'">'+H(fmt(n,suffix,1))+'</span>'}
 function flowCell(n,suffix){if(!finite(n))return '<span class="ls-muted">—</span>';const c=n>0?"#dc2626":n<0?"#2563eb":"inherit";return '<span style="color:'+c+'">'+(n>0?"+":"")+n.toFixed(2)+suffix+'</span>'}
-const CAP_RANK_LABELS=["","超小型","小型","中型","大型","超大型"];
+const CAP_RANK_LABELS_JP=["","超小型","小型","中型","大型","超大型"];
+// US size tiers (2026-12-06): fixed USD thresholds, independent of FX —
+// メガ/ラージ/ミッド/スモール/マイクロ/ナノ, the standard 6-tier US
+// market-cap classification. rank 1 (smallest, ナノ) .. 6 (largest, メガ).
+const CAP_RANK_LABELS_US=["","ナノ","超小型","小型","中型","大型","超大型"];
 function capRank(r){
+ if(market==="us"){
+  const cap=finite(r.market_cap)&&r.market_cap>0?r.market_cap:null;
+  if(cap===null)return null;
+  return cap>=2e11?6:cap>=1e10?5:cap>=2e9?4:cap>=3e8?3:cap>=5e7?2:1;
+ }
  const cap=marketCapJPY(r);
  if(!finite(cap))return null;
  return cap>=1e12?5:cap>=3e11?4:cap>=5e10?3:cap>=1e10?2:1;
 }
 function sizeFromCap(r){
  const rank=capRank(r);
- return rank?CAP_RANK_LABELS[rank]:"—";
+ if(!rank)return "—";
+ return market==="us"?CAP_RANK_LABELS_US[rank]:CAP_RANK_LABELS_JP[rank];
 }
 function shortCells(r){
  const title=finite(r.short_shares)?"大口空売り残高 "+Number(r.short_shares).toLocaleString("ja-JP")+"株｜報告者 "+(r.short_reporters??"—")+"件｜計算日 "+(r.short_asof||"—")+"（JPX公表）":"大口の空売り残高報告なし（0.5%以上の報告者なし、または未公表）";
