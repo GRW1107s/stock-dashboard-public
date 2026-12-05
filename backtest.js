@@ -1880,8 +1880,8 @@
       var sellHead = panel.querySelector(".bt-block.sell .bt-block-head h3");
       function paintTabs() {
         if (!panel.querySelector(".bt-signal-grid")) {
-          if (buyHead) buyHead.textContent = "買いシグナル（戦略" + (active + 1) + "）";
-          if (sellHead) sellHead.textContent = "売りシグナル（戦略" + (active + 1) + "）";
+          if (buyHead) buyHead.textContent = "買い条件（戦略" + (active + 1) + "）";
+          if (sellHead) sellHead.textContent = "売り条件（戦略" + (active + 1) + "）";
         }
         if (tabsEl) Array.from(tabsEl.children).forEach(function (el, i) { el.classList.toggle("active", i === active); });
       }
