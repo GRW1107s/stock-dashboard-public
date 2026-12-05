@@ -10,7 +10,10 @@
     sellcond: { cls: "bt-flow-sellcond", label: "売り条件" },
     sellexec: { cls: "bt-flow-sellexec", label: "売り執行" }
   };
-  var CELL_ORDER = ["A1", "B1", "A2", "B2"];
+  var CELL_ORDER = [
+    "A1", "B1", "C1", "D1", "E1", "F1", "G1", "H1", "I1", "J1",
+    "A2", "B2", "C2", "D2", "E2", "F2", "G2", "H2", "I2", "J2"
+  ];
   var HISTORY_LIMIT = 20;
 
   function jumpTargetSelector(type) {
