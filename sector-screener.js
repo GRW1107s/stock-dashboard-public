@@ -14,6 +14,11 @@ const numeric=function(v){if(v===null||v===undefined||String(v).trim()==="")retu
 let base=[],history=null,marketData=null,updatedAt=null,currentPage=0,universeMeta=null;
 let asofNote="";
 let usdJpy=null,usdJpyAsOf=null;
+// Index-membership sets for the backtest screening block (US only). Built
+// from the live snapshot, so they reflect current membership even when
+// applied to a rolling/historical date (no point-in-time membership data
+// is archived day by day, so this is a known simplification).
+let sp500Set=new Set(),nasdaq100Set=new Set(),nasdaq100Meta=null;
 const privateEps=new Map();
 function industryLabel(r){
  const original=String(market==="us"?(r.gics_industry||""):r.industry_name||"");
@@ -171,9 +176,13 @@ function roeProvenance(r){
 }
 function marketCapJPY(r){
  const cap=finite(r.market_cap)&&r.market_cap>0?r.market_cap:null;
- if(cap===null||!r.market_cap_asof)return null;
- if(r.market_cap_currency==="JPY")return cap;
- if(r.market_cap_currency==="USD"&&finite(usdJpy)&&usdJpy>0)return cap*usdJpy;
+ if(cap===null)return null;
+ // Archived rolling-backtest snapshots carry market_cap but drop the
+ // currency field the live feed has; infer currency from this screener
+ // instance's own market (us rows are always USD, jp always JPY).
+ const currency=r.market_cap_currency||(market==="us"?"USD":"JPY");
+ if(currency==="JPY")return cap;
+ if(currency==="USD"&&finite(usdJpy)&&usdJpy>0)return cap*usdJpy;
  return null;
 }
 function capCell(r){
@@ -240,7 +249,10 @@ if(ttRsSelect){ttRsSelect.addEventListener("click",function(e){e.stopPropagation
 // that satisfy ALL of the given screening conditions. Judged with the
 // same rules as this screener's own filters; a condition whose data a
 // row does not carry counts as not satisfied.
-function screenCond(r,id,rsMin){
+function screenCond(r,id,rsMin,capMin){
+ if(id==="idxSp500")return sp500Set.has(String(r.ticker||"").toUpperCase());
+ if(id==="idxNasdaq100")return nasdaq100Set.has(String(r.ticker||"").toUpperCase());
+ if(id==="capMin")return capRank(r)!==null&&capRank(r)>=Number(capMin||1);
  if(id==="tt1"){
   if(r.ma150_position&&r.ma200_position)return r.ma150_position==="above"&&r.ma200_position==="above";
   return finite(r.close)&&finite(r.ma150)&&finite(r.ma200)&&r.close>r.ma150&&r.close>r.ma200;
@@ -257,12 +269,12 @@ function screenCond(r,id,rsMin){
  if(id==="sector")return consistentSectorLeaders.has(r.sector);
  return true;
 }
-window.leaderScreenerEvalScreen=function(ids,rsMin){
+window.leaderScreenerEvalScreen=function(ids,rsMin,capMin){
  const out=[];
  for(const r of base){
   if(!r||!r.ticker)continue;
   let ok=true;
-  for(const id of ids){if(!screenCond(r,id,rsMin)){ok=false;break;}}
+  for(const id of ids){if(!screenCond(r,id,rsMin,capMin)){ok=false;break;}}
   if(ok)out.push(String(r.ticker).replace(/\.T$/,""));
  }
  return out;
@@ -294,7 +306,7 @@ function rollLoadIndex(){
  return loadArchiveDates().then(function(dates){rollIndexDates=dates;return rollIndexDates});
 }
 window.leaderScreenerArchiveDates=function(){return rollLoadIndex()};
-window.leaderScreenerEvalScreenAt=function(dateStr,ids,rsMin,markets){
+window.leaderScreenerEvalScreenAt=function(dateStr,ids,rsMin,markets,capMin){
  return rollLoadIndex().then(function(dates){
   const target=dates.find(function(d){return d<=dateStr});
   if(!target)return null;
@@ -319,7 +331,7 @@ window.leaderScreenerEvalScreenAt=function(dateStr,ids,rsMin,markets){
    for(const r of rows){
     if(markets&&r.market&&!markets.includes(r.market))continue;
     let ok=true;
-    for(const id of ids){if(!screenCond(r,id,rsMin)){ok=false;break;}}
+    for(const id of ids){if(!screenCond(r,id,rsMin,capMin)){ok=false;break;}}
     if(ok)out.push(String(r.ticker).replace(/\.T$/,""));
    }
    consistentSectorLeaders=saved;
@@ -489,10 +501,15 @@ function values(){
 }
 function cellStrong(n,suffix){return '<span class="'+(finite(n)?n>=0?"ls-positive":"ls-negative":"ls-muted")+'">'+H(fmt(n,suffix,1))+'</span>'}
 function flowCell(n,suffix){if(!finite(n))return '<span class="ls-muted">—</span>';const c=n>0?"#dc2626":n<0?"#2563eb":"inherit";return '<span style="color:'+c+'">'+(n>0?"+":"")+n.toFixed(2)+suffix+'</span>'}
-function sizeFromCap(r){
+const CAP_RANK_LABELS=["","超小型","小型","中型","大型","超大型"];
+function capRank(r){
  const cap=marketCapJPY(r);
- if(!finite(cap))return "—";
- return cap>=1e12?"超大型":cap>=3e11?"大型":cap>=5e10?"中型":cap>=1e10?"小型":"超小型";
+ if(!finite(cap))return null;
+ return cap>=1e12?5:cap>=3e11?4:cap>=5e10?3:cap>=1e10?2:1;
+}
+function sizeFromCap(r){
+ const rank=capRank(r);
+ return rank?CAP_RANK_LABELS[rank]:"—";
 }
 function shortCells(r){
  const title=finite(r.short_shares)?"大口空売り残高 "+Number(r.short_shares).toLocaleString("ja-JP")+"株｜報告者 "+(r.short_reporters??"—")+"件｜計算日 "+(r.short_asof||"—")+"（JPX公表）":"大口の空売り残高報告なし（0.5%以上の報告者なし、または未公表）";
@@ -721,7 +738,8 @@ Promise.all([
  fetch("./data.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}),
  market==="jp"?fetch("./jp-yahoo-industries.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}):Promise.resolve(null),
  market==="jp"?fetch("./jp-industries-fine.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}):Promise.resolve(null),
- market==="jp"?fetch("./jp-industries.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}):Promise.resolve(null)
+ market==="jp"?fetch("./jp-industries.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}):Promise.resolve(null),
+ market==="us"?fetch("./nasdaq100-components.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}):Promise.resolve(null)
 ]).then(function(all){
  const d=all[0];history=all[1];marketData=all[2];universeMeta=d.jp_master||null;
  usdJpy=finite(d.usd_jpy&&d.usd_jpy.rate)&&d.usd_jpy.rate>0?d.usd_jpy.rate:null;
@@ -734,6 +752,13 @@ Promise.all([
   if(all[4])ind2Leaders=calculateConsistentSectorBands(all[4],10).leaders;
  }
  base=(d[market]||[]).filter(function(r){return r&&r.ticker&&r.sector});
+ if(market==="us"){
+  sp500Set=new Set(base.filter(function(r){return r.universe_group==="S&P500"}).map(function(r){return String(r.ticker).toUpperCase()}));
+  if(all[6]&&Array.isArray(all[6].tickers)){
+   nasdaq100Set=new Set(all[6].tickers.map(function(t){return String(t).toUpperCase()}));
+   nasdaq100Meta={asof:all[6].asof||null,source:all[6].source||null};
+  }
+ }
  if(market==="jp"&&all[3]&&all[3].tickers){
   const fineNames=(all[4]&&all[4].names)||{};
   base.forEach(function(r){

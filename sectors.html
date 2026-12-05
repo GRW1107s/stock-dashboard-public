@@ -161,8 +161,11 @@
 .bt-block{border:1px solid #dbe3ec;border-radius:10px;padding:10px 12px;background:#fff}
 
 
-.bt-block.screen{border:1px solid #bfdbfe;border-top:4px solid #2563eb;background:#f4f8fd}
+.bt-block.screen{border:1px solid #bfdbfe;border-top:4px solid #2563eb;background:#f4f8fd;display:flex;flex-wrap:wrap;column-gap:26px}
 .bt-block.screen h3{color:#1d4ed8}
+.bt-block.screen .bt-item{flex:1 1 330px;max-width:calc(50% - 13px);font-size:12px;line-height:normal;padding:3px 6px}
+.bt-block.screen .bt-block-foot{flex:1 1 100%}
+@media (max-width:1000px){.bt-block.screen .bt-item{max-width:100%}}
 .bt-group-row{display:flex;justify-content:space-between;align-items:center}
 .bt-block-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px}
 .bt-screen-note{font-size:12px;color:#1d4ed8}
@@ -267,19 +270,9 @@
 <div class="bt-index-row"><span class="bt-index-cap">指数</span><label class="bt-index-item"><input type="checkbox" data-bt-index value="sp500">S&P500</label><label class="bt-index-item"><input type="checkbox" data-bt-index value="nasdaq100">NASDAQ100</label><label class="bt-index-item"><input type="checkbox" data-bt-index value="nasdaq">NASDAQ総合</label><label class="bt-index-item"><input type="checkbox" data-bt-index value="dow">ダウ</label></div><div class="bt-index-row"><span class="bt-index-cap">連動ETF</span><label class="bt-index-item"><input type="checkbox" data-bt-etf value="QQQ">NASDAQ100連動（QQQ）</label><label class="bt-index-item"><input type="checkbox" data-bt-etf value="SPY">S&P500連動（SPY）</label><label class="bt-index-item"><input type="checkbox" data-bt-etf value="QLD">NASDAQ100 2倍（QLD）</label><label class="bt-index-item"><input type="checkbox" data-bt-etf value="TQQQ">NASDAQ100 3倍（TQQQ）</label><label class="bt-index-item"><input type="checkbox" data-bt-etf value="SOXX">半導体（SOXX）</label><label class="bt-index-item"><input type="checkbox" data-bt-etf value="SOXL">半導体 3倍（SOXL）</label><span class="bt-note">指数は通常モードのみ対象です。ETFは通常・ローリング両方で対象です。指数は終値ベースで判定します。</span></div>
 <div class="bt-block screen">
 <div class="bt-block-head"><h3>スクリーニング</h3><button type="button" class="bt-clear" data-bt-clear="screen">すべて外す</button></div>
-<label class="bt-item"><input type="checkbox" data-bt="screen" value="sector"><span>所属セクターが上位を維持</span></label>
-<p class="bt-group">CAN-SLIM（オニール）</p>
-<label class="bt-item"><input type="checkbox" data-bt="screen" value="eps25"><span>EPS増加率（前年同期比）が25%以上</span></label>
-<label class="bt-item"><input type="checkbox" data-bt="screen" value="roe17"><span>ROEが17%以上</span></label>
-<p class="bt-group">トレンドテンプレート（ミネルヴィニ）</p>
-<label class="bt-item"><input type="checkbox" data-bt="screen" value="tt1"><span>株価が150日・200日移動平均線より上</span></label>
-<label class="bt-item"><input type="checkbox" data-bt="screen" value="tt2"><span>150日MAが200日MAより上</span></label>
-<label class="bt-item"><input type="checkbox" data-bt="screen" value="tt3"><span>200日MAが少なくとも1か月上昇</span></label>
-<label class="bt-item"><input type="checkbox" data-bt="screen" value="tt4"><span>50日MAが150日・200日MAより上</span></label>
-<label class="bt-item"><input type="checkbox" data-bt="screen" value="tt5"><span>株価が50日MAより上</span></label>
-<label class="bt-item"><input type="checkbox" data-bt="screen" value="tt6"><span>52週安値から30%以上上昇</span></label>
-<label class="bt-item"><input type="checkbox" data-bt="screen" value="tt7"><span>52週高値から25%以内</span></label>
-<label class="bt-item"><input type="checkbox" data-bt="screen" value="tt8"><span>RS指数が<select class="bt-select" id="bt-tt-rs" aria-label="RS指数の閾値"><option value="70">70</option><option value="80">80</option><option value="90">90</option></select>以上</span></label>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="idxNasdaq100" aria-label="条件を有効化"></span><span class="bt-item-text">NASDAQ100採用銘柄</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="idxSp500" aria-label="条件を有効化"></span><span class="bt-item-text">S&amp;P500採用銘柄</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="capMin" aria-label="条件を有効化"></span><span class="bt-item-text">時価総額が<select class="bt-select" id="bt-cap-min" aria-label="時価総額の規模の閾値"><option value="1">超小型以上</option><option value="2">小型以上</option><option value="3">中型以上</option><option value="4" selected>大型以上</option><option value="5">超大型以上</option></select></span></div>
 <div class="bt-block-foot"><span class="bt-screen-note" id="bt-screen-note"></span><button type="button" class="bt-screen-run" id="bt-screen-run">実行</button></div>
 </div>
 <div class="bt-main">
@@ -377,6 +370,7 @@
   const mode=document.getElementById('bt-mode');
   const rollHorizon=document.getElementById('bt-roll-horizon');
   const ttRs=document.getElementById('bt-tt-rs');
+  const capMin=document.getElementById('bt-cap-min');
   const symbols=document.getElementById('bt-symbols');
   const fromDate=document.getElementById('bt-from');
   const toDate=document.getElementById('bt-to');
@@ -390,6 +384,7 @@
                  etfs:etfBoxes.filter(b=>b.checked).map(b=>b.value),
                  nums:Object.fromEntries(nums.map(n=>[n.dataset.btNum,n.value])),
                  ttRs:ttRs?ttRs.value:'70',
+                 capMin:capMin?capMin.value:'4',
                  universe:universe.value,period:period.value,
                  mode:mode?mode.value:'normal',rollHorizon:rollHorizon?rollHorizon.value:'21',
                  symbols:symbols?symbols.value:'',from:fromDate?fromDate.value:'',to:toDate?toDate.value:'',rsiV:2};
@@ -411,6 +406,7 @@
       if(saved.nums&&saved.nums.rsiSell!==undefined){const rsv=parseFloat(saved.nums.rsiSell);if([75,80,85].indexOf(rsv)<0)saved.nums.rsiSell='80';}
       nums.forEach(n=>{if(saved.nums&&saved.nums[n.dataset.btNum]!==undefined)n.value=saved.nums[n.dataset.btNum];});
       if(saved.ttRs&&ttRs)ttRs.value=saved.ttRs;
+      if(saved.capMin&&capMin)capMin.value=saved.capMin;
       if(saved.universe)universe.value=saved.universe;
       if(saved.period)period.value=saved.period;
       if(saved.mode&&mode)mode.value=saved.mode;
@@ -429,6 +425,7 @@
     n.addEventListener('input',save);
   });
   if(ttRs){ttRs.addEventListener('click',e=>e.stopPropagation());ttRs.addEventListener('change',save);}
+  if(capMin){capMin.addEventListener('click',e=>e.stopPropagation());capMin.addEventListener('change',save);}
   universe.addEventListener('change',save);
   period.addEventListener('change',save);
   function applyMode(){
