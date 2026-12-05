@@ -303,7 +303,11 @@
 <div class="bt-block-head"><h3>スクリーニング</h3><button type="button" class="bt-clear" data-bt-clear="screen">すべて外す</button></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="idxNasdaq100" aria-label="条件を有効化"></span><span class="bt-item-text">NASDAQ100採用銘柄</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="idxSp500" aria-label="条件を有効化"></span><span class="bt-item-text">S&amp;P500採用銘柄</span></div>
-<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="capMin" aria-label="条件を有効化"></span><span class="bt-item-text">時価総額が<select class="bt-select" id="bt-cap-min" aria-label="時価総額の規模の閾値"><option value="1">超小型以上</option><option value="2">小型以上</option><option value="3">中型以上</option><option value="4" selected>大型以上</option><option value="5">超大型以上</option></select></span></div>
+<div class="bt-item" title="複数チェックした場合はいずれかに該当すればOK（OR）です。時価総額は銘柄スクリーニングと同じ規模区分（現在の為替レート換算のドル目安）。"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="cap5" aria-label="条件を有効化"></span><span class="bt-item-text">超大型（$62.1億ドル以上）</span></div>
+<div class="bt-item" title="複数チェックした場合はいずれかに該当すればOK（OR）です。時価総額は銘柄スクリーニングと同じ規模区分（現在の為替レート換算のドル目安）。"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="cap4" aria-label="条件を有効化"></span><span class="bt-item-text">大型（$18.6億ドル以上）</span></div>
+<div class="bt-item" title="複数チェックした場合はいずれかに該当すればOK（OR）です。時価総額は銘柄スクリーニングと同じ規模区分（現在の為替レート換算のドル目安）。"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="cap3" aria-label="条件を有効化"></span><span class="bt-item-text">中型（$3.1億ドル以上）</span></div>
+<div class="bt-item" title="複数チェックした場合はいずれかに該当すればOK（OR）です。時価総額は銘柄スクリーニングと同じ規模区分（現在の為替レート換算のドル目安）。"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="cap2" aria-label="条件を有効化"></span><span class="bt-item-text">小型（$0.6億ドル以上）</span></div>
+<div class="bt-item" title="複数チェックした場合はいずれかに該当すればOK（OR）です。時価総額は銘柄スクリーニングと同じ規模区分（現在の為替レート換算のドル目安）。"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="cap1" aria-label="条件を有効化"></span><span class="bt-item-text">超小型（$0.6億ドル未満）</span></div>
 <div class="bt-block-foot"><span class="bt-screen-note" id="bt-screen-note"></span><button type="button" class="bt-screen-run" id="bt-screen-run">実行</button></div>
 </div>
 <div class="bt-main">
@@ -401,7 +405,6 @@
   const mode=document.getElementById('bt-mode');
   const rollHorizon=document.getElementById('bt-roll-horizon');
   const ttRs=document.getElementById('bt-tt-rs');
-  const capMin=document.getElementById('bt-cap-min');
   const symbols=document.getElementById('bt-symbols');
   const fromDate=document.getElementById('bt-from');
   const toDate=document.getElementById('bt-to');
@@ -415,7 +418,6 @@
                  etfs:etfBoxes.filter(b=>b.checked).map(b=>b.value),
                  nums:Object.fromEntries(nums.map(n=>[n.dataset.btNum,n.value])),
                  ttRs:ttRs?ttRs.value:'70',
-                 capMin:capMin?capMin.value:'4',
                  universe:universe.value,period:period.value,
                  mode:mode?mode.value:'normal',rollHorizon:rollHorizon?rollHorizon.value:'21',
                  symbols:symbols?symbols.value:'',from:fromDate?fromDate.value:'',to:toDate?toDate.value:'',rsiV:2};
@@ -437,7 +439,6 @@
       if(saved.nums&&saved.nums.rsiSell!==undefined){const rsv=parseFloat(saved.nums.rsiSell);if([75,80,85].indexOf(rsv)<0)saved.nums.rsiSell='80';}
       nums.forEach(n=>{if(saved.nums&&saved.nums[n.dataset.btNum]!==undefined)n.value=saved.nums[n.dataset.btNum];});
       if(saved.ttRs&&ttRs)ttRs.value=saved.ttRs;
-      if(saved.capMin&&capMin)capMin.value=saved.capMin;
       if(saved.universe)universe.value=saved.universe;
       if(saved.period)period.value=saved.period;
       if(saved.mode&&mode)mode.value=saved.mode;
@@ -456,7 +457,6 @@
     n.addEventListener('input',save);
   });
   if(ttRs){ttRs.addEventListener('click',e=>e.stopPropagation());ttRs.addEventListener('change',save);}
-  if(capMin){capMin.addEventListener('click',e=>e.stopPropagation());capMin.addEventListener('change',save);}
   universe.addEventListener('change',save);
   period.addEventListener('change',save);
   function applyMode(){
