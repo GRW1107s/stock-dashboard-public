@@ -78,7 +78,7 @@ panel.innerHTML=
 (market==="jp"?'<th>対象</th>':'')+
 '<th>セクター</th>'+
 (market==="jp"?'<th class="ls-industry-heading" title="JPXの33業種分類を使用します。">業種①</th><th class="ls-industry-heading" title="Yahoo Financeの業種分類（細分類）です。">業種②</th>':'<th class="ls-industry-heading" title="GICS Industry（74分類）です。">業種①</th><th class="ls-industry-heading" title="GICS Sub-Industry（163分類）です。GICS対象外の銘柄はNasdaq Industryを表示します。">業種②</th>')+
-'<th>コード</th>'+'<th class="ls-name-heading">候補銘柄</th><th title="時価総額は円換算。米国株はスナップショットの米ドル値に取得日付きのUSD/JPYレートを乗じた概算です。日本株はJPY建てデータのみ表示。">時価総額<br>（円）</th>'+
+'<th>コード</th>'+'<th class="ls-name-heading">候補銘柄</th>'+(market==="us"?'<th title="時価総額はスナップショット時点の米ドル建て（兆ドル／億ドル／万ドル表記）です。">時価総額<br>（ドル）</th>':'<th title="時価総額は円換算。日本株はJPY建てデータのみ表示。">時価総額<br>（円）</th>')+
 '<th title="時価総額による規模分類。超大型＝1兆円以上、大型＝3,000億円以上1兆円未満、中型＝500億円以上3,000億円未満、小型＝100億円以上500億円未満、超小型＝100億円未満">規模</th>'+
 '<th title="最新の発表済み四半期EPSの前年同期比増加率。公表済みの自動取得値または確認済みの手入力値を表示。">EPS増加率<br>（YoY）</th>'+
 '<th title="最新の発表済み四半期EPSの直前四半期比増加率。公表済みの自動取得値または確認済みの手入力値を表示。">EPS増加率<br>（QoQ）</th>'+
@@ -95,7 +95,7 @@ panel.innerHTML=
 '<th title="JPXが日々公表する空売り残高報告（発行済株式数の0.5%以上を保有する報告者の合計）。発行済株式数に対する割合">大口空売り<br>残高</th><th title="大口空売り残高割合の前公表日からの増減（％ポイント）">空売り<br>増減</th><th title="信用取引の売残高の前日比増減率（JPX銘柄別信用取引残高表）">売残<br>増減率</th><th title="信用取引の買残高の前日比増減率（JPX銘柄別信用取引残高表）">買残<br>増減率</th><th title="信用倍率＝買残高÷売残高（JPX銘柄別信用取引残高表）">信用<br>倍率</th>'+
 '</tr></thead><tbody id="ls-body"><tr><td colspan="'+totalColumns+'">データを読み込んでいます...</td></tr></tbody></table></div>'+
 '<div class="ls-pagination"><button type="button" id="ls-prev" disabled>前の100件</button><span id="ls-page-label" aria-live="polite"></span><button type="button" id="ls-next" disabled>次の100件</button></div>'+
-'<p class="ls-foot">EPS増加率（YoY）は直近四半期EPSの前年同期比、EPS増加率（QoQ）は直近四半期EPSの直前四半期比です。売上高増加率（直近四半期）は前年同期比（YoY）です。年間EPS増加率は過去3年のCAGRです。米国株のEPS成長率はyfinance由来の四半期・年間データから取得可能な範囲で段階的に自動算出します。生のEPS数値は表示せず、算出した成長率だけを掲載します。Yahoo Financeには個人利用・再配布に関する制限があり、公開掲載の許諾を保証するものではありません。取得できない数値は「—」です。日本株EPSもyfinanceの取得可能な四半期・年間データから段階的に自動算出します。未取得銘柄は「—」で表示します。時価総額は円表示です。米国株はNasdaq系のUSD建てスナップショットを取得日付きのUSD/JPYレートで換算する概算値です。日本株はJPY建ての取得可能な時価総額を段階的に表示します。為替や株価の時点が一致するとは限りません。ROEは直近通期の親会社帰属純利益／期首期末平均自己資本を基本とし、財務データがなければ「—」です。<br>指標の注意：ベータ値は市場との日次リターン共分散から計算し、シャープレシオは日次リターンの平均÷標準偏差×√252で算出します（無リスク金利0%、株価変動ベース、配当除外）。取得可能な直近最大252日・最低120日を使用し、日本株の比較市場は1306.T（TOPIX連動ETF）、米国株は^GSPC（S&P500）です。<br>RS指数（1〜99）は63・126・189・252営業日の騰落率を40%・20%・20%・20%で加重し、直近の株価取得済み銘柄の中で順位化するIBD参考方式です。公式IBD RS Ratingではなく、取得対象が全上場株を網羅していないため「99＝米国株全体の99%を上回る」とはまだ言えません。米国株の「S&amp;P500比」は同じ加重騰落率の差（％ポイント）です。セクター内順位も株価取得済み銘柄内だけです。高値は直近最大252取引日の終値を使用。ETFとの比較は約60取引日の参考値です。新製品・経営陣・ベース形成・投資家保有の質・市場トレンドの確認を省略して「合格」とはしません。</p>';
+'<p class="ls-foot">EPS増加率（YoY）は直近四半期EPSの前年同期比、EPS増加率（QoQ）は直近四半期EPSの直前四半期比です。売上高増加率（直近四半期）は前年同期比（YoY）です。年間EPS増加率は過去3年のCAGRです。米国株のEPS成長率はyfinance由来の四半期・年間データから取得可能な範囲で段階的に自動算出します。生のEPS数値は表示せず、算出した成長率だけを掲載します。Yahoo Financeには個人利用・再配布に関する制限があり、公開掲載の許諾を保証するものではありません。取得できない数値は「—」です。日本株EPSもyfinanceの取得可能な四半期・年間データから段階的に自動算出します。未取得銘柄は「—」で表示します。時価総額は、米国株はNasdaq系のUSD建てスナップショットをそのまま米ドル表示（兆ドル／億ドル／万ドル）します。日本株はJPY建ての取得可能な時価総額を円表示（兆円／億円）します。株価と時価総額取得日の時点が一致するとは限りません。ROEは直近通期の親会社帰属純利益／期首期末平均自己資本を基本とし、財務データがなければ「—」です。<br>指標の注意：ベータ値は市場との日次リターン共分散から計算し、シャープレシオは日次リターンの平均÷標準偏差×√252で算出します（無リスク金利0%、株価変動ベース、配当除外）。取得可能な直近最大252日・最低120日を使用し、日本株の比較市場は1306.T（TOPIX連動ETF）、米国株は^GSPC（S&P500）です。<br>RS指数（1〜99）は63・126・189・252営業日の騰落率を40%・20%・20%・20%で加重し、直近の株価取得済み銘柄の中で順位化するIBD参考方式です。公式IBD RS Ratingではなく、取得対象が全上場株を網羅していないため「99＝米国株全体の99%を上回る」とはまだ言えません。米国株の「S&amp;P500比」は同じ加重騰落率の差（％ポイント）です。セクター内順位も株価取得済み銘柄内だけです。高値は直近最大252取引日の終値を使用。ETFとの比較は約60取引日の参考値です。新製品・経営陣・ベース形成・投資家保有の質・市場トレンドの確認を省略して「合格」とはしません。</p>';
 const get=function(id){return document.getElementById(id)};
 // Use the same daily price-return ranking and completeness requirements as the observation tab.
 function calculateConsistentSectorBands(data,divisor){
@@ -186,6 +186,13 @@ function marketCapJPY(r){
  return null;
 }
 function capCell(r){
+ if(market==="us"){
+  const cap=finite(r.market_cap)&&r.market_cap>0?r.market_cap:null;
+  if(cap===null)return "—";
+  if(cap>=1e12)return (cap/1e12).toFixed(2)+"兆ドル";
+  if(cap>=1e8)return (cap/1e8).toLocaleString("ja-JP",{maximumFractionDigits:cap<1e9?1:0})+"億ドル";
+  return Math.round(cap/1e4).toLocaleString("ja-JP")+"万ドル";
+ }
  const cap=marketCapJPY(r);
  if(cap===null)return "—";
  return cap>=1e12?(cap/1e12).toFixed(2)+"兆円":
@@ -193,6 +200,11 @@ function capCell(r){
 }
 function capTooltip(r){
  if(!r.market_cap_asof)return "時価総額は未取得";
+ if(market==="us"){
+  return String(r.market_cap_source||"発行済株式数×株価")+
+   "｜時価総額スナップショット "+String(r.market_cap_asof)+"｜米ドル建て"+
+   "｜推計・時点差がありリアルタイム時価総額ではありません";
+ }
  const fx=r.market_cap_currency==="USD"?
   (finite(usdJpy)?"｜USD/JPY "+usdJpy+"（為替基準日 "+String(usdJpyAsOf||"未確認")+"）":"｜USD/JPYのレート未取得のため換算不能"):"";
  return String(r.market_cap_source||"発行済株式数×株価")+
@@ -249,10 +261,9 @@ if(ttRsSelect){ttRsSelect.addEventListener("click",function(e){e.stopPropagation
 // that satisfy ALL of the given screening conditions. Judged with the
 // same rules as this screener's own filters; a condition whose data a
 // row does not carry counts as not satisfied.
-function screenCond(r,id,rsMin,capMin){
+function screenCond(r,id,rsMin){
  if(id==="idxSp500")return sp500Set.has(String(r.ticker||"").toUpperCase());
  if(id==="idxNasdaq100")return nasdaq100Set.has(String(r.ticker||"").toUpperCase());
- if(id==="capMin")return capRank(r)!==null&&capRank(r)>=Number(capMin||1);
  if(id==="tt1"){
   if(r.ma150_position&&r.ma200_position)return r.ma150_position==="above"&&r.ma200_position==="above";
   return finite(r.close)&&finite(r.ma150)&&finite(r.ma200)&&r.close>r.ma150&&r.close>r.ma200;
@@ -269,13 +280,29 @@ function screenCond(r,id,rsMin,capMin){
  if(id==="sector")return consistentSectorLeaders.has(r.sector);
  return true;
 }
-window.leaderScreenerEvalScreen=function(ids,rsMin,capMin){
+// Market-cap tier checkboxes ("cap1".."cap5", small to mega) are an OR
+// group: ticking several means "any of these tiers", not "all of them"
+// (a stock cannot be both large- and small-cap at once). Everything
+// else in the ids list is still AND'd via screenCond.
+const CAP_ID_RE=/^cap([1-5])$/;
+function idsMatch(r,ids,rsMin){
+ const capRanks=[];
+ for(const id of ids){
+  const m=CAP_ID_RE.exec(id);
+  if(m){capRanks.push(Number(m[1]));continue;}
+  if(!screenCond(r,id,rsMin))return false;
+ }
+ if(capRanks.length){
+  const rank=capRank(r);
+  if(rank===null||capRanks.indexOf(rank)<0)return false;
+ }
+ return true;
+}
+window.leaderScreenerEvalScreen=function(ids,rsMin){
  const out=[];
  for(const r of base){
   if(!r||!r.ticker)continue;
-  let ok=true;
-  for(const id of ids){if(!screenCond(r,id,rsMin,capMin)){ok=false;break;}}
-  if(ok)out.push(String(r.ticker).replace(/\.T$/,""));
+  if(idsMatch(r,ids,rsMin))out.push(String(r.ticker).replace(/\.T$/,""));
  }
  return out;
 };
@@ -306,7 +333,7 @@ function rollLoadIndex(){
  return loadArchiveDates().then(function(dates){rollIndexDates=dates;return rollIndexDates});
 }
 window.leaderScreenerArchiveDates=function(){return rollLoadIndex()};
-window.leaderScreenerEvalScreenAt=function(dateStr,ids,rsMin,markets,capMin){
+window.leaderScreenerEvalScreenAt=function(dateStr,ids,rsMin,markets){
  return rollLoadIndex().then(function(dates){
   const target=dates.find(function(d){return d<=dateStr});
   if(!target)return null;
@@ -330,9 +357,7 @@ window.leaderScreenerEvalScreenAt=function(dateStr,ids,rsMin,markets,capMin){
    const out=[];
    for(const r of rows){
     if(markets&&r.market&&!markets.includes(r.market))continue;
-    let ok=true;
-    for(const id of ids){if(!screenCond(r,id,rsMin,capMin)){ok=false;break;}}
-    if(ok)out.push(String(r.ticker).replace(/\.T$/,""));
+    if(idsMatch(r,ids,rsMin))out.push(String(r.ticker).replace(/\.T$/,""));
    }
    consistentSectorLeaders=saved;
    return {date:target,codes:out};
