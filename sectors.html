@@ -179,7 +179,8 @@
 .bt-flow-sellcond{background:#dc2626}
 .bt-flow-sellexec{background:#991b1b}
 .bt-flow-palette{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px dashed #dbe3ec}
-.bt-flow-tile{min-width:64px;min-height:44px;padding:4px 8px;border-radius:7px;color:#fff;font-size:11px;font-weight:700;line-height:1.25;display:flex;align-items:center;justify-content:center;text-align:center;cursor:grab;box-shadow:0 1px 2px rgba(15,23,42,.18)}
+.bt-flow-tile{flex:0 0 64px;width:64px;height:64px;padding:4px;border-radius:7px;color:#fff;font-size:10.5px;font-weight:700;line-height:1.2;display:flex;align-items:center;justify-content:center;text-align:center;cursor:grab;box-shadow:0 1px 2px rgba(15,23,42,.18)}
+@media (max-width:480px){.bt-flow-tile{flex:0 0 56px;width:56px;height:56px;font-size:9.5px}}
 .bt-flow-tile-selected{outline:2px solid #0f172a;outline-offset:2px}
 .bt-flow-list{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
 .bt-flow-list th,.bt-flow-list td{border:1px solid #e3e9f0;padding:4px 8px;text-align:left}
@@ -303,7 +304,7 @@
 </div>
 <div class="bt-index-row"><span class="bt-index-cap">指数</span><label class="bt-index-item"><input type="checkbox" data-bt-index value="sp500">S&P500</label><label class="bt-index-item"><input type="checkbox" data-bt-index value="nasdaq100">NASDAQ100</label><label class="bt-index-item"><input type="checkbox" data-bt-index value="nasdaq">NASDAQ総合</label><label class="bt-index-item"><input type="checkbox" data-bt-index value="dow">ダウ</label></div><div class="bt-index-row"><span class="bt-index-cap">連動ETF</span><label class="bt-index-item"><input type="checkbox" data-bt-etf value="QQQ">NASDAQ100連動（QQQ）</label><label class="bt-index-item"><input type="checkbox" data-bt-etf value="SPY">S&P500連動（SPY）</label><label class="bt-index-item"><input type="checkbox" data-bt-etf value="QLD">NASDAQ100 2倍（QLD）</label><label class="bt-index-item"><input type="checkbox" data-bt-etf value="TQQQ">NASDAQ100 3倍（TQQQ）</label><label class="bt-index-item"><input type="checkbox" data-bt-etf value="SOXX">半導体（SOXX）</label><label class="bt-index-item"><input type="checkbox" data-bt-etf value="SOXL">半導体 3倍（SOXL）</label><span class="bt-note">指数は通常モードのみ対象です。ETFは通常・ローリング両方で対象です。指数は終値ベースで判定します。</span></div>
 <div class="bt-flow-editor">
-<div class="bt-flow-toolbar"><span class="bt-flow-title">バックテストの流れ：下のブロックをマスにドラッグ（スマホはタップで選択→マスをタップ）して自由に配置できます</span><span class="bt-flow-actions"><button type="button" class="bt-flow-undo">↺ 元に戻す</button><button type="button" class="bt-flow-reset">リセット</button></span></div>
+<div class="bt-flow-toolbar"><span class="bt-flow-title">アルゴリズム：下のブロックをマスにドラッグ（スマホはタップで選択→マスをタップ）して自由に配置できます</span><span class="bt-flow-actions"><button type="button" class="bt-flow-undo">↺ 元に戻す</button><button type="button" class="bt-flow-reset">リセット</button></span></div>
 <div class="bt-flow-grid">
 <div></div><div class="bt-flow-colhead">A</div><div class="bt-flow-colhead">B</div>
 <div class="bt-flow-rowhead">1</div><div class="bt-flow-cell" data-cell="A1"></div><div class="bt-flow-cell" data-cell="B1"></div>
@@ -327,12 +328,12 @@
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="idxSp500" aria-label="条件を有効化"></span><span class="bt-item-text">S&amp;P500採用銘柄</span></div>
 </div>
 <div class="bt-screen-cap-grid">
-<div class="bt-item" title="複数チェックした場合はいずれかに該当すればOK（OR）です。時価総額は銘柄スクリーニングと同じ規模区分（米ドル建ての固定基準）。"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="cap6" aria-label="条件を有効化"></span><span class="bt-item-text">超大型（メガ、$2,000億ドル以上）</span></div>
-<div class="bt-item" title="複数チェックした場合はいずれかに該当すればOK（OR）です。時価総額は銘柄スクリーニングと同じ規模区分（米ドル建ての固定基準）。"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="cap5" aria-label="条件を有効化"></span><span class="bt-item-text">大型（ラージ、$100億〜2,000億ドル）</span></div>
-<div class="bt-item" title="複数チェックした場合はいずれかに該当すればOK（OR）です。時価総額は銘柄スクリーニングと同じ規模区分（米ドル建ての固定基準）。"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="cap4" aria-label="条件を有効化"></span><span class="bt-item-text">中型（ミッド、$20億〜100億ドル）</span></div>
-<div class="bt-item" title="複数チェックした場合はいずれかに該当すればOK（OR）です。時価総額は銘柄スクリーニングと同じ規模区分（米ドル建ての固定基準）。"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="cap3" aria-label="条件を有効化"></span><span class="bt-item-text">小型（スモール、$3億〜20億ドル）</span></div>
-<div class="bt-item" title="複数チェックした場合はいずれかに該当すればOK（OR）です。時価総額は銘柄スクリーニングと同じ規模区分（米ドル建ての固定基準）。"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="cap2" aria-label="条件を有効化"></span><span class="bt-item-text">超小型（マイクロ、$5,000万〜3億ドル）</span></div>
-<div class="bt-item" title="複数チェックした場合はいずれかに該当すればOK（OR）です。時価総額は銘柄スクリーニングと同じ規模区分（米ドル建ての固定基準）。"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="cap1" aria-label="条件を有効化"></span><span class="bt-item-text">ナノ（$5,000万ドル未満）</span></div>
+<div class="bt-item" title="複数チェックした場合はいずれかに該当すればOK（OR）です。時価総額は銘柄スクリーニングと同じ規模区分（米ドル建ての固定基準）。"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="cap6" aria-label="条件を有効化"></span><span class="bt-item-text">超大型（メガ、$2,000億以上）</span></div>
+<div class="bt-item" title="複数チェックした場合はいずれかに該当すればOK（OR）です。時価総額は銘柄スクリーニングと同じ規模区分（米ドル建ての固定基準）。"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="cap5" aria-label="条件を有効化"></span><span class="bt-item-text">大型（ラージ、$100億〜2,000億）</span></div>
+<div class="bt-item" title="複数チェックした場合はいずれかに該当すればOK（OR）です。時価総額は銘柄スクリーニングと同じ規模区分（米ドル建ての固定基準）。"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="cap4" aria-label="条件を有効化"></span><span class="bt-item-text">中型（ミッド、$20億〜100億）</span></div>
+<div class="bt-item" title="複数チェックした場合はいずれかに該当すればOK（OR）です。時価総額は銘柄スクリーニングと同じ規模区分（米ドル建ての固定基準）。"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="cap3" aria-label="条件を有効化"></span><span class="bt-item-text">小型（スモール、$3億〜20億）</span></div>
+<div class="bt-item" title="複数チェックした場合はいずれかに該当すればOK（OR）です。時価総額は銘柄スクリーニングと同じ規模区分（米ドル建ての固定基準）。"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="cap2" aria-label="条件を有効化"></span><span class="bt-item-text">超小型（マイクロ、$5,000万〜3億）</span></div>
+<div class="bt-item" title="複数チェックした場合はいずれかに該当すればOK（OR）です。時価総額は銘柄スクリーニングと同じ規模区分（米ドル建ての固定基準）。"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="cap1" aria-label="条件を有効化"></span><span class="bt-item-text">ナノ（$5,000万未満）</span></div>
 </div>
 <div class="bt-block-foot"><span class="bt-screen-note" id="bt-screen-note"></span><button type="button" class="bt-screen-run" id="bt-screen-run">実行</button></div>
 </div>
