@@ -173,6 +173,8 @@
 .bt-flow-block-remove{position:absolute;top:0;right:2px;background:transparent;border:0;color:#fff;opacity:.85;font-size:14px;line-height:1.6;cursor:pointer;padding:2px}
 .bt-flow-block-remove:hover{opacity:1}
 .bt-flow-block-dir{position:absolute;bottom:0;right:2px;background:rgba(255,255,255,.18);border:0;border-radius:4px;color:#fff;opacity:.9;font-size:12px;font-weight:700;line-height:1;cursor:pointer;padding:2px 5px}
+.bt-flow-block-save{position:absolute;bottom:0;left:2px;background:rgba(255,255,255,.18);border:0;border-radius:4px;color:#fff;opacity:.9;font-size:10px;font-weight:700;line-height:1;cursor:pointer;padding:2px 4px}
+.bt-flow-block-save:hover{opacity:1;background:rgba(255,255,255,.3)}
 .bt-flow-block-dir:hover{opacity:1;background:rgba(255,255,255,.3)}
 .bt-flow-start{background:#f59e0b}
 .bt-flow-screen1{background:#0d9488}
@@ -457,6 +459,7 @@
     try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
     summary.textContent='スクリーニング条件 '+state.screen.length+'件 / 買い条件 '+state.buy.length+'件 / 売り条件 '+state.sell.length+'件 を選択中'+((state.buy.length+state.screen.length)===0?'（買い・スクリーニング条件が未選択です）':'');
   }
+  window.__btSaveState=save;
   try{
     const saved=JSON.parse(localStorage.getItem(KEY)||'null');
     if(saved){
