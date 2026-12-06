@@ -167,7 +167,7 @@
 .bt-flow-grid{display:grid;position:relative;grid-template-columns:28px repeat(9,minmax(56px,1fr) 20px) minmax(56px,1fr);grid-template-rows:20px 64px 20px 64px;gap:4px;margin-bottom:10px;max-width:100%;overflow-x:auto}
 .bt-flow-colhead,.bt-flow-rowhead{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#5b6b80}
 .bt-flow-cell{border:1.5px dashed #c6d0db;border-radius:8px;position:relative;display:flex;align-items:stretch;justify-content:stretch;background:#fff}
-.bt-flow-cell[data-cell-kind="harrow"],.bt-flow-cell[data-cell-kind="varrow"]{border-radius:4px}
+.bt-flow-cell[data-cell-kind="harrow"],.bt-flow-cell[data-cell-kind="varrow"]{border-radius:4px;width:20px;height:20px;justify-self:center;align-self:center}
 .bt-flow-cell-over{border-color:#2563eb;background:#eff6ff}
 .bt-flow-filler{background:transparent}
 .bt-flow-block{width:100%;border-radius:7px;color:#fff;font-size:12px;font-weight:700;line-height:1.25;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;cursor:pointer;padding:4px 18px 10px 6px;box-shadow:0 1px 2px rgba(15,23,42,.18);transition:box-shadow .3s}
@@ -175,7 +175,7 @@
 .bt-flow-block-remove:hover{opacity:1}
 .bt-flow-block-save{position:absolute;bottom:0;left:2px;background:rgba(255,255,255,.18);border:0;border-radius:4px;color:#fff;opacity:.9;font-size:10px;font-weight:700;line-height:1;cursor:pointer;padding:2px 4px}
 .bt-flow-block-save:hover{opacity:1;background:rgba(255,255,255,.3)}
-.bt-flow-arrow-block{width:100%;height:100%;border-radius:4px;background:#fff;border:2px solid #64748b;color:#475569;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:none;transition:background .15s,border-color .15s}
+.bt-flow-arrow-block{width:100%;height:100%;border-radius:4px;background:#fff;border:2px solid #64748b;color:#475569;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:none;transition:background .15s,border-color .15s}
 .bt-flow-arrow-block:hover{background:#f1f5f9;border-color:#475569}
 .bt-flow-start{background:#f59e0b}
 .bt-flow-screen1{background:#0d9488}
@@ -201,7 +201,7 @@
 .bt-flow-list th{background:#f1f5f9;color:#334155}
 .bt-flow-list-empty{color:#94a3b8;text-align:center}
 .bt-flow-target-highlight{box-shadow:0 0 0 4px rgba(37,99,235,.5)!important}
-@media (max-width:480px){.bt-flow-grid{grid-template-columns:24px repeat(9,minmax(44px,1fr) 14px) minmax(44px,1fr);grid-template-rows:18px 56px 14px 56px;gap:3px}}
+@media (max-width:480px){.bt-flow-grid{grid-template-columns:24px repeat(9,minmax(44px,1fr) 14px) minmax(44px,1fr);grid-template-rows:18px 56px 14px 56px;gap:3px}.bt-flow-cell[data-cell-kind="harrow"],.bt-flow-cell[data-cell-kind="varrow"]{width:14px;height:14px}.bt-flow-arrow-block{font-size:9px}}
 @media (max-width:760px){.bt-main{flex-direction:column}.bt-strat-tabs{flex-direction:row;flex-wrap:wrap}.bt-strat-tab{width:auto}}
 
 @media (max-width:640px){.bt-grid{grid-template-columns:1fr}}
