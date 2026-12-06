@@ -67,7 +67,7 @@
   function jumpTargetSelector(type) {
     if (type === "screen1" || type === "screen2") return ".bt-block.screen";
     if (type === "buycond" || type === "buyexec") return '[data-signal-block^="buy"]';
-    if (type === "sellcond") return '[data-signal-block="sell-trend"],[data-signal-block="sell-reversal"]';
+    if (type === "sellcond") return '[data-signal-block^="sell"]:not([data-signal-block="sell-exec"])';
     if (type === "sellexec") return '[data-signal-block="sell-exec"]';
     return null;
   }
@@ -81,6 +81,8 @@
     var resetBtn = root.querySelector(".bt-flow-reset");
     var tiles = Array.prototype.slice.call(root.querySelectorAll(".bt-flow-tile"));
     var LS_KEY = "btFlowLayout:" + location.pathname;
+    var COND_KEY = "btFlowConditions:" + location.pathname;
+    var GROUP_OF = { screen1: "screen", screen2: "screen", buycond: "buy", sellcond: "sell" };
     var history = [];
     var selectedTile = null;
     var arrowsSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -184,6 +186,62 @@
       });
     }
 
+    // Per-cell saved condition sets (GRW 2026-12-06): each placed
+    // screen1／screen2／buycond／sellcond block can hold its own
+    // snapshot of the checked条件・数値・論理式 in the one shared panel
+    // below, keyed by the cell it sits in (so two "買い条件" blocks in
+    // different cells can hold different selections). Clicking a
+    // block's label applies its saved snapshot to the shared panel
+    // (if it has one) before scrolling to it; the 保存 button captures
+    // whatever the panel currently shows into that cell's snapshot.
+    function loadCondMap() {
+      try { return JSON.parse(localStorage.getItem(COND_KEY) || "{}") || {}; } catch (e) { return {}; }
+    }
+    function saveCondMap(map) {
+      try { localStorage.setItem(COND_KEY, JSON.stringify(map)); } catch (e) {}
+    }
+    function captureSnapshot(type) {
+      var group = GROUP_OF[type];
+      if (!group) return null;
+      var panels = Array.prototype.slice.call(document.querySelectorAll(jumpTargetSelector(type) || ""));
+      if (!panels.length) return null;
+      var ids = [], nums = {};
+      panels.forEach(function (p) {
+        Array.prototype.slice.call(p.querySelectorAll('input.bt-check[data-bt="' + group + '"]:checked')).forEach(function (cb) {
+          if (ids.indexOf(cb.value) < 0) ids.push(cb.value);
+        });
+        Array.prototype.slice.call(p.querySelectorAll("[data-bt-num]")).forEach(function (n) {
+          nums[n.getAttribute("data-bt-num")] = n.value;
+        });
+      });
+      var formula = (group !== "screen" && window.__btFormulas) ? window.__btFormulas.get()[group].slice() : null;
+      return { group: group, ids: ids, nums: nums, formula: formula };
+    }
+    function applySnapshot(type, snap) {
+      var group = GROUP_OF[type];
+      if (!group || !snap || snap.group !== group) return;
+      var panels = Array.prototype.slice.call(document.querySelectorAll(jumpTargetSelector(type) || ""));
+      if (!panels.length) return;
+      panels.forEach(function (p) {
+        Array.prototype.slice.call(p.querySelectorAll('input.bt-check[data-bt="' + group + '"]')).forEach(function (cb) {
+          var want = snap.ids.indexOf(cb.value) >= 0;
+          if (cb.checked !== want) { cb.checked = want; cb.dispatchEvent(new Event("change", { bubbles: true })); }
+        });
+        Array.prototype.slice.call(p.querySelectorAll("[data-bt-num]")).forEach(function (n) {
+          var key = n.getAttribute("data-bt-num");
+          if (snap.nums && snap.nums[key] !== undefined && n.value !== snap.nums[key]) {
+            n.value = snap.nums[key];
+            n.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        });
+      });
+      if (group !== "screen" && snap.formula && window.__btFormulas) {
+        var cur = window.__btFormulas.get();
+        window.__btFormulas.set(group === "buy" ? snap.formula : cur.buy, group === "sell" ? snap.formula : cur.sell);
+      }
+      if (window.__btSaveState) window.__btSaveState();
+    }
+
     function renderCell(cell, entry) {
       cell.innerHTML = "";
       cell.removeAttribute("data-filled");
@@ -196,18 +254,39 @@
       var block = document.createElement("div");
       block.className = "bt-flow-block " + def.cls;
       block.setAttribute("draggable", "true");
+      var isCond = !!GROUP_OF[type];
       block.innerHTML =
         '<span class="bt-flow-block-label">' + def.label + "</span>" +
         '<button type="button" class="bt-flow-block-remove" aria-label="削除">×</button>' +
-        '<button type="button" class="bt-flow-block-dir" aria-label="矢印の向きを切り替え">' + (dir === "down" ? "↓" : "→") + "</button>";
+        '<button type="button" class="bt-flow-block-dir" aria-label="矢印の向きを切り替え">' + (dir === "down" ? "↓" : "→") + "</button>" +
+        (isCond ? '<button type="button" class="bt-flow-block-save" aria-label="このブロックに保存">保存</button>' : "");
       block.addEventListener("dragstart", function (e) {
         e.dataTransfer.setData("text/plain", JSON.stringify({ type: type, dir: cell.getAttribute("data-arrow-dir") || "right", from: cell.getAttribute("data-cell") }));
         e.dataTransfer.effectAllowed = "move";
       });
       block.querySelector(".bt-flow-block-label").addEventListener("click", function (e) {
         e.stopPropagation();
+        if (isCond) {
+          var condMap = loadCondMap();
+          var saved = condMap[cell.getAttribute("data-cell")];
+          if (saved) applySnapshot(type, saved);
+        }
         jumpTo(type);
       });
+      if (isCond) {
+        block.querySelector(".bt-flow-block-save").addEventListener("click", function (e) {
+          e.stopPropagation();
+          var snap = captureSnapshot(type);
+          if (!snap) return;
+          var condMap = loadCondMap();
+          condMap[cell.getAttribute("data-cell")] = snap;
+          saveCondMap(condMap);
+          var btn = e.target;
+          var prev = btn.textContent;
+          btn.textContent = "✓";
+          setTimeout(function () { btn.textContent = prev; }, 900);
+        });
+      }
       block.querySelector(".bt-flow-block-dir").addEventListener("click", function (e) {
         e.stopPropagation();
         pushHistory();
