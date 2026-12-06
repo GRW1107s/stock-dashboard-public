@@ -157,6 +157,8 @@
 .bt-strat-tab{display:flex;align-items:center;gap:7px;border:1px solid #d7e0ea;border-radius:8px;padding:8px 10px;background:#f8fafc;cursor:pointer;font-size:14px;text-align:left;width:100%;color:#000}
 .bt-strat-tab.active{background:#e8eefc;border-color:#2563eb;font-weight:700;color:#000}
 .bt-main .bt-grid{flex:1;min-width:0}
+.bt-exec-col{display:flex;flex-direction:column;gap:14px;flex:0 0 auto}
+.bt-exec-note{display:block;color:#64748b;font-size:11px;margin-top:2px}
 .bt-block.screen{margin-top:12px}
 .bt-flow-editor{margin:12px 0;padding:12px 14px;border:1px solid #dbe3ec;border-radius:10px;background:#fbfcfe}
 .bt-flow-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
@@ -416,9 +418,16 @@
 </div>
 <div class="bt-formula" data-formula="sell"><div class="bt-formula-head">論理式（売り）<span class="bt-formula-state"></span></div><div class="bt-formula-chips"></div><div class="bt-formula-tools"><button type="button" data-fop="and">AND</button><button type="button" data-fop="or">OR</button><button type="button" data-fop="(">(</button><button type="button" data-fop=")">)</button><button type="button" data-fop="del">← 消す</button><button type="button" data-fop="clear">クリア</button></div></div>
 </div>
-<div class="bt-block" data-signal-block="sell-exec" style="margin-top:14px">
+<div class="bt-exec-col">
+<div class="bt-block" data-signal-block="buy-exec">
+<div class="bt-block-head"><h3>買い執行</h3></div>
+<div class="bt-item"><span class="bt-item-text">買いシグナル成立後の執行：<select class="bt-select" id="bt-buy-exec-timing" aria-label="買いの執行タイミング"><option value="open" selected>翌営業日の始値</option><option value="close">翌営業日の引け</option></select></span></div>
+<div class="bt-item"><span class="bt-item-text bt-exec-note">σ下落の引け成行買い（bounceClose）は、この設定に関わらず当日の終値で買います。</span></div>
+</div>
+<div class="bt-block" data-signal-block="sell-exec">
 <div class="bt-block-head"><h3>売り執行</h3></div>
 <div class="bt-item"><span class="bt-item-text">売りシグナル成立後の執行：<select class="bt-select" id="bt-sell-exec-timing" aria-label="売りの執行タイミング"><option value="open" selected>翌営業日の始値</option><option value="close">翌営業日の引け</option></select></span></div>
+</div>
 </div>
 </div>
 <p class="bt-summary" id="bt-summary"></p>
@@ -782,7 +791,7 @@ document.addEventListener('click',function(e){
   },250);
  }
 });
-</script><script src="./backtest.js?v=20261130bb20" defer></script>
-<script src="./bt-flow-editor.js?v=20261206b" defer></script>
+</script><script src="./backtest.js?v=20261206c" defer></script>
+<script src="./bt-flow-editor.js?v=20261206c" defer></script>
 <script src="./backtest-results.js?v=20261128restore" defer></script>
 </body></html>
