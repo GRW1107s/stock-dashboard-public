@@ -72,6 +72,9 @@ jobs:
       - name: Sector leaders screener (sector-leaders.json)
         continue-on-error: true
         run: python3 scripts/update_sector_leaders.py
+      - name: Extra US daily bars outside the screener universe (ohlcv/us)
+        continue-on-error: true
+        run: python3 scripts/update_extra_ohlcv.py
       - name: JP tenbaggers, incremental batch (jp-tenbaggers.json)
         continue-on-error: true
         run: python3 scripts/update_jp_tenbaggers.py

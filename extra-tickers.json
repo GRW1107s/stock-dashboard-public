@@ -1,0 +1,1 @@
+{"note":"US tickers whose daily bars are stored in ohlcv/us/ even though they are not in the screener universe (see scripts/update_extra_ohlcv.py).","tickers":["FCEL","OUST","TE","AXTI","LUNR","POET","HIVE","CLSK","ONDS","RCAT","MARA","INFQ","AMC","NBIS"]}
