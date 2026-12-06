@@ -67,7 +67,7 @@
   function jumpTargetSelector(type) {
     if (type === "screen1" || type === "screen2") return ".bt-block.screen";
     if (type === "buycond" || type === "buyexec") return '[data-signal-block^="buy"]';
-    if (type === "sellcond" || type === "sellexec") return '[data-signal-block="sell"]';
+    if (type === "sellcond" || type === "sellexec") return '[data-signal-block^="sell"]';
     return null;
   }
 
