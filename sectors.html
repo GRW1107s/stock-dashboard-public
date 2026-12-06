@@ -164,18 +164,19 @@
 .bt-flow-actions{display:flex;gap:6px}
 .bt-flow-undo,.bt-flow-reset{font-size:12px;padding:3px 10px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;cursor:pointer;color:#334155}
 .bt-flow-undo:hover,.bt-flow-reset:hover{background:#f1f5f9}
-.bt-flow-grid{display:grid;position:relative;grid-template-columns:28px repeat(10,minmax(56px,1fr));grid-template-rows:20px repeat(2,64px);gap:14px;margin-bottom:10px;max-width:100%;overflow-x:auto}
-.bt-flow-arrows{position:absolute;top:0;left:0;pointer-events:none;overflow:visible}
+.bt-flow-grid{display:grid;position:relative;grid-template-columns:28px repeat(9,minmax(56px,1fr) 20px) minmax(56px,1fr);grid-template-rows:20px 64px 20px 64px;gap:4px;margin-bottom:10px;max-width:100%;overflow-x:auto}
 .bt-flow-colhead,.bt-flow-rowhead{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#5b6b80}
 .bt-flow-cell{border:1.5px dashed #c6d0db;border-radius:8px;position:relative;display:flex;align-items:stretch;justify-content:stretch;background:#fff}
+.bt-flow-cell[data-cell-kind="harrow"],.bt-flow-cell[data-cell-kind="varrow"]{border-radius:4px}
 .bt-flow-cell-over{border-color:#2563eb;background:#eff6ff}
-.bt-flow-block{width:100%;border-radius:7px;color:#fff;font-size:12px;font-weight:700;line-height:1.25;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;cursor:pointer;padding:4px 18px 16px 6px;box-shadow:0 1px 2px rgba(15,23,42,.18);transition:box-shadow .3s}
+.bt-flow-filler{background:transparent}
+.bt-flow-block{width:100%;border-radius:7px;color:#fff;font-size:12px;font-weight:700;line-height:1.25;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;cursor:pointer;padding:4px 18px 10px 6px;box-shadow:0 1px 2px rgba(15,23,42,.18);transition:box-shadow .3s}
 .bt-flow-block-remove{position:absolute;top:0;right:2px;background:transparent;border:0;color:#fff;opacity:.85;font-size:14px;line-height:1.6;cursor:pointer;padding:2px}
 .bt-flow-block-remove:hover{opacity:1}
-.bt-flow-block-dir{position:absolute;bottom:0;right:2px;background:rgba(255,255,255,.18);border:0;border-radius:4px;color:#fff;opacity:.9;font-size:12px;font-weight:700;line-height:1;cursor:pointer;padding:2px 5px}
 .bt-flow-block-save{position:absolute;bottom:0;left:2px;background:rgba(255,255,255,.18);border:0;border-radius:4px;color:#fff;opacity:.9;font-size:10px;font-weight:700;line-height:1;cursor:pointer;padding:2px 4px}
 .bt-flow-block-save:hover{opacity:1;background:rgba(255,255,255,.3)}
-.bt-flow-block-dir:hover{opacity:1;background:rgba(255,255,255,.3)}
+.bt-flow-arrow-block{width:100%;height:100%;border-radius:4px;background:#64748b;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.18);transition:background .15s}
+.bt-flow-arrow-block:hover{background:#475569}
 .bt-flow-start{background:#f59e0b}
 .bt-flow-screen1{background:#0d9488}
 .bt-flow-screen2{background:#0ea5e9}
@@ -185,6 +186,7 @@
 .bt-flow-sellexec{background:#991b1b}
 .bt-flow-palette{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px dashed #dbe3ec}
 .bt-flow-tile{flex:0 0 64px;width:64px;height:64px;padding:4px;border-radius:7px;color:#fff;font-size:10.5px;font-weight:700;line-height:1.2;display:flex;align-items:center;justify-content:center;text-align:center;cursor:grab;box-shadow:0 1px 2px rgba(15,23,42,.18)}
+.bt-flow-arrow-right,.bt-flow-arrow-down{background:#64748b;font-size:18px}
 @media (max-width:480px){.bt-flow-tile{flex:0 0 56px;width:56px;height:56px;font-size:9.5px}}
 .bt-flow-tile-selected{outline:2px solid #0f172a;outline-offset:2px}
 .bt-flow-list{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px;table-layout:fixed}
@@ -194,7 +196,7 @@
 .bt-flow-list th{background:#f1f5f9;color:#334155}
 .bt-flow-list-empty{color:#94a3b8;text-align:center}
 .bt-flow-target-highlight{box-shadow:0 0 0 4px rgba(37,99,235,.5)!important}
-@media (max-width:480px){.bt-flow-grid{grid-template-columns:24px repeat(10,minmax(44px,1fr));gap:10px}}
+@media (max-width:480px){.bt-flow-grid{grid-template-columns:24px repeat(9,minmax(44px,1fr) 14px) minmax(44px,1fr);grid-template-rows:18px 56px 14px 56px;gap:3px}}
 @media (max-width:760px){.bt-main{flex-direction:column}.bt-strat-tabs{flex-direction:row;flex-wrap:wrap}.bt-strat-tab{width:auto}}
 
 @media (max-width:640px){.bt-grid{grid-template-columns:1fr}}
@@ -313,9 +315,10 @@
 <div class="bt-flow-editor">
 <div class="bt-flow-toolbar"><span class="bt-flow-title">アルゴリズム：下のブロックをマスにドラッグ（スマホはタップで選択→マスをタップ）して自由に配置できます</span><span class="bt-flow-actions"><button type="button" class="bt-flow-undo">↺ 元に戻す</button><button type="button" class="bt-flow-reset">リセット</button></span></div>
 <div class="bt-flow-grid">
-<div></div><div class="bt-flow-colhead">A</div><div class="bt-flow-colhead">B</div><div class="bt-flow-colhead">C</div><div class="bt-flow-colhead">D</div><div class="bt-flow-colhead">E</div><div class="bt-flow-colhead">F</div><div class="bt-flow-colhead">G</div><div class="bt-flow-colhead">H</div><div class="bt-flow-colhead">I</div><div class="bt-flow-colhead">J</div>
-<div class="bt-flow-rowhead">1</div><div class="bt-flow-cell" data-cell="A1"></div><div class="bt-flow-cell" data-cell="B1"></div><div class="bt-flow-cell" data-cell="C1"></div><div class="bt-flow-cell" data-cell="D1"></div><div class="bt-flow-cell" data-cell="E1"></div><div class="bt-flow-cell" data-cell="F1"></div><div class="bt-flow-cell" data-cell="G1"></div><div class="bt-flow-cell" data-cell="H1"></div><div class="bt-flow-cell" data-cell="I1"></div><div class="bt-flow-cell" data-cell="J1"></div>
-<div class="bt-flow-rowhead">2</div><div class="bt-flow-cell" data-cell="A2"></div><div class="bt-flow-cell" data-cell="B2"></div><div class="bt-flow-cell" data-cell="C2"></div><div class="bt-flow-cell" data-cell="D2"></div><div class="bt-flow-cell" data-cell="E2"></div><div class="bt-flow-cell" data-cell="F2"></div><div class="bt-flow-cell" data-cell="G2"></div><div class="bt-flow-cell" data-cell="H2"></div><div class="bt-flow-cell" data-cell="I2"></div><div class="bt-flow-cell" data-cell="J2"></div>
+<div></div><div class="bt-flow-colhead">A</div><div></div><div class="bt-flow-colhead">B</div><div></div><div class="bt-flow-colhead">C</div><div></div><div class="bt-flow-colhead">D</div><div></div><div class="bt-flow-colhead">E</div><div></div><div class="bt-flow-colhead">F</div><div></div><div class="bt-flow-colhead">G</div><div></div><div class="bt-flow-colhead">H</div><div></div><div class="bt-flow-colhead">I</div><div></div><div class="bt-flow-colhead">J</div>
+<div class="bt-flow-rowhead">1</div><div class="bt-flow-cell" data-cell-kind="block" data-cell="A1"></div><div class="bt-flow-cell" data-cell-kind="harrow" data-cell="Ah1"></div><div class="bt-flow-cell" data-cell-kind="block" data-cell="B1"></div><div class="bt-flow-cell" data-cell-kind="harrow" data-cell="Bh1"></div><div class="bt-flow-cell" data-cell-kind="block" data-cell="C1"></div><div class="bt-flow-cell" data-cell-kind="harrow" data-cell="Ch1"></div><div class="bt-flow-cell" data-cell-kind="block" data-cell="D1"></div><div class="bt-flow-cell" data-cell-kind="harrow" data-cell="Dh1"></div><div class="bt-flow-cell" data-cell-kind="block" data-cell="E1"></div><div class="bt-flow-cell" data-cell-kind="harrow" data-cell="Eh1"></div><div class="bt-flow-cell" data-cell-kind="block" data-cell="F1"></div><div class="bt-flow-cell" data-cell-kind="harrow" data-cell="Fh1"></div><div class="bt-flow-cell" data-cell-kind="block" data-cell="G1"></div><div class="bt-flow-cell" data-cell-kind="harrow" data-cell="Gh1"></div><div class="bt-flow-cell" data-cell-kind="block" data-cell="H1"></div><div class="bt-flow-cell" data-cell-kind="harrow" data-cell="Hh1"></div><div class="bt-flow-cell" data-cell-kind="block" data-cell="I1"></div><div class="bt-flow-cell" data-cell-kind="harrow" data-cell="Ih1"></div><div class="bt-flow-cell" data-cell-kind="block" data-cell="J1"></div>
+<div></div><div class="bt-flow-cell" data-cell-kind="varrow" data-cell="Av"></div><div class="bt-flow-filler"></div><div class="bt-flow-cell" data-cell-kind="varrow" data-cell="Bv"></div><div class="bt-flow-filler"></div><div class="bt-flow-cell" data-cell-kind="varrow" data-cell="Cv"></div><div class="bt-flow-filler"></div><div class="bt-flow-cell" data-cell-kind="varrow" data-cell="Dv"></div><div class="bt-flow-filler"></div><div class="bt-flow-cell" data-cell-kind="varrow" data-cell="Ev"></div><div class="bt-flow-filler"></div><div class="bt-flow-cell" data-cell-kind="varrow" data-cell="Fv"></div><div class="bt-flow-filler"></div><div class="bt-flow-cell" data-cell-kind="varrow" data-cell="Gv"></div><div class="bt-flow-filler"></div><div class="bt-flow-cell" data-cell-kind="varrow" data-cell="Hv"></div><div class="bt-flow-filler"></div><div class="bt-flow-cell" data-cell-kind="varrow" data-cell="Iv"></div><div class="bt-flow-filler"></div><div class="bt-flow-cell" data-cell-kind="varrow" data-cell="Jv"></div>
+<div class="bt-flow-rowhead">2</div><div class="bt-flow-cell" data-cell-kind="block" data-cell="A2"></div><div class="bt-flow-cell" data-cell-kind="harrow" data-cell="Ah2"></div><div class="bt-flow-cell" data-cell-kind="block" data-cell="B2"></div><div class="bt-flow-cell" data-cell-kind="harrow" data-cell="Bh2"></div><div class="bt-flow-cell" data-cell-kind="block" data-cell="C2"></div><div class="bt-flow-cell" data-cell-kind="harrow" data-cell="Ch2"></div><div class="bt-flow-cell" data-cell-kind="block" data-cell="D2"></div><div class="bt-flow-cell" data-cell-kind="harrow" data-cell="Dh2"></div><div class="bt-flow-cell" data-cell-kind="block" data-cell="E2"></div><div class="bt-flow-cell" data-cell-kind="harrow" data-cell="Eh2"></div><div class="bt-flow-cell" data-cell-kind="block" data-cell="F2"></div><div class="bt-flow-cell" data-cell-kind="harrow" data-cell="Fh2"></div><div class="bt-flow-cell" data-cell-kind="block" data-cell="G2"></div><div class="bt-flow-cell" data-cell-kind="harrow" data-cell="Gh2"></div><div class="bt-flow-cell" data-cell-kind="block" data-cell="H2"></div><div class="bt-flow-cell" data-cell-kind="harrow" data-cell="Hh2"></div><div class="bt-flow-cell" data-cell-kind="block" data-cell="I2"></div><div class="bt-flow-cell" data-cell-kind="harrow" data-cell="Ih2"></div><div class="bt-flow-cell" data-cell-kind="block" data-cell="J2"></div>
 </div>
 <div class="bt-flow-palette">
 <div class="bt-flow-tile bt-flow-start" draggable="true" data-type="start">開始</div>
@@ -325,6 +328,8 @@
 <div class="bt-flow-tile bt-flow-buyexec" draggable="true" data-type="buyexec">買い執行</div>
 <div class="bt-flow-tile bt-flow-sellcond" draggable="true" data-type="sellcond">売り条件</div>
 <div class="bt-flow-tile bt-flow-sellexec" draggable="true" data-type="sellexec">売り執行</div>
+<div class="bt-flow-tile bt-flow-arrow-right" draggable="true" data-type="arrowRight">→</div>
+<div class="bt-flow-tile bt-flow-arrow-down" draggable="true" data-type="arrowDown">↓</div>
 </div>
 <table class="bt-flow-list"><thead><tr><th>位置</th><th>内容</th></tr></thead><tbody class="bt-flow-list-body"></tbody></table>
 </div>
@@ -770,6 +775,6 @@ document.addEventListener('click',function(e){
  }
 });
 </script><script src="./backtest.js?v=20261130bb20" defer></script>
-<script src="./bt-flow-editor.js?v=20261205a" defer></script>
+<script src="./bt-flow-editor.js?v=20261206a" defer></script>
 <script src="./backtest-results.js?v=20261128restore" defer></script>
 </body></html>

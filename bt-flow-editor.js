@@ -2,13 +2,19 @@
   "use strict";
 
   var TYPES = {
-    start: { cls: "bt-flow-start", label: "開始" },
-    screen1: { cls: "bt-flow-screen1", label: "スクリーニング<br>条件①" },
-    screen2: { cls: "bt-flow-screen2", label: "スクリーニング<br>条件②" },
-    buycond: { cls: "bt-flow-buycond", label: "買い条件" },
-    buyexec: { cls: "bt-flow-buyexec", label: "買い執行" },
-    sellcond: { cls: "bt-flow-sellcond", label: "売り条件" },
-    sellexec: { cls: "bt-flow-sellexec", label: "売り執行" }
+    start: { cls: "bt-flow-start", label: "開始", kind: "block" },
+    screen1: { cls: "bt-flow-screen1", label: "スクリーニング<br>条件①", kind: "block" },
+    screen2: { cls: "bt-flow-screen2", label: "スクリーニング<br>条件②", kind: "block" },
+    buycond: { cls: "bt-flow-buycond", label: "買い条件", kind: "block" },
+    buyexec: { cls: "bt-flow-buyexec", label: "買い執行", kind: "block" },
+    sellcond: { cls: "bt-flow-sellcond", label: "売り条件", kind: "block" },
+    sellexec: { cls: "bt-flow-sellexec", label: "売り執行", kind: "block" },
+    // Draggable arrow tiles (GRW 2026-12-06): dropped into the thin
+    // connector cells between block cells, not onto the blocks
+    // themselves. "harrow" cells sit between two columns in the same
+    // row; "varrow" cells sit between row 1 and row 2 for one column.
+    arrowRight: { cls: "bt-flow-arrow-right", label: "→", kind: "harrow" },
+    arrowDown: { cls: "bt-flow-arrow-down", label: "↓", kind: "varrow" }
   };
   var CELL_ORDER = [
     "A1", "B1", "C1", "D1", "E1", "F1", "G1", "H1", "I1", "J1",
@@ -52,18 +58,6 @@
     return "";
   }
 
-  // A cell's arrow direction is a user choice (toggled with the small
-  // →／↓ button on each block), not something inferred from placement
-  // order, so this just finds the one neighboring cell key the arrow
-  // should point to, or null if there is none in that direction
-  // (GRW 2026-12-06).
-  function neighborCellKey(key, dir) {
-    var col = key.charCodeAt(0) - 65, row = +key.slice(1);
-    if (dir === "right") col += 1; else if (dir === "down") row += 1; else return null;
-    if (col < 0 || col > 9 || row < 1 || row > 2) return null;
-    return String.fromCharCode(65 + col) + row;
-  }
-
   function jumpTargetSelector(type) {
     if (type === "screen1" || type === "screen2") return ".bt-block.screen";
     if (type === "buycond" || type === "buyexec") return '[data-signal-block^="buy"]';
@@ -85,51 +79,17 @@
     var GROUP_OF = { screen1: "screen", screen2: "screen", buycond: "buy", sellcond: "sell" };
     var history = [];
     var selectedTile = null;
-    var arrowsSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    arrowsSvg.setAttribute("class", "bt-flow-arrows");
-    grid.appendChild(arrowsSvg);
-    var arrowRaf = null;
-    function scheduleArrows() {
-      if (arrowRaf) cancelAnimationFrame(arrowRaf);
-      arrowRaf = requestAnimationFrame(drawArrows);
-    }
-    window.addEventListener("resize", scheduleArrows);
-
-    function cellAt(key) {
-      return cells.filter(function (c) { return c.getAttribute("data-cell") === key; })[0];
-    }
-
-    // Draws a short arrow for each placed block, in the direction the user
-    // chose with its →／↓ toggle, reaching just across the gap to the
-    // neighboring cell (not a computed connection between distant blocks)
+    // Set on dragstart (from a palette tile or a placed block/arrow) so
+    // dragover can tell, without reading dataTransfer, whether the cell
+    // under the pointer is the right kind for what's being dragged
     // (GRW 2026-12-06).
-    function drawArrows() {
-      var w = grid.scrollWidth, h = grid.scrollHeight;
-      arrowsSvg.setAttribute("width", w);
-      arrowsSvg.setAttribute("height", h);
-      var parts = ['<defs><marker id="btFlowArrowHead" markerWidth="14" markerHeight="14" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#64748b"></path></marker></defs>'];
-      cells.forEach(function (c) {
-        if (!c.getAttribute("data-filled")) return;
-        var dir = c.getAttribute("data-arrow-dir") || "right";
-        var key = c.getAttribute("data-cell");
-        var nKey = neighborCellKey(key, dir);
-        var nCell = nKey && cellAt(nKey);
-        if (!nCell) return;
-        var ax = c.offsetLeft, ay = c.offsetTop, aw = c.offsetWidth, ah = c.offsetHeight;
-        var bx = nCell.offsetLeft, by = nCell.offsetTop, bw = nCell.offsetWidth, bh = nCell.offsetHeight;
-        var x1, y1, x2, y2;
-        if (dir === "right") { y1 = ay + ah / 2; y2 = by + bh / 2; x1 = ax + aw; x2 = bx; }
-        else { x1 = ax + aw / 2; x2 = bx + bw / 2; y1 = ay + ah; y2 = by; }
-        parts.push('<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#64748b" stroke-width="3.5" marker-end="url(#btFlowArrowHead)"></line>');
-      });
-      arrowsSvg.innerHTML = parts.join("");
-    }
+    var draggingType = null;
 
     function readState() {
       var s = {};
       cells.forEach(function (c) {
         var t = c.getAttribute("data-filled");
-        if (t) s[c.getAttribute("data-cell")] = { type: t, dir: c.getAttribute("data-arrow-dir") || "right" };
+        if (t) s[c.getAttribute("data-cell")] = { type: t };
       });
       return s;
     }
@@ -145,13 +105,15 @@
       } catch (e) {}
     }
 
-    // A cell's saved value is either the current {type, dir} object, or a
-    // bare type string from a layout saved before arrow directions existed
-    // (GRW 2026-12-06) — normalize both into {type, dir} on the way in.
+    // A cell's saved value is either the current {type} object, a bare
+    // type string from an older layout, or (from the brief per-block
+    // →／↓-toggle version) a {type, dir} object whose "dir" no longer
+    // means anything now that arrows are their own draggable tiles
+    // (GRW 2026-12-06) — normalize all three down to {type}.
     function normalizeEntry(v) {
       if (!v) return null;
-      if (typeof v === "string") return { type: v, dir: "right" };
-      return { type: v.type, dir: v.dir || "right" };
+      if (typeof v === "string") return { type: v };
+      return { type: v.type };
     }
 
     function load() {
@@ -245,25 +207,43 @@
     function renderCell(cell, entry) {
       cell.innerHTML = "";
       cell.removeAttribute("data-filled");
-      cell.removeAttribute("data-arrow-dir");
       if (!entry || !TYPES[entry.type]) return;
-      var type = entry.type, dir = entry.dir || "right";
+      var type = entry.type;
       var def = TYPES[type];
       cell.setAttribute("data-filled", type);
-      cell.setAttribute("data-arrow-dir", dir);
       var block = document.createElement("div");
-      block.className = "bt-flow-block " + def.cls;
       block.setAttribute("draggable", "true");
+      block.addEventListener("dragstart", function (e) {
+        draggingType = type;
+        e.dataTransfer.setData("text/plain", JSON.stringify({ type: type, from: cell.getAttribute("data-cell") }));
+        e.dataTransfer.effectAllowed = "move";
+      });
+      block.addEventListener("dragend", function () { draggingType = null; });
+
+      if (def.kind !== "block") {
+        // Arrow connector: a small glyph with no extra controls — the
+        // cell it lives in is too thin for buttons, so a click removes
+        // it directly, and dragging moves it to another connector cell
+        // (GRW 2026-12-06).
+        block.className = "bt-flow-arrow-block " + def.cls;
+        block.innerHTML = '<span class="bt-flow-arrow-glyph">' + def.label + "</span>";
+        block.addEventListener("click", function (e) {
+          e.stopPropagation();
+          pushHistory();
+          renderCell(cell, null);
+          save();
+          renderList();
+        });
+        cell.appendChild(block);
+        return;
+      }
+
+      block.className = "bt-flow-block " + def.cls;
       var isCond = !!GROUP_OF[type];
       block.innerHTML =
         '<span class="bt-flow-block-label">' + def.label + "</span>" +
         '<button type="button" class="bt-flow-block-remove" aria-label="削除">×</button>' +
-        '<button type="button" class="bt-flow-block-dir" aria-label="矢印の向きを切り替え">' + (dir === "down" ? "↓" : "→") + "</button>" +
         (isCond ? '<button type="button" class="bt-flow-block-save" aria-label="このブロックに保存">保存</button>' : "");
-      block.addEventListener("dragstart", function (e) {
-        e.dataTransfer.setData("text/plain", JSON.stringify({ type: type, dir: cell.getAttribute("data-arrow-dir") || "right", from: cell.getAttribute("data-cell") }));
-        e.dataTransfer.effectAllowed = "move";
-      });
       block.querySelector(".bt-flow-block-label").addEventListener("click", function (e) {
         e.stopPropagation();
         if (isCond) {
@@ -287,15 +267,6 @@
           setTimeout(function () { btn.textContent = prev; }, 900);
         });
       }
-      block.querySelector(".bt-flow-block-dir").addEventListener("click", function (e) {
-        e.stopPropagation();
-        pushHistory();
-        var next = cell.getAttribute("data-arrow-dir") === "down" ? "right" : "down";
-        cell.setAttribute("data-arrow-dir", next);
-        e.target.textContent = next === "down" ? "↓" : "→";
-        save();
-        scheduleArrows();
-      });
       block.querySelector(".bt-flow-block-remove").addEventListener("click", function (e) {
         e.stopPropagation();
         pushHistory();
@@ -319,7 +290,6 @@
         });
         listBody.innerHTML = rows.join("") || '<tr><td colspan="2" class="bt-flow-list-empty">（ブロックをグリッドに配置してください）</td></tr>';
       }
-      scheduleArrows();
     }
 
     // Keep the 内容 column's condition details in sync with the real
@@ -346,10 +316,22 @@
     cells.forEach(function (c) { renderCell(c, saved[c.getAttribute("data-cell")] || null); });
     renderList();
 
+    // A cell only accepts the kind of tile it was built for: block cells
+    // take the usual 開始／スクリーニング／買い・売り系ブロック, while the
+    // thin "harrow"／"varrow" connector cells between them only take the
+    // matching →／↓ arrow tile (GRW 2026-12-06).
+    function cellKind(c) {
+      return c.getAttribute("data-cell-kind") || "block";
+    }
+    function typeKind(type) {
+      return (TYPES[type] && TYPES[type].kind) || "block";
+    }
+
     // drop targets
     cells.forEach(function (c) {
       c.addEventListener("dragover", function (e) {
         e.preventDefault();
+        if (draggingType && typeKind(draggingType) !== cellKind(c)) return;
         c.classList.add("bt-flow-cell-over");
       });
       c.addEventListener("dragleave", function () { c.classList.remove("bt-flow-cell-over"); });
@@ -361,12 +343,13 @@
         var data;
         try { data = JSON.parse(raw); } catch (err) { return; }
         if (!TYPES[data.type]) return;
+        if (typeKind(data.type) !== cellKind(c)) return;
         pushHistory();
         if (data.from && data.from !== c.getAttribute("data-cell")) {
           var fromCell = cells.filter(function (x) { return x.getAttribute("data-cell") === data.from; })[0];
           if (fromCell) renderCell(fromCell, null);
         }
-        renderCell(c, { type: data.type, dir: data.dir || "right" });
+        renderCell(c, { type: data.type });
         save();
         renderList();
       });
@@ -374,8 +357,10 @@
       c.addEventListener("click", function (e) {
         if (e.target !== c) return;
         if (!selectedTile) return;
+        var type = selectedTile.getAttribute("data-type");
+        if (typeKind(type) !== cellKind(c)) return;
         pushHistory();
-        renderCell(c, { type: selectedTile.getAttribute("data-type"), dir: "right" });
+        renderCell(c, { type: type });
         save();
         renderList();
         clearSelection();
@@ -385,9 +370,11 @@
     // palette tiles: drag source + tap-to-select fallback
     tiles.forEach(function (t) {
       t.addEventListener("dragstart", function (e) {
-        e.dataTransfer.setData("text/plain", JSON.stringify({ type: t.getAttribute("data-type") }));
+        draggingType = t.getAttribute("data-type");
+        e.dataTransfer.setData("text/plain", JSON.stringify({ type: draggingType }));
         e.dataTransfer.effectAllowed = "copy";
       });
+      t.addEventListener("dragend", function () { draggingType = null; });
       t.addEventListener("click", function () {
         if (selectedTile === t) { clearSelection(); return; }
         clearSelection();
