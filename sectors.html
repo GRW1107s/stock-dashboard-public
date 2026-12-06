@@ -407,7 +407,9 @@
 <div class="bt-block sell" data-signal-block="sell-reversal">
 <div class="bt-block-head"><h3>売り条件（逆張り）</h3><button type="button" class="bt-clear" data-bt-clear="sell">すべて外す</button></div>
 <p class="bt-group bt-group-parent">利確</p>
-<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="rsiLe" aria-label="条件を有効化"></span><span class="bt-item-text">RSI(14)が<select class="bt-select" data-bt-num="rsiSell" aria-label="売りのRSI閾値"><option value="75">75</option><option value="80" selected>80</option><option value="85">85</option></select>以上</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="rsiLe75" aria-label="条件を有効化"></span><span class="bt-item-text">RSI(14)が75以上</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="rsiLe80" aria-label="条件を有効化"></span><span class="bt-item-text">RSI(14)が80以上</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="rsiLe85" aria-label="条件を有効化"></span><span class="bt-item-text">RSI(14)が85以上</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="bollingerUp2" aria-label="条件を有効化"></span><span class="bt-item-text">ボリンジャーバンド(20) +2σ以上</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="bollingerUp25" aria-label="条件を有効化"></span><span class="bt-item-text">ボリンジャーバンド(20) +2.5σ以上</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="bollingerUp3" aria-label="条件を有効化"></span><span class="bt-item-text">ボリンジャーバンド(20) +3σ以上</span></div>
@@ -488,6 +490,8 @@
       const oldRsiId=Number(saved.nums&&saved.nums.rsiBuy)===25?"rsiLe25":"rsiLe30";
       const oldBollId=Number(saved.nums&&saved.nums.bollSigma)===3?"bollinger3":Number(saved.nums&&saved.nums.bollSigma)===2.5?"bollinger25":"bollinger2";
       ["buy","market","buyFormula","buyOr"].forEach(k=>{if(Array.isArray(saved[k]))saved[k]=saved[k].map(id=>id==="rsiGe"?oldRsiId:id==="bollinger"?oldBollId:id);});
+      const oldSellRsiId=Number(saved.nums&&saved.nums.rsiSell)===75?"rsiLe75":Number(saved.nums&&saved.nums.rsiSell)===85?"rsiLe85":"rsiLe80";
+      ["sell","sellFormula","sellOr"].forEach(k=>{if(Array.isArray(saved[k]))saved[k]=saved[k].map(id=>id==="rsiLe"?oldSellRsiId:id);});
       boxes.forEach(b=>{let list=saved[b.dataset.bt]||[];if(b.dataset.bt==='screen'&&saved.buy)list=list.concat(saved.buy);if(b.dataset.bt==='buy'&&saved.market)list=list.concat(saved.market);b.checked=list.includes(b.value);});
       if(saved.buyFormula||saved.sellFormula)window.__btSavedFormulas={buy:saved.buyFormula||[],sell:saved.sellFormula||[]};
       else if(saved.buyOr||saved.sellOr)window.__btSavedRoles={buyOr:saved.buyOr||[],sellOr:saved.sellOr||[]};
@@ -791,7 +795,7 @@ document.addEventListener('click',function(e){
   },250);
  }
 });
-</script><script src="./backtest.js?v=20261206c" defer></script>
+</script><script src="./backtest.js?v=20261206d" defer></script>
 <script src="./bt-flow-editor.js?v=20261206c" defer></script>
 <script src="./backtest-results.js?v=20261128restore" defer></script>
 </body></html>
