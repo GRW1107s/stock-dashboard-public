@@ -401,6 +401,10 @@
 </div>
 <div class="bt-formula" data-formula="sell"><div class="bt-formula-head">論理式（売り）<span class="bt-formula-state"></span></div><div class="bt-formula-chips"></div><div class="bt-formula-tools"><button type="button" data-fop="and">AND</button><button type="button" data-fop="or">OR</button><button type="button" data-fop="(">(</button><button type="button" data-fop=")">)</button><button type="button" data-fop="del">← 消す</button><button type="button" data-fop="clear">クリア</button></div></div>
 </div>
+<div class="bt-block" data-signal-block="sell-exec" style="margin-top:14px">
+<div class="bt-block-head"><h3>売り執行</h3></div>
+<div class="bt-item"><span class="bt-item-text">売りシグナル成立後の執行：<select class="bt-select" id="bt-sell-exec-timing" aria-label="売りの執行タイミング"><option value="open" selected>翌営業日の始値</option><option value="close">翌営業日の引け</option></select></span></div>
+</div>
 </div>
 <p class="bt-summary" id="bt-summary"></p>
 <div class="bt-filter-chips" id="bt-filter-chips"></div><div class="bt-results" id="bt-results"></div>
@@ -435,6 +439,7 @@
   const symbols=document.getElementById('bt-symbols');
   const fromDate=document.getElementById('bt-from');
   const toDate=document.getElementById('bt-to');
+  const sellExecTiming=document.getElementById('bt-sell-exec-timing');
   function save(){
     const state={screen:boxes.filter(b=>b.dataset.bt==='screen'&&b.checked).map(b=>b.value),
                  buy:boxes.filter(b=>b.dataset.bt==='buy'&&b.checked).map(b=>b.value),
@@ -447,7 +452,8 @@
                  ttRs:ttRs?ttRs.value:'70',
                  universe:universe.value,period:period.value,
                  mode:mode?mode.value:'normal',rollHorizon:rollHorizon?rollHorizon.value:'21',
-                 symbols:symbols?symbols.value:'',from:fromDate?fromDate.value:'',to:toDate?toDate.value:'',rsiV:2};
+                 symbols:symbols?symbols.value:'',from:fromDate?fromDate.value:'',to:toDate?toDate.value:'',rsiV:2,
+                 sellExecTiming:sellExecTiming?sellExecTiming.value:'open'};
     try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
     summary.textContent='スクリーニング条件 '+state.screen.length+'件 / 買い条件 '+state.buy.length+'件 / 売り条件 '+state.sell.length+'件 を選択中'+((state.buy.length+state.screen.length)===0?'（買い・スクリーニング条件が未選択です）':'');
   }
@@ -473,6 +479,7 @@
       if(saved.symbols&&symbols)symbols.value=saved.symbols;
       if(saved.from&&fromDate)fromDate.value=String(saved.from).replace(/-/g,'/');
       if(saved.to&&toDate)toDate.value=String(saved.to).replace(/-/g,'/');
+      if(saved.sellExecTiming&&sellExecTiming)sellExecTiming.value=saved.sellExecTiming;
     }
   }catch(e){}
   boxes.forEach(b=>b.addEventListener('change',save));
@@ -504,6 +511,7 @@
   if(symbols){symbols.addEventListener('change',save);symbols.addEventListener('input',save);}
   if(fromDate)fromDate.addEventListener('change',save);
   if(toDate)toDate.addEventListener('change',save);
+  if(sellExecTiming)sellExecTiming.addEventListener('change',save);
   // Dates can be typed as yyyymmdd: digits are grouped with '/' as you
   // type, and pressing Enter inserts a '/' at the caret.
   [fromDate,toDate].forEach(el=>{
