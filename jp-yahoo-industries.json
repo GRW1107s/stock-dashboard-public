@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-11-17",
+ "updated_at": "2026-12-08",
  "source": "Yahoo Finance company profile (sector/industry) via yfinance",
  "tickers": {
   "1301.T": {
@@ -15277,6 +15277,22 @@
   "9722.T": {
    "industry": "Lodging",
    "sector": "Consumer Cyclical"
+  },
+  "663A.T": {
+   "industry": "Computer Hardware",
+   "sector": "Technology"
+  },
+  "664A.T": {
+   "industry": "Software - Infrastructure",
+   "sector": "Technology"
+  },
+  "667A.T": {
+   "industry": "Engineering & Construction",
+   "sector": "Industrials"
+  },
+  "670A.T": {
+   "industry": "Software - Infrastructure",
+   "sector": "Technology"
   }
  }
 }
