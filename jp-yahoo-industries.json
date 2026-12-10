@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-08",
+ "updated_at": "2026-12-10",
  "source": "Yahoo Finance company profile (sector/industry) via yfinance",
  "tickers": {
   "1301.T": {
@@ -15291,6 +15291,26 @@
    "sector": "Industrials"
   },
   "670A.T": {
+   "industry": "Software - Infrastructure",
+   "sector": "Technology"
+  },
+  "653A.T": {
+   "industry": "Drug Manufacturers - General",
+   "sector": "Healthcare"
+  },
+  "656A.T": {
+   "industry": "Software - Infrastructure",
+   "sector": "Technology"
+  },
+  "657A.T": {
+   "industry": "Capital Markets",
+   "sector": "Financial Services"
+  },
+  "658A.T": {
+   "industry": "Software - Application",
+   "sector": "Technology"
+  },
+  "660A.T": {
    "industry": "Software - Infrastructure",
    "sector": "Technology"
   }
