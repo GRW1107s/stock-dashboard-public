@@ -2132,21 +2132,15 @@
       var targets = MARKET === "us"
         ? [["sp500", "S&P500"], ["nasdaq100", "NASDAQ100"], ["nasdaq", "NASDAQ総合"], ["dow", "ダウ"]]
         : [["1306", "TOPIX連動ETF（1306）"], ["nikkei", "日経225（終値ベース）"]];
-      sec.innerHTML = '<div class="bt-regime-head"><span class="bt-regime-title">トレンド</span>' +
+      sec.innerHTML = '<div class="bt-regime-head"><span class="bt-regime-title">スクリーニング（トレンド）</span>' +
         '<select id="bt-regime-mode" class="bt-select" aria-label="トレンドの分類数"><option value="off">使わない</option><option value="2">2分類</option><option value="3">3分類</option><option value="4">Stage Analysis</option></select>' +
         '<label class="bt-regime-target" style="display:none">判定対象 <select id="bt-regime-target" class="bt-select" aria-label="トレンド判定対象">' + targets.map(function (t) { return '<option value="' + t[0] + '">' + t[1] + "</option>"; }).join("") + "</select></label>" +
         '<span id="bt-regime-score-controls" style="display:none"></span><span class="bt-res-note">通常モードの実行に適用します。各銘柄の株価で判定します。保有中は開いた戦略の売り条件で判定します。</span></div>' +
         '<div class="bt-regime-cards" id="bt-regime-cards"></div>';
       var screenBlock = panel.querySelector(".bt-block.screen");
-      if (screenBlock) {
-        var row = screenBlock.parentNode.classList && screenBlock.parentNode.classList.contains("bt-screen-trend-row") ? screenBlock.parentNode : null;
-        if (!row) {
-          row = document.createElement("div");
-          row.className = "bt-screen-trend-row";
-          screenBlock.parentNode.insertBefore(row, screenBlock);
-          row.appendChild(screenBlock);
-        }
-        row.appendChild(sec);
+      if (screenBlock && screenBlock.parentNode) {
+        // Trend panel below screening, above the buy conditions (GRW 2026-12-13).
+        screenBlock.parentNode.insertBefore(sec, screenBlock.nextSibling);
       } else {
         btMain.parentNode.insertBefore(sec, btMain);
       }
