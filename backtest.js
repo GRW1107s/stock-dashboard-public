@@ -1268,6 +1268,8 @@
         if (v === "rsiLe25" || v === "rsiLe30") return "rsiBuy";
         if (v === "sigmaRise2" || v === "sigmaRise25" || v === "sigmaRise3") return "sigmaRiseFam";
         if (v === "holdDays10" || v === "holdDays20" || v === "holdDays40") return "holdDaysFam";
+        if (v === "rsiLe75" || v === "rsiLe80" || v === "rsiLe85") return "rsiSell";
+        if (v === "bollingerUp2" || v === "bollingerUp25" || v === "bollingerUp3") return "bollingerSell";
         return null;
       }
       var kids = Array.from(block.children);
