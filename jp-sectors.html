@@ -296,8 +296,9 @@ div.rank-entry.ind-jump:hover{background:#eef4fc}
 <div class="bt-main">
 <div class="bt-strat-tabs" id="bt-strat-tabs" hidden style="display:none!important"></div>
 <div class="bt-grid bt-signal-grid">
-<div class="bt-block buy" data-signal-block="buy-trend">
-<div class="bt-block-head"><h3>買い条件（ブレイクアウト）</h3><button type="button" class="bt-clear" data-bt-clear="buy">すべて外す</button></div>
+<div class="bt-block buy" data-signal-block="buy">
+<div class="bt-block-head"><h3>買い条件</h3><button type="button" class="bt-clear" data-bt-clear="buy">すべて外す</button></div>
+<p class="bt-group bt-group-parent" style="font-size:15px;margin-top:2px">ブレイクアウト</p>
 <p class="bt-group bt-group-parent">移動平均線</p>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="priceMa5" aria-label="条件を有効化"></span><span class="bt-item-text">株価＞5MA</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="priceMa20" aria-label="条件を有効化"></span><span class="bt-item-text">株価＞20MA</span></div>
@@ -308,9 +309,7 @@ div.rank-entry.ind-jump:hover{background:#eef4fc}
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="vol20" aria-label="条件を有効化"></span><span class="bt-item-text">出来高(20)が2.0倍以上</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="vol25" aria-label="条件を有効化"></span><span class="bt-item-text">出来高(20)が2.5倍以上</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="vol30" aria-label="条件を有効化"></span><span class="bt-item-text">出来高(20)が3.0倍以上</span></div>
-</div>
-<div class="bt-block buy" data-signal-block="buy-reversal">
-<div class="bt-block-head"><h3>買い条件（押し目買い）</h3><button type="button" class="bt-clear" data-bt-clear="buy">すべて外す</button></div>
+<p class="bt-group bt-group-parent" style="font-size:15px">押し目買い</p>
 <p class="bt-group bt-group-parent">押し目</p>
 
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="trendlineLower" aria-label="条件を有効化"></span><span class="bt-item-text">トレンドライン下限</span></div>
