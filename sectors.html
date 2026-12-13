@@ -294,6 +294,10 @@
 <div class="bt-block screen" data-signal-block="screen-rs">
 <div class="bt-block-head"><h3>スクリーニング（RS値）</h3><button type="button" class="bt-clear" data-bt-clear="screen">すべて外す</button></div>
 <div class="bt-rs-row">
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="rs90" aria-label="条件を有効化"></span><span class="bt-item-text">RS値90以上</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="rs95" aria-label="条件を有効化"></span><span class="bt-item-text">RS値95以上</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="rs97" aria-label="条件を有効化"></span><span class="bt-item-text">RS値97以上</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="rs99" aria-label="条件を有効化"></span><span class="bt-item-text">RS値99以上</span></div>
 </div>
 <div class="bt-rs-formula">S = 0.4R<sub>63</sub> + 0.2R<sub>126</sub> + 0.2R<sub>189</sub> + 0.2R<sub>252</sub><br>RS = 1 + 98 × (Sの順位 − 1) / (N − 1)<br>R<sub>n</sub>：直近n営業日の騰落率（%）、N：対象銘柄数、RSは1〜99</div>
 <div class="bt-block-foot"><span class="bt-screen-note" id="bt-screen-note-rs"></span><button type="button" class="bt-screen-run" id="bt-screen-run-rs">実行</button></div>
