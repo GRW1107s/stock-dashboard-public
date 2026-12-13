@@ -414,7 +414,8 @@ div.rank-entry.ind-jump:hover{background:#eef4fc}
     if(saved){
       const oldRsiId=Number(saved.nums&&saved.nums.rsiBuy)===25?"rsiLe25":"rsiLe30";
       const oldBollId=Number(saved.nums&&saved.nums.bollSigma)===3?"bollinger3":Number(saved.nums&&saved.nums.bollSigma)===2.5?"bollinger25":"bollinger2";
-      ["buy","market","buyFormula","buyOr"].forEach(k=>{if(Array.isArray(saved[k]))saved[k]=saved[k].map(id=>id==="rsiGe"?oldRsiId:id==="bollinger"?oldBollId:id);});
+      const oldSigmaRiseId=Number(saved.nums&&saved.nums.sigmaRiseSigma)===3?"sigmaRise3":Number(saved.nums&&saved.nums.sigmaRiseSigma)===2.5?"sigmaRise25":"sigmaRise2";
+      ["buy","market","buyFormula","buyOr"].forEach(k=>{if(Array.isArray(saved[k]))saved[k]=saved[k].map(id=>id==="rsiGe"?oldRsiId:id==="bollinger"?oldBollId:id==="sigmaRise"?oldSigmaRiseId:id);});
       const oldSellRsiId=Number(saved.nums&&saved.nums.rsiSell)===75?"rsiLe75":Number(saved.nums&&saved.nums.rsiSell)===85?"rsiLe85":"rsiLe80";
       ["sell","sellFormula","sellOr"].forEach(k=>{if(Array.isArray(saved[k]))saved[k]=saved[k].map(id=>id==="rsiLe"?oldSellRsiId:id);});
       boxes.forEach(b=>{let list=saved[b.dataset.bt]||[];if(b.dataset.bt==='screen'&&saved.buy)list=list.concat(saved.buy);if(b.dataset.bt==='buy'&&saved.market)list=list.concat(saved.market);b.checked=list.includes(b.value);});
@@ -1195,7 +1196,7 @@ document.addEventListener('click',function(e){
  }
 });
 </script>
-<script src="./backtest.js?v=20261213sr" defer></script>
+<script src="./backtest.js?v=20261213sr2" defer></script>
 <script>
 (function(){
   const btn=document.getElementById('bt-export-all-jp'), status=document.getElementById('bt-export-all-jp-status');

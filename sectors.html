@@ -368,9 +368,11 @@
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="priceMa20" aria-label="条件を有効化"></span><span class="bt-item-text">株価＞20MA</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="smaGc5_20" aria-label="条件を有効化"></span><span class="bt-item-text">5MAが20MAを上抜け</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="smaGc20_50" aria-label="条件を有効化"></span><span class="bt-item-text">20MAが50MAを上抜け</span></div>
-<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="sigmaRise" aria-label="条件を有効化"></span><span class="bt-item-text">前日上昇<select class="bt-select" data-bt-num="sigmaRiseSigma" aria-label="前日上昇のσ閾値"><option value="1.5">1.5</option><option value="1.6">1.6</option><option value="1.7">1.7</option><option value="1.8">1.8</option><option value="1.9">1.9</option><option value="2" selected>2</option><option value="2.1">2.1</option><option value="2.2">2.2</option><option value="2.3">2.3</option><option value="2.4">2.4</option><option value="2.5">2.5</option><option value="2.6">2.6</option><option value="2.7">2.7</option><option value="2.8">2.8</option><option value="2.9">2.9</option><option value="3">3</option></select>σ以上</span></div>
-<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="streakRise" aria-label="条件を有効化"></span><span class="bt-item-text">連続上昇が<select class="bt-select" data-bt-num="streakRiseSigma" aria-label="連続上昇のσ"><option value="1.5">1.5</option><option value="1.6">1.6</option><option value="1.7">1.7</option><option value="1.8">1.8</option><option value="1.9">1.9</option><option value="2.0" selected>2.0</option><option value="2.1">2.1</option><option value="2.2">2.2</option><option value="2.3">2.3</option><option value="2.4">2.4</option><option value="2.5">2.5</option><option value="2.6">2.6</option><option value="2.7">2.7</option><option value="2.8">2.8</option><option value="2.9">2.9</option><option value="3.0">3.0</option></select>σ以上</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="perfectOrder" aria-label="条件を有効化"></span><span class="bt-item-text">パーフェクトオーダー</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="sigmaRise2" aria-label="条件を有効化"></span><span class="bt-item-text">前日上昇2σ以上</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="sigmaRise25" aria-label="条件を有効化"></span><span class="bt-item-text">前日上昇2.5σ以上</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="sigmaRise3" aria-label="条件を有効化"></span><span class="bt-item-text">前日上昇3σ以上</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="streakRise" aria-label="条件を有効化"></span><span class="bt-item-text">連続上昇が<select class="bt-select" data-bt-num="streakRiseSigma" aria-label="連続上昇のσ"><option value="1.5">1.5</option><option value="1.6">1.6</option><option value="1.7">1.7</option><option value="1.8">1.8</option><option value="1.9">1.9</option><option value="2.0" selected>2.0</option><option value="2.1">2.1</option><option value="2.2">2.2</option><option value="2.3">2.3</option><option value="2.4">2.4</option><option value="2.5">2.5</option><option value="2.6">2.6</option><option value="2.7">2.7</option><option value="2.8">2.8</option><option value="2.9">2.9</option><option value="3.0">3.0</option></select>σ以上</span></div>
 <p class="bt-group bt-group-parent">補助</p>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="vol15" aria-label="条件を有効化"></span><span class="bt-item-text">出来高(20)が1.5倍以上</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="vol20" aria-label="条件を有効化"></span><span class="bt-item-text">出来高(20)が2.0倍以上</span></div>
@@ -496,7 +498,8 @@
     if(saved){
       const oldRsiId=Number(saved.nums&&saved.nums.rsiBuy)===25?"rsiLe25":"rsiLe30";
       const oldBollId=Number(saved.nums&&saved.nums.bollSigma)===3?"bollinger3":Number(saved.nums&&saved.nums.bollSigma)===2.5?"bollinger25":"bollinger2";
-      ["buy","market","buyFormula","buyOr"].forEach(k=>{if(Array.isArray(saved[k]))saved[k]=saved[k].map(id=>id==="rsiGe"?oldRsiId:id==="bollinger"?oldBollId:id);});
+      const oldSigmaRiseId=Number(saved.nums&&saved.nums.sigmaRiseSigma)===3?"sigmaRise3":Number(saved.nums&&saved.nums.sigmaRiseSigma)===2.5?"sigmaRise25":"sigmaRise2";
+      ["buy","market","buyFormula","buyOr"].forEach(k=>{if(Array.isArray(saved[k]))saved[k]=saved[k].map(id=>id==="rsiGe"?oldRsiId:id==="bollinger"?oldBollId:id==="sigmaRise"?oldSigmaRiseId:id);});
       const oldSellRsiId=Number(saved.nums&&saved.nums.rsiSell)===75?"rsiLe75":Number(saved.nums&&saved.nums.rsiSell)===85?"rsiLe85":"rsiLe80";
       ["sell","sellFormula","sellOr"].forEach(k=>{if(Array.isArray(saved[k]))saved[k]=saved[k].map(id=>id==="rsiLe"?oldSellRsiId:id);});
       boxes.forEach(b=>{let list=saved[b.dataset.bt]||[];if(b.dataset.bt==='screen'&&saved.buy)list=list.concat(saved.buy);if(b.dataset.bt==='buy'&&saved.market)list=list.concat(saved.market);b.checked=list.includes(b.value);});
@@ -802,7 +805,7 @@ document.addEventListener('click',function(e){
   },250);
  }
 });
-</script><script src="./backtest.js?v=20261213sr" defer></script>
+</script><script src="./backtest.js?v=20261213sr2" defer></script>
 <script src="./bt-flow-editor.js?v=20261206c" defer></script>
 <script src="./backtest-results.js?v=20261128restore" defer></script>
 </body></html>
