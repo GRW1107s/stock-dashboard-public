@@ -2949,13 +2949,10 @@
       if (note) note.textContent = codes.length ? codes.length + "銘柄が対象に入りました" : "条件を満たす銘柄がありませんでした";
     });
     }
-    // Each screening box evaluates only its own conditions (2026-12-13 GRW).
-    // Pages without an RS box keep evaluating every screening condition.
-    var hasRsBox = !!document.getElementById("bt-screen-run-rs");
-    bindScreenRun("bt-screen-run", "bt-screen-note",
-      hasRsBox ? function (id) { return !/^rs\d+$/.test(id); } : null);
-    bindScreenRun("bt-screen-run-rs", "bt-screen-note-rs",
-      function (id) { return /^rs\d+$/.test(id); });
+    // Both run buttons evaluate the combined screening conditions
+    // (market cap AND RS) and fill the ticker box (2026-12-13 GRW).
+    bindScreenRun("bt-screen-run", "bt-screen-note", null);
+    bindScreenRun("bt-screen-run-rs", "bt-screen-note-rs", null);
     // Rolling run: for each start date in [from, to], the universe is
     // the stocks passing the screening conditions as of that date
     // (judged from the day's snapshot), and each stock is simulated
