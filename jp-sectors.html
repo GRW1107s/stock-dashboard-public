@@ -276,7 +276,7 @@ div.rank-entry.ind-jump:hover{background:#eef4fc}
 </div>
 <div class="bt-index-row"><span class="bt-index-cap">指数</span><label class="bt-index-item"><input type="checkbox" data-bt-index value="nikkei">日経225</label><label class="bt-index-item"><input type="checkbox" data-bt-index value="prime">東証プライム</label><label class="bt-index-item"><input type="checkbox" data-bt-index value="standard">東証スタンダード</label><label class="bt-index-item"><input type="checkbox" data-bt-index value="growth">東証グロース</label></div><div class="bt-index-row"><span class="bt-index-cap">連動ETF</span><label class="bt-index-item"><input type="checkbox" data-bt-etf value="1321">日経225連動（1321）</label><label class="bt-index-item"><input type="checkbox" data-bt-etf value="1306">TOPIX連動（1306）</label><span class="bt-note">指数は通常モードのみ対象です。ETFは通常・ローリング両方で対象です。指数は終値ベースで判定します。</span></div>
 <div class="bt-block screen">
-<div class="bt-block-head"><h3>スクリーニング</h3><button type="button" class="bt-clear" data-bt-clear="screen">すべて外す</button></div>
+<div class="bt-block-head"><h3>スクリーニング（時価総額）</h3><button type="button" class="bt-clear" data-bt-clear="screen">すべて外す</button></div>
 <label class="bt-item"><input type="checkbox" data-bt="screen" value="sector"><span>所属セクターが上位を維持</span></label>
 <p class="bt-group">CAN-SLIM（オニール）</p>
 <label class="bt-item"><input type="checkbox" data-bt="screen" value="eps25"><span>EPS増加率（前年同期比）が25%以上</span></label>
@@ -1192,7 +1192,7 @@ document.addEventListener('click',function(e){
  }
 });
 </script>
-<script src="./backtest.js?v=20261213trend" defer></script>
+<script src="./backtest.js?v=20261213cap" defer></script>
 <script>
 (function(){
   const btn=document.getElementById('bt-export-all-jp'), status=document.getElementById('bt-export-all-jp-status');
