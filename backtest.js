@@ -550,38 +550,25 @@
     });
   }
   function stageFourRows(rows) {
-    var closes=rows.map(function(r){return +r[4];}), highs=rows.map(function(r){return +r[2];}), lows=rows.map(function(r){return +r[3];}), vols=rows.map(function(r){return r[5]==null?NaN:+r[5];});
+    // Stage transitions use the 200MA condition only (2026-12-13 GRW):
+    // resistance breakout, the 1.5x volume check and support break were removed.
+    var closes=rows.map(function(r){return +r[4];});
     var sum=0, ma=closes.map(function(v,i){sum+=v-(i>=200?closes[i-200]:0);return i>=199?sum/200:null;});
-    var stage=-1, resistance=null, support=null;
-    function addRange(i) {
-      if(Number.isFinite(highs[i])&&highs[i]>0)resistance=resistance===null?highs[i]:Math.max(resistance,highs[i]);
-      if(Number.isFinite(lows[i])&&lows[i]>0)support=support===null?lows[i]:Math.min(support,lows[i]);
-    }
-    function enter(next,i) {
-      stage=next;resistance=null;support=null;
-      if(stage===0||stage===2)addRange(i);
-      return stage;
-    }
+    var stage=-1;
     return closes.map(function(c,i){
       if(i<109)return -1;
-      if(i<209){if(stage!==0)return enter(0,i);addRange(i);return stage;}
+      if(i<209){stage=0;return stage;}
       var rising=ma[i]>ma[i-10], falling=ma[i]<ma[i-10];
       var maOk=rising&&c>ma[i], maDown=falling&&c<ma[i];
       // Initialization: no preceding Stage3 is known when the 200MA slope first becomes available.
-      if(i===209&&maDown)return enter(3,i);
-      if(stage===0&&maOk&&resistance!==null&&c>resistance&&closes[i-1]<=resistance){
-        var total=0, valid=i>=20;
-        if(valid)for(var j=i-20;j<i;j++){if(!Number.isFinite(vols[j])||vols[j]<0){valid=false;break;}total+=vols[j];}
-        var avg=total/20;
-        if(valid&&avg>0&&Number.isFinite(vols[i])&&vols[i]>=avg*1.5)return enter(1,i);
-      }
-      // A failed Stage1 base can resume the previous decline, using its own support.
-      if((stage===2||stage===0)&&maDown&&support!==null&&c<support&&closes[i-1]>=support)return enter(3,i);
-      if(stage===3)return maDown?stage:enter(0,i);
-      if(stage===1)return maOk?stage:enter(2,i);
-      if(stage===2&&maOk)return enter(1,i);
-      if(stage===0||stage===2){addRange(i);return stage;}
-      return enter(0,i);
+      if(i===209&&maDown)stage=3;
+      else if(stage===0&&maOk)stage=1;
+      else if((stage===0||stage===2)&&maDown)stage=3;
+      else if(stage===3){if(!maDown)stage=0;}
+      else if(stage===1){if(!maOk)stage=2;}
+      else if(stage===2&&maOk)stage=1;
+      else if(stage!==0&&stage!==2)stage=0;
+      return stage;
     });
   }
 
