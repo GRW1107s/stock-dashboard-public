@@ -160,7 +160,7 @@
 .bt-exec-col{display:flex;flex-direction:column;gap:14px;flex:0 0 auto}
 .bt-exec-note{display:block;color:#64748b;font-size:11px;margin-top:2px}
 .bt-block.screen{margin-top:12px}
-.bt-screen-row{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap}.bt-rs-row{display:flex;flex-wrap:wrap;gap:6px 18px}
+.bt-screen-row{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap}.bt-rs-row{display:flex;flex-wrap:wrap;gap:6px 18px}.bt-rs-formula{margin-top:auto;padding-top:12px;font-size:12px;color:#475569;line-height:1.8}
 .bt-screen-row>.bt-block.screen{flex:1 1 0;min-width:280px;display:flex;flex-direction:column;justify-content:flex-start}.bt-screen-row .bt-block-head{flex:none}.bt-screen-row .bt-block-foot{margin-top:auto;padding-top:10px}
 @media (max-width:760px){.bt-main{flex-direction:column}.bt-strat-tabs{flex-direction:row;flex-wrap:wrap}.bt-strat-tab{width:auto}}
 
@@ -298,6 +298,7 @@
 <div class="bt-block screen" data-signal-block="screen-rs">
 <div class="bt-block-head"><h3>スクリーニング（RS値）</h3><button type="button" class="bt-clear" data-bt-clear="screen">すべて外す</button></div>
 <div class="bt-rs-row"><div class="bt-item" title="複数チェックした場合は一番高い閾値が効きます"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="rs99" aria-label="条件を有効化"></span><span class="bt-item-text">RS値99以上</span></div><div class="bt-item" title="複数チェックした場合は一番高い閾値が効きます"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="rs97" aria-label="条件を有効化"></span><span class="bt-item-text">RS値97以上</span></div><div class="bt-item" title="複数チェックした場合は一番高い閾値が効きます"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="rs95" aria-label="条件を有効化"></span><span class="bt-item-text">RS値95以上</span></div><div class="bt-item" title="複数チェックした場合は一番高い閾値が効きます"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="rs90" aria-label="条件を有効化"></span><span class="bt-item-text">RS値90以上</span></div></div>
+<div class="bt-rs-formula">S = 0.4R<sub>63</sub> + 0.2R<sub>126</sub> + 0.2R<sub>189</sub> + 0.2R<sub>252</sub><br>RS = 1 + 98 × (Sの順位 − 1) / (N − 1)<br>R<sub>n</sub>：直近n営業日の騰落率（%）、N：対象銘柄数、RSは1〜99</div>
 <div class="bt-block-foot"><span class="bt-screen-note" id="bt-screen-note-rs"></span><button type="button" class="bt-screen-run" id="bt-screen-run-rs">実行</button></div>
 </div>
 </div>
