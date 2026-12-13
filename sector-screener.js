@@ -14,11 +14,6 @@ const numeric=function(v){if(v===null||v===undefined||String(v).trim()==="")retu
 let base=[],history=null,marketData=null,updatedAt=null,currentPage=0,universeMeta=null;
 let asofNote="";
 let usdJpy=null,usdJpyAsOf=null;
-// Index-membership sets for the backtest screening block (US only). Built
-// from the live snapshot, so they reflect current membership even when
-// applied to a rolling/historical date (no point-in-time membership data
-// is archived day by day, so this is a known simplification).
-let sp500Set=new Set(),nasdaq100Set=new Set(),nasdaq100Meta=null;
 const privateEps=new Map();
 function industryLabel(r){
  const original=String(market==="us"?(r.gics_industry||""):r.industry_name||"");
@@ -50,14 +45,13 @@ panel.innerHTML=
 (market==="jp"?'<label class="ls-tt-item"><input type="checkbox" class="ls-rk-input" value="ind1"><span>業種①が上位を維持</span></label>'+
 '<label class="ls-tt-item"><input type="checkbox" class="ls-rk-input" value="ind2"><span>業種②が上位を維持</span></label>':'')+
 '<p class="ls-tt-note">複数チェックはAND条件です。上位の目安は各ランキング表示と同じ（セクター・業種①は上位3分の1、業種②は上位10分の1）で、3・10・25取引日のすべてで上位を維持した場合に該当します。</p></div>'+
-(market==="jp"?'<div class="ls-rk-card"><div class="ls-tt-head"><h3>出来高・需給</h3><button type="button" class="ls-tt-clear" id="ls-vol-clear">すべて外す</button></div><label class="ls-tt-item"><input type="checkbox" id="ls-vol5"><span>出来高が出来高(20)の5倍以上</span></label><p class="ls-tt-note">直前20営業日の平均出来高との比較です。</p></div>':'')+
 '<div class="ls-fd-card"><div class="ls-tt-head"><h3>ファンダメンタルズ</h3><button type="button" class="ls-tt-clear" id="ls-fd-clear">すべて外す</button></div>'+
 '<label class="ls-tt-item"><input type="checkbox" class="ls-fd-input" value="eps"><span>年間EPS増加率が<select class="ls-fd-num ls-fd-select" data-fd-num="eps" aria-label="年間EPS増加率の閾値"><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25" selected>25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option></select>%以上</span></label>'+
 '<label class="ls-tt-item"><input type="checkbox" class="ls-fd-input" value="epsq"><span>EPS増加率（前年同期比）が<select class="ls-fd-num ls-fd-select" data-fd-num="epsq" aria-label="EPS増加率（前年同期比）の閾値"><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25" selected>25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option></select>%以上</span></label>'+
 '<label class="ls-tt-item"><input type="checkbox" class="ls-fd-input" value="sales"><span>売上高増加率（前年同期比）が<select class="ls-fd-num ls-fd-select" data-fd-num="sales" aria-label="売上高増加率（前年同期比）の閾値"><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25" selected>25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option></select>%以上</span></label>'+
 '<label class="ls-tt-item"><input type="checkbox" class="ls-fd-input" value="roe"><span>ROEが<select class="ls-fd-num ls-fd-select" data-fd-num="roe" aria-label="ROEの閾値"><option value="10">10</option><option value="15" selected>15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option></select>%以上</span></label>'+
 '<p class="ls-tt-note">複数チェックはAND条件です。年間EPS増加率は3年CAGRです。</p></div>'+
-(market==="jp"?"":'<div class="ls-tt-card"><div class="ls-tt-head"><h3>トレンドテンプレート（ミネルヴィニ）</h3><button type="button" class="ls-tt-clear" id="ls-tt-clear">すべて外す</button></div>'+
+'<div class="ls-tt-card"><div class="ls-tt-head"><h3>トレンドテンプレート（ミネルヴィニ）</h3><button type="button" class="ls-tt-clear" id="ls-tt-clear">すべて外す</button></div>'+
 '<label class="ls-tt-item"><input type="checkbox" class="ls-tt-input" value="tt1"><span>株価が150日・200日移動平均線より上</span></label>'+
 '<label class="ls-tt-item"><input type="checkbox" class="ls-tt-input" value="tt2"><span>150日MAが200日MAより上</span></label>'+
 '<label class="ls-tt-item"><input type="checkbox" class="ls-tt-input" value="tt3"><span>200日MAが少なくとも1か月上昇</span></label>'+
@@ -66,7 +60,7 @@ panel.innerHTML=
 '<label class="ls-tt-item"><input type="checkbox" class="ls-tt-input" value="tt6"><span>52週安値から30%以上上昇</span></label>'+
 '<label class="ls-tt-item"><input type="checkbox" class="ls-tt-input" value="tt7"><span>52週高値から25%以内</span></label>'+
 '<label class="ls-tt-item"><input type="checkbox" class="ls-tt-input" value="tt8"><span>RS指数が<select class="ls-tt-select" id="ls-tt-rs" aria-label="RS指数の閾値"><option value="70">70</option><option value="80">80</option><option value="90">90</option></select>以上</span></label>'+
-'<p class="ls-tt-note">チェックした項目はすべて満たす銘柄だけに絞り込まれます。判定に必要なデータのない銘柄は除外されます。</p></div>')+
+'<p class="ls-tt-note">チェックした項目はすべて満たす銘柄だけに絞り込まれます。判定に必要なデータのない銘柄は除外されます。</p></div>'+
 '<div class="ls-guidance-tiles" aria-label="EPS・ROEのスクリーニング参考基準">'+
 '<div class="ls-guidance-tile ls-guidance-eps">年間のEPSの増加率が25～50％以上の銘柄を選ぶ<span>（大化け銘柄の株式の初期上昇段階における平均の年間EPSの増加は36％であった）</span></div>'+
 '<div class="ls-guidance-tile ls-guidance-roe">過去50年で急成長を遂げたほぼ全銘柄が、最低でも17％のROEを示していた</div>'+
@@ -78,8 +72,8 @@ panel.innerHTML=
 (market==="jp"?'<th>対象</th>':'')+
 '<th>セクター</th>'+
 (market==="jp"?'<th class="ls-industry-heading" title="JPXの33業種分類を使用します。">業種①</th><th class="ls-industry-heading" title="Yahoo Financeの業種分類（細分類）です。">業種②</th>':'<th class="ls-industry-heading" title="GICS Industry（74分類）です。">業種①</th><th class="ls-industry-heading" title="GICS Sub-Industry（163分類）です。GICS対象外の銘柄はNasdaq Industryを表示します。">業種②</th>')+
-'<th>コード</th>'+'<th class="ls-name-heading">候補銘柄</th>'+(market==="us"?'<th title="時価総額はスナップショット時点の米ドル建て（兆ドル／億ドル／万ドル表記）です。">時価総額<br>（ドル）</th>':'<th title="時価総額は円換算。日本株はJPY建てデータのみ表示。">時価総額<br>（円）</th>')+
-(market==="us"?'<th title="時価総額による規模分類（米ドル建ての固定基準）。超大型＝2,000億ドル以上、大型＝100億ドル以上2,000億ドル未満、中型＝20億ドル以上100億ドル未満、小型＝3億ドル以上20億ドル未満、超小型＝5,000万ドル以上3億ドル未満、ナノ＝5,000万ドル未満">規模</th>':'<th title="時価総額による規模分類。超大型＝1兆円以上、大型＝3,000億円以上1兆円未満、中型＝500億円以上3,000億円未満、小型＝100億円以上500億円未満、超小型＝100億円未満">規模</th>')+
+'<th>コード</th>'+'<th class="ls-name-heading">候補銘柄</th><th title="時価総額は円換算。米国株はスナップショットの米ドル値に取得日付きのUSD/JPYレートを乗じた概算です。日本株はJPY建てデータのみ表示。">時価総額<br>（円）</th>'+
+'<th title="時価総額による規模分類。超大型＝1兆円以上、大型＝3,000億円以上1兆円未満、中型＝500億円以上3,000億円未満、小型＝100億円以上500億円未満、超小型＝100億円未満">規模</th>'+
 '<th title="最新の発表済み四半期EPSの前年同期比増加率。公表済みの自動取得値または確認済みの手入力値を表示。">EPS増加率<br>（YoY）</th>'+
 '<th title="最新の発表済み四半期EPSの直前四半期比増加率。公表済みの自動取得値または確認済みの手入力値を表示。">EPS増加率<br>（QoQ）</th>'+
 '<th title="過去3年間の年間EPS平均成長率（CAGR）。取得可能な年間EPSの3年CAGR。取得元の自動算出値または確認済みの手入力から表示。">年間EPS増加率<br>3年CAGR</th>'+
@@ -95,7 +89,7 @@ panel.innerHTML=
 '<th title="JPXが日々公表する空売り残高報告（発行済株式数の0.5%以上を保有する報告者の合計）。発行済株式数に対する割合">大口空売り<br>残高</th><th title="大口空売り残高割合の前公表日からの増減（％ポイント）">空売り<br>増減</th><th title="信用取引の売残高の前日比増減率（JPX銘柄別信用取引残高表）">売残<br>増減率</th><th title="信用取引の買残高の前日比増減率（JPX銘柄別信用取引残高表）">買残<br>増減率</th><th title="信用倍率＝買残高÷売残高（JPX銘柄別信用取引残高表）">信用<br>倍率</th>'+
 '</tr></thead><tbody id="ls-body"><tr><td colspan="'+totalColumns+'">データを読み込んでいます...</td></tr></tbody></table></div>'+
 '<div class="ls-pagination"><button type="button" id="ls-prev" disabled>前の100件</button><span id="ls-page-label" aria-live="polite"></span><button type="button" id="ls-next" disabled>次の100件</button></div>'+
-'<p class="ls-foot">EPS増加率（YoY）は直近四半期EPSの前年同期比、EPS増加率（QoQ）は直近四半期EPSの直前四半期比です。売上高増加率（直近四半期）は前年同期比（YoY）です。年間EPS増加率は過去3年のCAGRです。米国株のEPS成長率はyfinance由来の四半期・年間データから取得可能な範囲で段階的に自動算出します。生のEPS数値は表示せず、算出した成長率だけを掲載します。Yahoo Financeには個人利用・再配布に関する制限があり、公開掲載の許諾を保証するものではありません。取得できない数値は「—」です。日本株EPSもyfinanceの取得可能な四半期・年間データから段階的に自動算出します。未取得銘柄は「—」で表示します。時価総額は、米国株はNasdaq系のUSD建てスナップショットをそのまま米ドル表示（兆ドル／億ドル／万ドル）します。日本株はJPY建ての取得可能な時価総額を円表示（兆円／億円）します。株価と時価総額取得日の時点が一致するとは限りません。ROEは直近通期の親会社帰属純利益／期首期末平均自己資本を基本とし、財務データがなければ「—」です。<br>指標の注意：ベータ値は市場との日次リターン共分散から計算し、シャープレシオは日次リターンの平均÷標準偏差×√252で算出します（無リスク金利0%、株価変動ベース、配当除外）。取得可能な直近最大252日・最低120日を使用し、日本株の比較市場は1306.T（TOPIX連動ETF）、米国株は^GSPC（S&P500）です。<br>RS指数（1〜99）は63・126・189・252営業日の騰落率を40%・20%・20%・20%で加重し、直近の株価取得済み銘柄の中で順位化するIBD参考方式です。公式IBD RS Ratingではなく、取得対象が全上場株を網羅していないため「99＝米国株全体の99%を上回る」とはまだ言えません。米国株の「S&amp;P500比」は同じ加重騰落率の差（％ポイント）です。セクター内順位も株価取得済み銘柄内だけです。高値は直近最大252取引日の終値を使用。ETFとの比較は約60取引日の参考値です。新製品・経営陣・ベース形成・投資家保有の質・市場トレンドの確認を省略して「合格」とはしません。</p>';
+'<p class="ls-foot">EPS増加率（YoY）は直近四半期EPSの前年同期比、EPS増加率（QoQ）は直近四半期EPSの直前四半期比です。売上高増加率（直近四半期）は前年同期比（YoY）です。年間EPS増加率は過去3年のCAGRです。米国株のEPS成長率はyfinance由来の四半期・年間データから取得可能な範囲で段階的に自動算出します。生のEPS数値は表示せず、算出した成長率だけを掲載します。Yahoo Financeには個人利用・再配布に関する制限があり、公開掲載の許諾を保証するものではありません。取得できない数値は「—」です。日本株EPSもyfinanceの取得可能な四半期・年間データから段階的に自動算出します。未取得銘柄は「—」で表示します。時価総額は円表示です。米国株はNasdaq系のUSD建てスナップショットを取得日付きのUSD/JPYレートで換算する概算値です。日本株はJPY建ての取得可能な時価総額を段階的に表示します。為替や株価の時点が一致するとは限りません。ROEは直近通期の親会社帰属純利益／期首期末平均自己資本を基本とし、財務データがなければ「—」です。<br>指標の注意：ベータ値は市場との日次リターン共分散から計算し、シャープレシオは日次リターンの平均÷標準偏差×√252で算出します（無リスク金利0%、株価変動ベース、配当除外）。取得可能な直近最大252日・最低120日を使用し、日本株の比較市場は1306.T（TOPIX連動ETF）、米国株は^GSPC（S&P500）です。<br>RS指数（1〜99）は63・126・189・252営業日の騰落率を40%・20%・20%・20%で加重し、直近の株価取得済み銘柄の中で順位化するIBD参考方式です。公式IBD RS Ratingではなく、取得対象が全上場株を網羅していないため「99＝米国株全体の99%を上回る」とはまだ言えません。米国株の「S&amp;P500比」は同じ加重騰落率の差（％ポイント）です。セクター内順位も株価取得済み銘柄内だけです。高値は直近最大252取引日の終値を使用。ETFとの比較は約60取引日の参考値です。新製品・経営陣・ベース形成・投資家保有の質・市場トレンドの確認を省略して「合格」とはしません。</p>';
 const get=function(id){return document.getElementById(id)};
 // Use the same daily price-return ranking and completeness requirements as the observation tab.
 function calculateConsistentSectorBands(data,divisor){
@@ -176,23 +170,12 @@ function roeProvenance(r){
 }
 function marketCapJPY(r){
  const cap=finite(r.market_cap)&&r.market_cap>0?r.market_cap:null;
- if(cap===null)return null;
- // Archived rolling-backtest snapshots carry market_cap but drop the
- // currency field the live feed has; infer currency from this screener
- // instance's own market (us rows are always USD, jp always JPY).
- const currency=r.market_cap_currency||(market==="us"?"USD":"JPY");
- if(currency==="JPY")return cap;
- if(currency==="USD"&&finite(usdJpy)&&usdJpy>0)return cap*usdJpy;
+ if(cap===null||!r.market_cap_asof)return null;
+ if(r.market_cap_currency==="JPY")return cap;
+ if(r.market_cap_currency==="USD"&&finite(usdJpy)&&usdJpy>0)return cap*usdJpy;
  return null;
 }
 function capCell(r){
- if(market==="us"){
-  const cap=finite(r.market_cap)&&r.market_cap>0?r.market_cap:null;
-  if(cap===null)return "—";
-  if(cap>=1e12)return (cap/1e12).toFixed(2)+"兆ドル";
-  if(cap>=1e8)return (cap/1e8).toLocaleString("ja-JP",{maximumFractionDigits:cap<1e9?1:0})+"億ドル";
-  return Math.round(cap/1e4).toLocaleString("ja-JP")+"万ドル";
- }
  const cap=marketCapJPY(r);
  if(cap===null)return "—";
  return cap>=1e12?(cap/1e12).toFixed(2)+"兆円":
@@ -200,11 +183,6 @@ function capCell(r){
 }
 function capTooltip(r){
  if(!r.market_cap_asof)return "時価総額は未取得";
- if(market==="us"){
-  return String(r.market_cap_source||"発行済株式数×株価")+
-   "｜時価総額スナップショット "+String(r.market_cap_asof)+"｜米ドル建て"+
-   "｜推計・時点差がありリアルタイム時価総額ではありません";
- }
  const fx=r.market_cap_currency==="USD"?
   (finite(usdJpy)?"｜USD/JPY "+usdJpy+"（為替基準日 "+String(usdJpyAsOf||"未確認")+"）":"｜USD/JPYのレート未取得のため換算不能"):"";
  return String(r.market_cap_source||"発行済株式数×株価")+
@@ -262,8 +240,6 @@ if(ttRsSelect){ttRsSelect.addEventListener("click",function(e){e.stopPropagation
 // same rules as this screener's own filters; a condition whose data a
 // row does not carry counts as not satisfied.
 function screenCond(r,id,rsMin){
- if(id==="idxSp500")return sp500Set.has(String(r.ticker||"").toUpperCase());
- if(id==="idxNasdaq100")return nasdaq100Set.has(String(r.ticker||"").toUpperCase());
  if(id==="tt1"){
   if(r.ma150_position&&r.ma200_position)return r.ma150_position==="above"&&r.ma200_position==="above";
   return finite(r.close)&&finite(r.ma150)&&finite(r.ma200)&&r.close>r.ma150&&r.close>r.ma200;
@@ -275,34 +251,24 @@ function screenCond(r,id,rsMin){
  if(id==="tt6")return finite(r.low52_rise_pct)&&r.low52_rise_pct>=30;
  if(id==="tt7")return finite(r.high52_distance_pct)&&r.high52_distance_pct<=25;
  if(id==="tt8")return finite(r.rs_universe_pct)&&r.rs_universe_pct>=rsMin;
+ if(id==="rs90")return finite(r.rs_universe_pct)&&r.rs_universe_pct>=90;
+ if(id==="rs95")return finite(r.rs_universe_pct)&&r.rs_universe_pct>=95;
+ if(id==="rs97")return finite(r.rs_universe_pct)&&r.rs_universe_pct>=97;
+ if(id==="rs99")return finite(r.rs_universe_pct)&&r.rs_universe_pct>=99;
  if(id==="roe17")return finite(r.roe_pct)&&r.roe_pct>=17;
  if(id==="eps25")return finite(r.eps_q_latest_yoy_pct)&&r.eps_q_latest_yoy_pct>=25;
  if(id==="sector")return consistentSectorLeaders.has(r.sector);
  return true;
 }
-// Market-cap tier checkboxes ("cap1".."cap5", small to mega) are an OR
-// group: ticking several means "any of these tiers", not "all of them"
-// (a stock cannot be both large- and small-cap at once). Everything
-// else in the ids list is still AND'd via screenCond.
-const CAP_ID_RE=/^cap([1-6])$/;
-function idsMatch(r,ids,rsMin){
- const capRanks=[];
- for(const id of ids){
-  const m=CAP_ID_RE.exec(id);
-  if(m){capRanks.push(Number(m[1]));continue;}
-  if(!screenCond(r,id,rsMin))return false;
- }
- if(capRanks.length){
-  const rank=capRank(r);
-  if(rank===null||capRanks.indexOf(rank)<0)return false;
- }
- return true;
-}
+const CAP_TIERS={cap1:[0,5e7],cap2:[5e7,3e8],cap3:[3e8,2e9],cap4:[2e9,1e10],cap5:[1e10,2e11],cap6:[2e11,Infinity]};
+function capOk(r,ids){const caps=ids.filter(id=>CAP_TIERS[id]);if(!caps.length)return true;if(!finite(r.market_cap))return false;return caps.some(id=>r.market_cap>=CAP_TIERS[id][0]&&r.market_cap<CAP_TIERS[id][1]);}
 window.leaderScreenerEvalScreen=function(ids,rsMin){
  const out=[];
  for(const r of base){
   if(!r||!r.ticker)continue;
-  if(idsMatch(r,ids,rsMin))out.push(String(r.ticker).replace(/\.T$/,""));
+  let ok=capOk(r,ids);
+  if(ok)for(const id of ids){if(!screenCond(r,id,rsMin)){ok=false;break;}}
+  if(ok)out.push(String(r.ticker).replace(/\.T$/,""));
  }
  return out;
 };
@@ -357,7 +323,9 @@ window.leaderScreenerEvalScreenAt=function(dateStr,ids,rsMin,markets){
    const out=[];
    for(const r of rows){
     if(markets&&r.market&&!markets.includes(r.market))continue;
-    if(idsMatch(r,ids,rsMin))out.push(String(r.ticker).replace(/\.T$/,""));
+    let ok=capOk(r,ids);
+    if(ok)for(const id of ids){if(!screenCond(r,id,rsMin)){ok=false;break;}}
+    if(ok)out.push(String(r.ticker).replace(/\.T$/,""));
    }
    consistentSectorLeaders=saved;
    return {date:target,codes:out};
@@ -485,15 +453,7 @@ function setupItemSort(container,itemSelector,storageKey){
 }
 setupItemSort(panel.querySelector(".ls-rk-card"),".ls-tt-item","stock-dashboard-rk-order");
 setupItemSort(panel.querySelector(".ls-fd-card"),".ls-tt-item","stock-dashboard-fd-order");
-if(market!=="jp")setupItemSort(panel.querySelector(".ls-tt-card"),".ls-tt-item","stock-dashboard-tt-order");
-const vol5Input=panel.querySelector("#ls-vol5");
-const VOL5_KEY="stock-dashboard-jp-vol5-v1";
-if(vol5Input){
- try{vol5Input.checked=localStorage.getItem(VOL5_KEY)==="1";}catch(e){}
- const changed=()=>{try{localStorage.setItem(VOL5_KEY,vol5Input.checked?"1":"0");}catch(e){}filterChanged();};
- vol5Input.addEventListener("change",changed);
- panel.querySelector("#ls-vol-clear").addEventListener("click",()=>{vol5Input.checked=false;changed();});
-}
+setupItemSort(panel.querySelector(".ls-tt-card"),".ls-tt-item","stock-dashboard-tt-order");
 function values(){
  const search="";
  const rs=0,high=100,roeChoice="",roeMin=null,order="rs";
@@ -505,7 +465,6 @@ function values(){
   if(high<100&&(!finite(r.high52_distance_pct)||r.high52_distance_pct>high))return false;
   if(roeChoice==="missing"){if(roeValue(r)!==null)return false;}
   else if(roeMin!==null&&(!finite(roeValue(r))||roeValue(r)<roeMin))return false;
-  if(vol5Input&&vol5Input.checked&&(!finite(r.rvol20)||r.rvol20<5))return false;
   if(!ttMatches(r))return false;
   if(!rkMatches(r))return false;
   if(!fdMatches(r))return false;
@@ -526,25 +485,10 @@ function values(){
 }
 function cellStrong(n,suffix){return '<span class="'+(finite(n)?n>=0?"ls-positive":"ls-negative":"ls-muted")+'">'+H(fmt(n,suffix,1))+'</span>'}
 function flowCell(n,suffix){if(!finite(n))return '<span class="ls-muted">—</span>';const c=n>0?"#dc2626":n<0?"#2563eb":"inherit";return '<span style="color:'+c+'">'+(n>0?"+":"")+n.toFixed(2)+suffix+'</span>'}
-const CAP_RANK_LABELS_JP=["","超小型","小型","中型","大型","超大型"];
-// US size tiers (2026-12-06): fixed USD thresholds, independent of FX —
-// メガ/ラージ/ミッド/スモール/マイクロ/ナノ, the standard 6-tier US
-// market-cap classification. rank 1 (smallest, ナノ) .. 6 (largest, メガ).
-const CAP_RANK_LABELS_US=["","ナノ","超小型","小型","中型","大型","超大型"];
-function capRank(r){
- if(market==="us"){
-  const cap=finite(r.market_cap)&&r.market_cap>0?r.market_cap:null;
-  if(cap===null)return null;
-  return cap>=2e11?6:cap>=1e10?5:cap>=2e9?4:cap>=3e8?3:cap>=5e7?2:1;
- }
- const cap=marketCapJPY(r);
- if(!finite(cap))return null;
- return cap>=1e12?5:cap>=3e11?4:cap>=5e10?3:cap>=1e10?2:1;
-}
 function sizeFromCap(r){
- const rank=capRank(r);
- if(!rank)return "—";
- return market==="us"?CAP_RANK_LABELS_US[rank]:CAP_RANK_LABELS_JP[rank];
+ const cap=marketCapJPY(r);
+ if(!finite(cap))return "—";
+ return cap>=1e12?"超大型":cap>=3e11?"大型":cap>=5e10?"中型":cap>=1e10?"小型":"超小型";
 }
 function shortCells(r){
  const title=finite(r.short_shares)?"大口空売り残高 "+Number(r.short_shares).toLocaleString("ja-JP")+"株｜報告者 "+(r.short_reporters??"—")+"件｜計算日 "+(r.short_asof||"—")+"（JPX公表）":"大口の空売り残高報告なし（0.5%以上の報告者なし、または未公表）";
@@ -773,8 +717,7 @@ Promise.all([
  fetch("./data.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}),
  market==="jp"?fetch("./jp-yahoo-industries.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}):Promise.resolve(null),
  market==="jp"?fetch("./jp-industries-fine.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}):Promise.resolve(null),
- market==="jp"?fetch("./jp-industries.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}):Promise.resolve(null),
- market==="us"?fetch("./nasdaq100-components.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}):Promise.resolve(null)
+ market==="jp"?fetch("./jp-industries.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}):Promise.resolve(null)
 ]).then(function(all){
  const d=all[0];history=all[1];marketData=all[2];universeMeta=d.jp_master||null;
  usdJpy=finite(d.usd_jpy&&d.usd_jpy.rate)&&d.usd_jpy.rate>0?d.usd_jpy.rate:null;
@@ -787,13 +730,6 @@ Promise.all([
   if(all[4])ind2Leaders=calculateConsistentSectorBands(all[4],10).leaders;
  }
  base=(d[market]||[]).filter(function(r){return r&&r.ticker&&r.sector});
- if(market==="us"){
-  sp500Set=new Set(base.filter(function(r){return r.universe_group==="S&P500"}).map(function(r){return String(r.ticker).toUpperCase()}));
-  if(all[6]&&Array.isArray(all[6].tickers)){
-   nasdaq100Set=new Set(all[6].tickers.map(function(t){return String(t).toUpperCase()}));
-   nasdaq100Meta={asof:all[6].asof||null,source:all[6].source||null};
-  }
- }
  if(market==="jp"&&all[3]&&all[3].tickers){
   const fineNames=(all[4]&&all[4].names)||{};
   base.forEach(function(r){

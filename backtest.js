@@ -59,6 +59,9 @@
     tt6: "52週安値から30%以上上昇",
     tt7: "52週高値から25%以内",
     tt8: "RS指数が閾値以上",
+    rs90: "RS値90以上", rs95: "RS値95以上", rs97: "RS値97以上", rs99: "RS値99以上",
+    cap1: "時価総額ナノ（$5,000万未満）", cap2: "時価総額超小型（$5,000万〜3億）", cap3: "時価総額小型（$3億〜20億）", cap4: "時価総額中型（$20億〜100億）", cap5: "時価総額大型（$100億〜2,000億）", cap6: "時価総額超大型（$2,000億以上）",
+    idxNasdaq100: "NASDAQ100採用銘柄", idxSp500: "S&P500採用銘柄",
     ad: "AD（買い集め日）が閾値以上",
     dd: "DD（売り抜け日）が閾値以下"
   };
@@ -1312,6 +1315,7 @@
         return b;
       }
       panel.querySelectorAll(".bt-block").forEach(function (block) {
+        if (block.classList.contains("buy") || block.classList.contains("sell")) return;
         var head = block.querySelector(".bt-block-head");
         if (!head) return;
         var kind = block.classList.contains("screen") ? "screen" : block.classList.contains("buy") ? "buy" : "sell";
@@ -1330,6 +1334,7 @@
         var label = (g.textContent || "").replace(/すべて外す/g, "").trim();
         if (!label) return;
         var host = g.closest(".bt-block");
+        if (host && (host.classList.contains("buy") || host.classList.contains("sell"))) return;
         var hostKind = host && host.classList.contains("screen") ? "screen" : host && host.classList.contains("buy") ? "buy" : "sell";
         label = hostKind + ":" + label;
         // Membership follows the CURRENT layout: items can be dragged
@@ -2095,10 +2100,10 @@
     }
     var regimeApi = (function setupRegime() {
       var KEY = "stock-dashboard-bt-regime-" + MARKET;
-      var state = { scoreSettings: {maType:"SMA",maPeriods:"20/50/100",short:20,medium:50,long:100,slopeShort:3,slopeMedium:5,slopeLong:10,pivot:10,upThreshold:5,downThreshold:5}, mode: "off", target: MARKET === "us" ? "sp500" : "1306", defs: { "2": trendDefaults("2"), "3": trendDefaults("3"), "4": trendDefaults("4") } };
+      var state = { scoreSettings: {maType:"SMA",maPeriods:"20/50/100",short:20,medium:50,long:100,slopeShort:3,slopeMedium:5,slopeLong:10,pivot:10,upThreshold:5,downThreshold:5}, mode: "off", target: MARKET === "us" ? "sp500" : "1306", defs: { "2": trendDefaults("2"), "3": trendDefaults("3"), "4": trendDefaults("4") }, filter: { "2": [true, true], "3": [true, true, true], "4": [true, true, true, true] } };
       try {
         var saved = JSON.parse(localStorage.getItem(KEY) || "null");
-        if (saved && saved.defs) { Object.assign(state.scoreSettings,saved.scoreSettings || {},{maType:"SMA",maPeriods:"20/50/100"}); state.mode = saved.mode || "off"; state.target = saved.target || state.target; if (saved.defs["2"]) state.defs["2"] = saved.defs["2"]; if (saved.defs["3"]) state.defs["3"] = saved.defs["3"]; if (saved.defs["4"]) state.defs["4"] = saved.defs["4"]; }
+        if (saved && saved.defs) { Object.assign(state.scoreSettings,saved.scoreSettings || {},{maType:"SMA",maPeriods:"20/50/100"}); state.mode = saved.mode || "off"; state.target = saved.target || state.target; if (saved.defs["2"]) state.defs["2"] = saved.defs["2"]; if (saved.defs["3"]) state.defs["3"] = saved.defs["3"]; if (saved.defs["4"]) state.defs["4"] = saved.defs["4"]; if (saved.filter) ["2", "3", "4"].forEach(function (mk) { if (Array.isArray(saved.filter[mk])) state.filter[mk] = saved.filter[mk].map(function (v) { return v !== false; }); }); }
       } catch (e) {}
       ["2", "3", "4"].forEach(function (mk) {
         (state.defs[mk] || []).forEach(function (def) {
@@ -2135,12 +2140,13 @@
       sec.innerHTML = '<div class="bt-regime-head"><span class="bt-regime-title">スクリーニング（トレンド）</span>' +
         '<select id="bt-regime-mode" class="bt-select" aria-label="トレンドの分類数"><option value="off">使わない</option><option value="2">2分類</option><option value="3">3分類</option><option value="4">Stage Analysis</option></select>' +
         '<label class="bt-regime-target" style="display:none">判定対象 <select id="bt-regime-target" class="bt-select" aria-label="トレンド判定対象">' + targets.map(function (t) { return '<option value="' + t[0] + '">' + t[1] + "</option>"; }).join("") + "</select></label>" +
-        '<span id="bt-regime-score-controls" style="display:none"></span><span class="bt-res-note">通常モードの実行に適用します。各銘柄の株価で判定します。保有中は開いた戦略の売り条件で判定します。</span></div>' +
+        '<span id="bt-regime-score-controls" style="display:none"></span><span class="bt-res-note">通常モードの実行に適用します。各銘柄の株価で判定し、チェックしたトレンドでのみ買い条件を適用します。保有中は売り条件で判定します。</span></div>' +
         '<div class="bt-regime-cards" id="bt-regime-cards"></div>';
       var screenBlock = panel.querySelector(".bt-block.screen");
-      if (screenBlock && screenBlock.parentNode) {
+      var screenAnchor = (screenBlock && screenBlock.closest && screenBlock.closest(".bt-screen-row")) || screenBlock;
+      if (screenAnchor && screenAnchor.parentNode) {
         // Trend panel below screening, above the buy conditions (GRW 2026-12-13).
-        screenBlock.parentNode.insertBefore(sec, screenBlock.nextSibling);
+        screenAnchor.parentNode.insertBefore(sec, screenAnchor.nextSibling);
       } else {
         btMain.parentNode.insertBefore(sec, btMain);
       }
@@ -2243,9 +2249,7 @@
         if(up||i===state.defs[state.mode].length-1) return "MA "+trendMaLengths(p).join("/")+" "+(up?"上昇":"下落")+" "+(up?p.upThreshold:state.mode==="3"?3:p.downThreshold)+"/10以上";
         return state.mode==="3"?"上昇・下落未確定":i===0?"Stage2未成立・Stage4条件未成立":"Stage2成立後に200MA条件が崩れる";
       }
-      function fixedBuyGroup(di) {
-        return di === (state.mode === "4" ? 1 : 0) ? "trend" : di === TREND_NAMES[state.mode].length - 1 ? "reversal" : null;
-      }
+      function filterOn(di) { var f = state.filter[state.mode]; return !f || f[di] !== false; }
       function renderAssign() {
         assignEl.innerHTML = "";
         if (state.mode === "off") { assignEl.style.display = "none"; return; }
@@ -2253,23 +2257,13 @@
         var names = TREND_NAMES[state.mode];
         var title = document.createElement("div");
         title.className = "bt-regime-assign-title";
-        title.textContent = "トレンドに買い戦略を割当";
+        title.textContent = "絞り込むトレンド";
         assignEl.appendChild(title);
-        state.defs[state.mode].forEach(function (def, di) {
-          var row = document.createElement("div");
+        names.forEach(function (name, di) {
+          var row = document.createElement("label");
           row.className = "bt-regime-assign-row";
-          row.style.justifyContent = "space-between";
-          row.innerHTML = '<span class="bt-regime-assign-name">' + esc(names[di]) + '</span>' +
-            '<span class="bt-regime-assign-arrow">→</span>' +
-            '<strong>' + (fixedBuyGroup(di) === "trend" ? "順張り（固定）" : fixedBuyGroup(di) === "reversal" ? "逆張り（固定）" : "新規買いなし") + '</strong>';
+          row.innerHTML = '<input type="checkbox" class="bt-regime-filter" data-card="' + di + '"' + (filterOn(di) ? " checked" : "") + '><span class="bt-regime-assign-name">' + esc(name) + '</span>';
           assignEl.appendChild(row);
-        });
-      }
-      function refreshAssignSums() {
-        if (state.mode === "off") return;
-        assignEl.querySelectorAll(".bt-regime-assign-row").forEach(function (row, di) {
-          var sum = row.querySelector(".bt-regime-assign-sum");
-          if (sum && state.defs[state.mode][di]) sum.textContent = trendSummary(state.defs[state.mode][di]);
         });
       }
       modeEl.addEventListener("change", function () { state.mode = modeEl.value; persist(); renderCards(); renderAssign(); });
@@ -2283,11 +2277,20 @@
           if (!isNaN(da) && state.mode !== "off") { state.defs[state.mode][da].strat = parseInt(t.value, 10); persist(); }
           return;
         }
+        if (t.classList.contains("bt-regime-filter")) {
+          var fd = parseInt(t.getAttribute("data-card"), 10);
+          if (!isNaN(fd) && state.mode !== "off") {
+            if (!Array.isArray(state.filter[state.mode])) state.filter[state.mode] = TREND_NAMES[state.mode].map(function () { return true; });
+            state.filter[state.mode][fd] = !!t.checked;
+            persist();
+          }
+          return;
+        }
         if (t.classList.contains("bt-regime-num")) {
           var cardEl = t.closest(".bt-regime-card");
           var ckEl = cardEl ? cardEl.querySelector(".bt-regime-ck") : null;
           var dnum = ckEl ? parseInt(ckEl.getAttribute("data-card"), 10) : NaN;
-          if (!isNaN(dnum) && state.mode !== "off") { state.defs[state.mode][dnum].nums[t.getAttribute("data-trend-num")] = parseFloat(t.value); persist(); refreshAssignSums(); }
+          if (!isNaN(dnum) && state.mode !== "off") { state.defs[state.mode][dnum].nums[t.getAttribute("data-trend-num")] = parseFloat(t.value); persist(); }
           return;
         }
         var di = parseInt(t.getAttribute("data-card"), 10);
@@ -2297,9 +2300,9 @@
           var id = t.value;
           if (t.checked) { if (def.items.indexOf(id) < 0) def.items.push(id); }
           else def.items = def.items.filter(function (x) { return x !== id; });
-          persist(); refreshAssignSums();
+          persist();
         }
-        else if (t.classList.contains("bt-regime-joinck")) { def.join = t.value; var jc = t.closest(".bt-regime-card"); if (jc) jc.querySelectorAll(".bt-regime-joinck").forEach(function (b) { b.checked = b.value === def.join; }); persist(); refreshAssignSums(); }
+        else if (t.classList.contains("bt-regime-joinck")) { def.join = t.value; var jc = t.closest(".bt-regime-card"); if (jc) jc.querySelectorAll(".bt-regime-joinck").forEach(function (b) { b.checked = b.value === def.join; }); persist(); }
       });
       renderCards();
       renderAssign();
@@ -2310,7 +2313,7 @@
             target: state.target,
             mode: state.mode, scoreSettings: Object.assign({},state.scoreSettings,{maType:"SMA",maPeriods:"20/50/100"},state.mode==="3"?{downThreshold:3}:{}),
             names: TREND_NAMES[state.mode].slice(),
-            defs: state.defs[state.mode].map(function (d, i) { return { items: d.items.slice(), nums: Object.assign({}, d.nums), join: d.join, buyGroup: fixedBuyGroup(i) }; })
+            defs: state.defs[state.mode].map(function (d, i) { return { items: d.items.slice(), nums: Object.assign({}, d.nums), join: d.join, enabled: filterOn(i) }; })
           };
         }
       };
@@ -3262,24 +3265,12 @@
           var nums = {};
           panel.querySelectorAll("[data-bt-num]").forEach(function (el) { nums[el.getAttribute("data-bt-num")] = el.value; });
           var base = stratCfg({buy: buyCfg, sell: sell, screen: screen, nums: nums, buyFormula: buyFormulaNow, sellFormula: sellFormulaNow, reentry: slotsApi.activeReentry(), exitRules: slotsApi.activeExitRules(), startHeld: slotsApi.activeStartHeld()}, null);
-          function astTokens(node) {
-            if (!node) return [];
-            if (node.k === "item") return [node.id];
-            if (node.k === "not") return ["not"].concat(astTokens(node.a));
-            return ["("].concat(astTokens(node.a), [node.k], astTokens(node.b), [")"]);
-          }
-          var strategies = regimeReq.defs.map(function (def) {
-            if (!def.buyGroup) return null;
-            var block = panel.querySelector('[data-signal-block="buy-' + def.buyGroup + '"]');
-            if (!block) return null;
-            var allowed = Array.from(block.querySelectorAll('input[data-bt="buy"]')).map(function (el) { return el.value; });
-            var ids = base.buy.filter(function (id) { return allowed.indexOf(id) >= 0; });
-            if (!ids.some(function (id) { return ["vol20", "vol25", "vol30"].indexOf(id) < 0; })) return null;
-            var ast = parseFormula(base.buyFormula, function (id) { return ids.indexOf(id) >= 0; });
-            var formula = ast ? astTokens(ast) : buildDefaultFormula(ids, []);
-            var sc = Object.assign({}, base, {buy: ids, buyFormula: formula, reentry: base.reentry.filter(function (rule) { return allowed.indexOf(rule.buy) >= 0; }), exitRules: base.exitRules.filter(function (rule) { return ids.indexOf(rule.buy) >= 0; })});
-            sc.__name = def.buyGroup === "trend" ? "順張り" : "逆張り";
-            sc.__allowedBuy = allowed;
+          // Checked trends apply the buy conditions as-is; unchecked
+          // trends take no new buys (GRW 2026-12-13).
+          var strategies = regimeReq.defs.map(function (def, di) {
+            if (!def.enabled) return null;
+            var sc = Object.assign({}, base);
+            sc.__name = regimeReq.names[di];
             return sc;
           });
           ctx.regimeObj = { byDate: byDate, strategies: strategies, names: regimeReq.names, defs: regimeReq.defs, mode: regimeReq.mode, scoreSettings: regimeReq.scoreSettings };
@@ -3319,7 +3310,8 @@
         slotsApi.activeExitRules().forEach(function (r) { applied.push("撤退ルール：" + condLabel("buy", r.buy) + "で買った後は" + condLabel("sell", r.sell) + "でのみ売る"); });
         if (slotsApi.activeStartHeld()) applied.push("最初から保有した状態で開始");
         if (ctx.regimeObj) {
-          applied.push("トレンド：" + ctx.regimeObj.names.map(function (nm, i) { return nm + "→" + (ctx.regimeObj.strategies[i] ? ctx.regimeObj.strategies[i].__name : "割当なし"); }).join(" / "));
+          var onNames = ctx.regimeObj.names.filter(function (nm, i) { return !!ctx.regimeObj.strategies[i]; });
+          applied.push("スクリーニング（トレンド）：" + (onNames.length ? onNames.join("・") : "なし（新規買いなし）"));
           var bd = {};
           entries.forEach(function (e) { if (e.out) e.out.trades.forEach(function (t) { if (t.trend && !t.open) { var b = bd[t.trend] || (bd[t.trend] = { n: 0, w: 0, s: 0 }); b.n++; b.s += t.ret; if (t.ret > 0) b.w++; } }); });
           var bdTxt = ctx.regimeObj.names.filter(function (nm) { return bd[nm]; }).map(function (nm) { var b = bd[nm]; return nm + " " + b.n + "件（勝率" + Math.round(b.w / b.n * 100) + "%・平均" + (b.s / b.n * 100).toFixed(1) + "%）"; }).join(" / ");
