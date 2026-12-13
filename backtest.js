@@ -2131,15 +2131,16 @@
         '<div class="bt-regime-cards" id="bt-regime-cards"></div>';
       var screenBlock = panel.querySelector(".bt-block.screen");
       var screenAnchor = (screenBlock && screenBlock.closest && screenBlock.closest(".bt-screen-row")) || screenBlock;
-      if (screenAnchor && screenAnchor.parentNode) {
-        // Trend panel below screening, above the buy conditions (GRW 2026-12-13).
-        screenAnchor.parentNode.insertBefore(sec, screenAnchor.nextSibling);
-      } else {
-        btMain.parentNode.insertBefore(sec, btMain);
+      // Trend screening panel removed from the screen (2026-12-13 GRW).
+      // The code and saved settings stay; the panel is simply not inserted
+      // and the filter is not applied. To restore, drop the if (false) guard.
+      if (false) {
+        if (screenAnchor && screenAnchor.parentNode) {
+          screenAnchor.parentNode.insertBefore(sec, screenAnchor.nextSibling);
+        } else {
+          btMain.parentNode.insertBefore(sec, btMain);
+        }
       }
-      // Trend screening panel hidden for now (2026-12-13 GRW): keep the logic
-      // and saved settings, but do not show it and do not apply the filter.
-      sec.style.display = "none";
       state.mode = "off";
       var modeEl = sec.querySelector("#bt-regime-mode");
       var targetEl = sec.querySelector("#bt-regime-target");
