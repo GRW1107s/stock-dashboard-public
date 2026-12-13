@@ -559,7 +559,7 @@
       if(i<109)return -1;
       if(i<209){stage=0;return stage;}
       var rising=ma[i]>ma[i-10], falling=ma[i]<ma[i-10];
-      var maOk=rising&&c>ma[i], maDown=falling&&c<ma[i];
+      var maOk=c>ma[i]&&rising, maDown=c<ma[i]&&falling;
       // Initialization: no preceding Stage3 is known when the 200MA slope first becomes available.
       if(i===209&&maDown)stage=3;
       else if(stage===0&&maOk)stage=1;
