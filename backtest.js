@@ -67,7 +67,7 @@
   };
   var SELL_LABELS = { bollingerUp2: "BB(20)≧+2σ", bollingerUp25: "BB(20)≧+2.5σ", bollingerUp3: "BB(20)≧+3σ", bollingerUpR025: "ボリンジャーバンド(20) −0.25σ以上に回帰",
     ma50: "株価が閾値日移動平均を下回る",
-    loss8: "買値から閾値%下落",
+    loss5: "買値から5%下落", loss8: "買値から8%下落", loss10: "買値から10%下落",
     dropPct: "前日終値から閾値%以上下落",
     high25: "52週高値から閾値%以上下落",
        emaCrossDn9_21: "9EMA＜21EMA",  emaCrossDn21_50: "21EMA＜50EMA", 
@@ -77,7 +77,7 @@
     rsiLe75: "RSI(14)≧75", rsiLe80: "RSI(14)≧80", rsiLe85: "RSI(14)≧85", rsiDivDn: "RSI弱気のダイバージェンス", adlDivDn: "ADL弱気のダイバージェンス"
   };
   var BUY_EVALUABLE = { highRenew3: 1, highRenew5: 1, highRenew252: 1, trendlineLower: 1, maTouch: 1, fibRetracement: 1, highPullback: 1, sigmaPullback: 1, breakoutRetest: 1, vol15: 1, vol20: 1, vol25: 1, vol30: 1, tt1: 1, tt2: 1, tt3: 1, tt4: 1, tt5: 1, tt6: 1, tt7: 1, rsi2Le2: 1, rsi2Le5: 1, rsiLe25: 1, rsiLe30: 1, bounceClose: 1, streakDrop: 1, sigmaRise: 1, sigmaRise2: 1, sigmaRise25: 1, sigmaRise3: 1, streakRise: 1, perfectOrder: 1, smaGc5_25: 1, smaGc25_75: 1, smaGc20_50: 1, smaGc5_20: 1, emaCross9_21: 1, macdCross: 1, priceMa5: 1, priceMa20: 1, bollinger2: 1, bollinger25: 1, bollinger3: 1, bollinger: 1, breakout: 1 };
-  var SELL_EVALUABLE = { bollingerUp2: 1, bollingerUp25: 1, bollingerUp3: 1, bollingerUpR025: 1, ma50: 1, loss8: 1, high25: 1, rsiLe75: 1, rsiLe80: 1, rsiLe85: 1, dropPct: 1, emaCrossDn9_21: 1, emaCrossDn21_50: 1, bollingerUp: 1, takeProfit: 1, holdDays: 1, holdDays10: 1, holdDays20: 1, holdDays40: 1, rsiDivDn: 1, adlDivDn: 1 };
+  var SELL_EVALUABLE = { bollingerUp2: 1, bollingerUp25: 1, bollingerUp3: 1, bollingerUpR025: 1, ma50: 1, loss5: 1, loss8: 1, loss10: 1, high25: 1, rsiLe75: 1, rsiLe80: 1, rsiLe85: 1, dropPct: 1, emaCrossDn9_21: 1, emaCrossDn21_50: 1, bollingerUp: 1, takeProfit: 1, holdDays: 1, holdDays10: 1, holdDays20: 1, holdDays40: 1, rsiDivDn: 1, adlDivDn: 1 };
 
   function sma(arr, i, n) {
     if (i + 1 < n) return null;
@@ -810,7 +810,7 @@
       var exD = /^emaCrossDn(\d+)_(\d+)$/.exec(id); if (exD) { var ed1 = emaOf(+exD[1]), ed2 = emaOf(+exD[2]); return ed1[i] != null && ed2[i] != null && ed1[i] < ed2[i]; }
       if (id === "ma50") { var ms = smaOf(sc.maDays == null ? 50 : sc.maDays); return ms[i] != null && c < ms[i]; }
 
-      if (id === "loss8") return closes[i] <= pos.price * (1 - (sc.lossPct == null ? 8 : sc.lossPct) / 100);
+      if (id === "loss5" || id === "loss8" || id === "loss10") return closes[i] <= pos.price * (1 - (id === "loss5" ? 5 : id === "loss10" ? 10 : 8) / 100);
       if (id === "high25") {
         var hi2 = extreme(jHighs, i, 252, true);
         return hi2 != null && c <= hi2 * (1 - (sc.highPct == null ? 20 : sc.highPct) / 100);
@@ -1270,6 +1270,7 @@
         if (v === "holdDays10" || v === "holdDays20" || v === "holdDays40") return "holdDaysFam";
         if (v === "rsiLe75" || v === "rsiLe80" || v === "rsiLe85") return "rsiSell";
         if (v === "bollingerUp2" || v === "bollingerUp25" || v === "bollingerUp3") return "bollingerSell";
+        if (v === "loss5" || v === "loss8" || v === "loss10") return "lossFam";
         return null;
       }
       var kids = Array.from(block.children);
@@ -1365,7 +1366,7 @@
     var BUY_RULE_IDS = ["trendlineLower", "maTouch", "fibRetracement", "highPullback", "sigmaPullback", "breakoutRetest", "vol20", "vol25", "vol30", "emaCross9_21", "rsi2Le2", "rsi2Le5", "rsiLe25", "rsiLe30", "bounceClose", "macdCross", "bollinger2", "bollinger25", "bollinger3", "breakout", "priceMa5", "priceMa20", "streakDrop", "sigmaRise2", "sigmaRise25", "sigmaRise3", "perfectOrder"];
     BUY_RULE_IDS = BUY_RULE_IDS.concat(MARKET === "us" ? ["smaGc5_20", "smaGc20_50"] : ["smaGc5_25", "smaGc25_75", "highRenew3", "highRenew5", "highRenew252"]);
     if (MARKET !== "us") BUY_RULE_IDS = BUY_RULE_IDS.filter(function(id){ return ["breakout","smaGc25_75","emaCross9_21","macdCross","sigmaRise","sigmaRise2","sigmaRise25","sigmaRise3","streakRise","perfectOrder"].indexOf(id) < 0; });
-    var SELL_RULE_IDS = ["emaCrossDn9_21", "emaCrossDn21_50", "ma50", "loss8", "dropPct", "high25", "rsiLe75", "rsiLe80", "rsiLe85", "bollingerUp2", "bollingerUp25", "bollingerUp3", "takeProfit", "holdDays10", "holdDays20", "holdDays40"];
+    var SELL_RULE_IDS = ["emaCrossDn9_21", "emaCrossDn21_50", "ma50", "loss5", "loss8", "loss10", "dropPct", "high25", "rsiLe75", "rsiLe80", "rsiLe85", "bollingerUp2", "bollingerUp25", "bollingerUp3", "takeProfit", "holdDays10", "holdDays20", "holdDays40"];
     // IF rows live inside the formula frames, anchored on the TRIGGER
     // side (GRW 2026-11-24): re-entry rules (triggered by a sell) in the
     // sell frame, exit rules (triggered by a buy) in the buy frame.
@@ -1830,6 +1831,7 @@
           if (id === "sigmaRise") { var srs = Number(sl.nums.sigmaRiseSigma); return srs === 3 ? "sigmaRise3" : srs === 2.5 ? "sigmaRise25" : "sigmaRise2"; }
           if (id === "holdDays") { var hd0 = Number(sl.nums.holdDays); return hd0 === 10 ? "holdDays10" : hd0 === 40 ? "holdDays40" : "holdDays20"; }
           if (id === "vol15") return "vol20";
+          if (id === "loss8") { var lp0 = Number(sl.nums.lossPct); return lp0 === 5 ? "loss5" : lp0 === 10 ? "loss10" : "loss8"; }
           if (id === "rsiLe") return Number(sl.nums.rsiSell) === 75 ? "rsiLe75" : Number(sl.nums.rsiSell) === 85 ? "rsiLe85" : "rsiLe80";
           if (id === "maCross") { var k = sl.nums.maShort + "_" + sl.nums.maLong; return MA_PAIRS.indexOf(k) >= 0 ? "maCross" + k : null; }
           if (id === "maCrossDn") { var k2 = sl.nums.maShortDn + "_" + sl.nums.maLongDn; return MA_PAIRS.indexOf(k2) >= 0 ? "maCrossDn" + k2 : null; }
@@ -2893,7 +2895,7 @@
       if (id === "rsiLe85") return "RSI(14)≧85";
       if (id === "dropPct") return "前日終値から" + (dropPctVal == null ? "閾値" : dropPctVal) + "%以上下落";
       if (id === "ma50") return "株価が" + (maDaysVal == null ? "閾値" : maDaysVal) + "日移動平均を下回る";
-      if (id === "loss8") return "買値から" + (lossPctVal == null ? "閾値" : lossPctVal) + "%下落";
+      if (id === "loss5" || id === "loss8" || id === "loss10") return "買値から" + (id === "loss5" ? 5 : id === "loss10" ? 10 : 8) + "%下落";
       if (id === "high25") return "52週高値から" + (highPctVal == null ? "閾値" : highPctVal) + "%以上下落";
       if (id === "ddGe") return "DD（売り抜け日）が" + (ddSellVal == null ? "閾値" : ddSellVal) + "以上（直近25取引日）";
       if (id === "dd") return "DD（売り抜け日）が" + (ddGateVal == null ? "閾値" : ddGateVal) + "以下";
@@ -3586,7 +3588,7 @@
     // checked buy/sell items (full cross product, GRW 2026-11-23). Screening
     // stays fixed at the current checks; items the engine cannot judge are
     // left out. Results are a sortable ranking table with per-stock detail.
-    var PARAM_KEY = { bollingerUp2: null, bollingerUp25: null, bollingerUp3: null, bollingerUpR025: null, highRenew3: null, highRenew5: null, highRenew252: null, smaGc5_25: null, smaGc25_75: null, smaGc20_50: null, smaGc5_20: null, vol15: null, vol20: null, vol25: null, vol30: null, rsi2Le2: null, rsi2Le5: null, rsiLe25: null, rsiLe30: null, bounceClose: "bounceCloseSigma", dd: "dd", ma50: "maSellDays", loss8: "lossPct", dropPct: "dropSell", high25: "highPct", ddGe: "ddSell", rsiLe75: null, rsiLe80: null, rsiLe85: null, bollinger2: null, bollinger25: null, bollinger3: null, bollinger: "bollSigma", bollingerUp: "bollSellSigma", breakout: "breakoutDays", takeProfit: "profitPct", holdDays: "holdDays", holdDays10: null, holdDays20: null, holdDays40: null, streakDrop: "streakSigma", sigmaRise: "sigmaRiseSigma", sigmaRise2: null, sigmaRise25: null, sigmaRise3: null, streakRise: "streakRiseSigma", perfectOrder: null };
+    var PARAM_KEY = { bollingerUp2: null, bollingerUp25: null, bollingerUp3: null, bollingerUpR025: null, highRenew3: null, highRenew5: null, highRenew252: null, smaGc5_25: null, smaGc25_75: null, smaGc20_50: null, smaGc5_20: null, vol15: null, vol20: null, vol25: null, vol30: null, rsi2Le2: null, rsi2Le5: null, rsiLe25: null, rsiLe30: null, bounceClose: "bounceCloseSigma", dd: "dd", ma50: "maSellDays", loss5: null, loss8: null, loss10: null, dropPct: "dropSell", high25: "highPct", ddGe: "ddSell", rsiLe75: null, rsiLe80: null, rsiLe85: null, bollinger2: null, bollinger25: null, bollinger3: null, bollinger: "bollSigma", bollingerUp: "bollSellSigma", breakout: "breakoutDays", takeProfit: "profitPct", holdDays: "holdDays", holdDays10: null, holdDays20: null, holdDays40: null, streakDrop: "streakSigma", sigmaRise: "sigmaRiseSigma", sigmaRise2: null, sigmaRise25: null, sigmaRise3: null, streakRise: "streakRiseSigma", perfectOrder: null };
     function runAllPatterns() {
       var runAllBtn = document.getElementById("bt-run-all");
       var mtRaw = ((document.getElementById("bt-min-trades") || {}).value || "0");
@@ -3821,7 +3823,7 @@
         }
         function renderRollAll() {
           var ddTxt = function (v) { return v == null ? "—" : v > 0 ? "-" + (v * 100).toFixed(2) + "%" : "0.00%"; };
-          var AXIS_LABEL = { bollingerUp2: "BB(20)≧+2σ", bollingerUp25: "BB(20)≧+2.5σ", bollingerUp3: "BB(20)≧+3σ", bollingerUpR025: "ボリンジャーバンド(20) −0.25σ以上に回帰",  highRenew3: "3日来高値更新", highRenew5: "5日来高値更新", highRenew252: "252日来高値更新",  smaGc5_25: "5MA＞25MA", smaGc25_75: "25MA＞75MA", smaGc20_50: "20MAが50MAを上抜け", smaGc5_20: "5MAが20MAを上抜け", rsi2Le2: "RSI2日・2以下", rsi2Le5: "RSI2日・5以下", rsiLe25: "RSI25以下", rsiLe30: "RSI30以下", vol15: "出来高(20)1.5倍", vol20: "出来高(20)2.0倍", vol25: "出来高(20)2.5倍", vol30: "出来高(20)3.0倍", bounceClose: "前日σ下落（引け）", dd: "DD以下", ma50: "MA日数", loss8: "買値から%", dropPct: "前日終値から%", highPct: "52週高値から%", ddGe: "DD以上", rsiLe75: "RSI(14)≧75", rsiLe80: "RSI(14)≧80", rsiLe85: "RSI(14)≧85", macdCross: "MACDクロス", macdCrossDn: "MACDクロス", bollinger2: "ボリンジャーバンド(20) −2σ", bollinger25: "ボリンジャーバンド(20) −2.5σ", bollinger3: "ボリンジャーバンド(20) −3σ", bollinger: "ボリンジャーバンド(20) σ", bollingerUp: "ボリンジャーバンド(20) σ", breakout: "ブレイク日数", takeProfit: "利確%", holdDays: "保有期間", holdDays10: "保有期間10日", holdDays20: "保有期間20日", holdDays40: "保有期間40日", streakDrop: "連続下落σ", sigmaRise: "前日σ上昇（引け）", sigmaRise2: "前日上昇2σ以上", sigmaRise25: "前日上昇2.5σ以上", sigmaRise3: "前日上昇3σ以上", streakRise: "連続上昇σ", perfectOrder: "パーフェクトオーダー", rsiDivDn: "RSI弱気ダイバージェンス", adlDivDn: "ADL弱気ダイバージェンス" };
+          var AXIS_LABEL = { bollingerUp2: "BB(20)≧+2σ", bollingerUp25: "BB(20)≧+2.5σ", bollingerUp3: "BB(20)≧+3σ", bollingerUpR025: "ボリンジャーバンド(20) −0.25σ以上に回帰",  highRenew3: "3日来高値更新", highRenew5: "5日来高値更新", highRenew252: "252日来高値更新",  smaGc5_25: "5MA＞25MA", smaGc25_75: "25MA＞75MA", smaGc20_50: "20MAが50MAを上抜け", smaGc5_20: "5MAが20MAを上抜け", rsi2Le2: "RSI2日・2以下", rsi2Le5: "RSI2日・5以下", rsiLe25: "RSI25以下", rsiLe30: "RSI30以下", vol15: "出来高(20)1.5倍", vol20: "出来高(20)2.0倍", vol25: "出来高(20)2.5倍", vol30: "出来高(20)3.0倍", bounceClose: "前日σ下落（引け）", dd: "DD以下", ma50: "MA日数", loss5: "買値から5%下落", loss8: "買値から8%下落", loss10: "買値から10%下落", dropPct: "前日終値から%", highPct: "52週高値から%", ddGe: "DD以上", rsiLe75: "RSI(14)≧75", rsiLe80: "RSI(14)≧80", rsiLe85: "RSI(14)≧85", macdCross: "MACDクロス", macdCrossDn: "MACDクロス", bollinger2: "ボリンジャーバンド(20) −2σ", bollinger25: "ボリンジャーバンド(20) −2.5σ", bollinger3: "ボリンジャーバンド(20) −3σ", bollinger: "ボリンジャーバンド(20) σ", bollingerUp: "ボリンジャーバンド(20) σ", breakout: "ブレイク日数", takeProfit: "利確%", holdDays: "保有期間", holdDays10: "保有期間10日", holdDays20: "保有期間20日", holdDays40: "保有期間40日", streakDrop: "連続下落σ", sigmaRise: "前日σ上昇（引け）", sigmaRise2: "前日上昇2σ以上", sigmaRise25: "前日上昇2.5σ以上", sigmaRise3: "前日上昇3σ以上", streakRise: "連続上昇σ", perfectOrder: "パーフェクトオーダー", rsiDivDn: "RSI弱気ダイバージェンス", adlDivDn: "ADL弱気ダイバージェンス" };
           function groupedHeat(gi) {
             var dB = dims[gi.rsiGe], dS = dims[gi.rsiLe], dD = dims[gi.ddGe];
             var stateTxt = function (dim, si) { var v = dim.states[si]; return v === null ? "なし" : v === "on" ? "あり" : v; };
@@ -4085,7 +4087,7 @@
         }
         function renderAll() {
           var ddTxt = function (v) { return v > 0 ? "-" + (v * 100).toFixed(2) + "%" : "0.00%"; };
-          var AXIS_LABEL = { bollingerUp2: "BB(20)≧+2σ", bollingerUp25: "BB(20)≧+2.5σ", bollingerUp3: "BB(20)≧+3σ", bollingerUpR025: "ボリンジャーバンド(20) −0.25σ以上に回帰",  highRenew3: "3日来高値更新", highRenew5: "5日来高値更新", highRenew252: "252日来高値更新",  smaGc5_25: "5MA＞25MA", smaGc25_75: "25MA＞75MA", smaGc20_50: "20MAが50MAを上抜け", smaGc5_20: "5MAが20MAを上抜け", rsi2Le2: "RSI2日・2以下", rsi2Le5: "RSI2日・5以下", rsiLe25: "RSI25以下", rsiLe30: "RSI30以下", vol15: "出来高(20)1.5倍", vol20: "出来高(20)2.0倍", vol25: "出来高(20)2.5倍", vol30: "出来高(20)3.0倍", bounceClose: "前日σ下落（引け）", dd: "DD以下", ma50: "MA日数", loss8: "買値から%", dropPct: "前日終値から%", highPct: "52週高値から%", ddGe: "DD以上", rsiLe75: "RSI(14)≧75", rsiLe80: "RSI(14)≧80", rsiLe85: "RSI(14)≧85", macdCross: "MACDクロス", macdCrossDn: "MACDクロス", bollinger2: "ボリンジャーバンド(20) −2σ", bollinger25: "ボリンジャーバンド(20) −2.5σ", bollinger3: "ボリンジャーバンド(20) −3σ", bollinger: "ボリンジャーバンド(20) σ", bollingerUp: "ボリンジャーバンド(20) σ", breakout: "ブレイク日数", takeProfit: "利確%", holdDays: "保有期間", holdDays10: "保有期間10日", holdDays20: "保有期間20日", holdDays40: "保有期間40日", streakDrop: "連続下落σ", sigmaRise: "前日σ上昇（引け）", sigmaRise2: "前日上昇2σ以上", sigmaRise25: "前日上昇2.5σ以上", sigmaRise3: "前日上昇3σ以上", streakRise: "連続上昇σ", perfectOrder: "パーフェクトオーダー", rsiDivDn: "RSI弱気ダイバージェンス", adlDivDn: "ADL弱気ダイバージェンス" };
+          var AXIS_LABEL = { bollingerUp2: "BB(20)≧+2σ", bollingerUp25: "BB(20)≧+2.5σ", bollingerUp3: "BB(20)≧+3σ", bollingerUpR025: "ボリンジャーバンド(20) −0.25σ以上に回帰",  highRenew3: "3日来高値更新", highRenew5: "5日来高値更新", highRenew252: "252日来高値更新",  smaGc5_25: "5MA＞25MA", smaGc25_75: "25MA＞75MA", smaGc20_50: "20MAが50MAを上抜け", smaGc5_20: "5MAが20MAを上抜け", rsi2Le2: "RSI2日・2以下", rsi2Le5: "RSI2日・5以下", rsiLe25: "RSI25以下", rsiLe30: "RSI30以下", vol15: "出来高(20)1.5倍", vol20: "出来高(20)2.0倍", vol25: "出来高(20)2.5倍", vol30: "出来高(20)3.0倍", bounceClose: "前日σ下落（引け）", dd: "DD以下", ma50: "MA日数", loss5: "買値から5%下落", loss8: "買値から8%下落", loss10: "買値から10%下落", dropPct: "前日終値から%", highPct: "52週高値から%", ddGe: "DD以上", rsiLe75: "RSI(14)≧75", rsiLe80: "RSI(14)≧80", rsiLe85: "RSI(14)≧85", macdCross: "MACDクロス", macdCrossDn: "MACDクロス", bollinger2: "ボリンジャーバンド(20) −2σ", bollinger25: "ボリンジャーバンド(20) −2.5σ", bollinger3: "ボリンジャーバンド(20) −3σ", bollinger: "ボリンジャーバンド(20) σ", bollingerUp: "ボリンジャーバンド(20) σ", breakout: "ブレイク日数", takeProfit: "利確%", holdDays: "保有期間", holdDays10: "保有期間10日", holdDays20: "保有期間20日", holdDays40: "保有期間40日", streakDrop: "連続下落σ", sigmaRise: "前日σ上昇（引け）", sigmaRise2: "前日上昇2σ以上", sigmaRise25: "前日上昇2.5σ以上", sigmaRise3: "前日上昇3σ以上", streakRise: "連続上昇σ", perfectOrder: "パーフェクトオーダー", rsiDivDn: "RSI弱気ダイバージェンス", adlDivDn: "ADL弱気ダイバージェンス" };
           function groupedHeat(gi) {
             var dB = dims[gi.rsiGe], dS = dims[gi.rsiLe], dD = dims[gi.ddGe];
             var stateTxt = function (dim, si) { var v = dim.states[si]; return v === null ? "なし" : v === "on" ? "あり" : v; };

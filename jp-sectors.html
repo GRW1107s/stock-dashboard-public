@@ -354,7 +354,9 @@ div.rank-entry.ind-jump:hover{background:#eef4fc}
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="ma50" checked aria-label="条件を有効化"></span><span class="bt-item-text">株価が<select class="bt-select" data-bt-num="maSellDays" aria-label="売りの移動平均日数"><option value="20">20</option><option value="50" selected>50</option><option value="200">200</option></select>日移動平均を下回る</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="high25" aria-label="条件を有効化"></span><span class="bt-item-text">52週高値から<select class="bt-select" data-bt-num="highPct" aria-label="52週高値からの下落率"><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="20" selected>20</option></select>%以上下落</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="dropPct" aria-label="条件を有効化"></span><span class="bt-item-text">前日終値から<select class="bt-select" data-bt-num="dropSell" aria-label="前日終値からの下落率"><option value="3">3</option><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>%以上下落</span></div>
-<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="loss8" checked aria-label="条件を有効化"></span><span class="bt-item-text">買値から<select class="bt-select" data-bt-num="lossPct" aria-label="買値からの下落率"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8" selected>8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option></select>%下落</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="loss5" aria-label="条件を有効化"></span><span class="bt-item-text">買値から5%下落</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="loss8" checked aria-label="条件を有効化"></span><span class="bt-item-text">買値から8%下落</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="loss10" aria-label="条件を有効化"></span><span class="bt-item-text">買値から10%下落</span></div>
 </div>
 <div class="bt-formula" data-formula="sell"><div class="bt-formula-head">論理式（売り）<span class="bt-formula-state"></span></div><div class="bt-formula-chips"></div><div class="bt-formula-tools"><button type="button" data-fop="and">AND</button><button type="button" data-fop="or">OR</button><button type="button" data-fop="(">(</button><button type="button" data-fop=")">)</button><button type="button" data-fop="del">← 消す</button><button type="button" data-fop="clear">クリア</button></div></div>
 </div>
@@ -416,7 +418,8 @@ div.rank-entry.ind-jump:hover{background:#eef4fc}
       const oldSigmaRiseId=Number(saved.nums&&saved.nums.sigmaRiseSigma)===3?"sigmaRise3":Number(saved.nums&&saved.nums.sigmaRiseSigma)===2.5?"sigmaRise25":"sigmaRise2";
       ["buy","market","buyFormula","buyOr"].forEach(k=>{if(Array.isArray(saved[k]))saved[k]=saved[k].map(id=>id==="rsiGe"?oldRsiId:id==="bollinger"?oldBollId:id==="sigmaRise"?oldSigmaRiseId:id==="vol15"?"vol20":id);});
       const oldSellRsiId=Number(saved.nums&&saved.nums.rsiSell)===75?"rsiLe75":Number(saved.nums&&saved.nums.rsiSell)===85?"rsiLe85":"rsiLe80";
-      ["sell","sellFormula","sellOr"].forEach(k=>{if(Array.isArray(saved[k]))saved[k]=saved[k].map(id=>id==="rsiLe"?oldSellRsiId:id);});
+      const oldLossId=Number(saved.nums&&saved.nums.lossPct)===5?"loss5":Number(saved.nums&&saved.nums.lossPct)===10?"loss10":"loss8";
+      ["sell","sellFormula","sellOr"].forEach(k=>{if(Array.isArray(saved[k]))saved[k]=saved[k].map(id=>id==="rsiLe"?oldSellRsiId:id==="loss8"?oldLossId:id);});
       boxes.forEach(b=>{let list=saved[b.dataset.bt]||[];if(b.dataset.bt==='screen'&&saved.buy)list=list.concat(saved.buy);if(b.dataset.bt==='buy'&&saved.market)list=list.concat(saved.market);b.checked=list.includes(b.value);});
       if(saved.buyFormula||saved.sellFormula)window.__btSavedFormulas={buy:saved.buyFormula||[],sell:saved.sellFormula||[]};
       else if(saved.buyOr||saved.sellOr)window.__btSavedRoles={buyOr:saved.buyOr||[],sellOr:saved.sellOr||[]};
@@ -1194,7 +1197,7 @@ document.addEventListener('click',function(e){
  }
 });
 </script>
-<script src="./backtest.js?v=20261213rsibb" defer></script>
+<script src="./backtest.js?v=20261213loss" defer></script>
 <script>
 (function(){
   const btn=document.getElementById('bt-export-all-jp'), status=document.getElementById('bt-export-all-jp-status');
