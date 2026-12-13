@@ -372,11 +372,10 @@
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="sigmaRise2" aria-label="条件を有効化"></span><span class="bt-item-text">前日上昇2σ以上</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="sigmaRise25" aria-label="条件を有効化"></span><span class="bt-item-text">前日上昇2.5σ以上</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="sigmaRise3" aria-label="条件を有効化"></span><span class="bt-item-text">前日上昇3σ以上</span></div>
-<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="streakRise" aria-label="条件を有効化"></span><span class="bt-item-text">連続上昇が<select class="bt-select" data-bt-num="streakRiseSigma" aria-label="連続上昇のσ"><option value="1.5">1.5</option><option value="1.6">1.6</option><option value="1.7">1.7</option><option value="1.8">1.8</option><option value="1.9">1.9</option><option value="2.0" selected>2.0</option><option value="2.1">2.1</option><option value="2.2">2.2</option><option value="2.3">2.3</option><option value="2.4">2.4</option><option value="2.5">2.5</option><option value="2.6">2.6</option><option value="2.7">2.7</option><option value="2.8">2.8</option><option value="2.9">2.9</option><option value="3.0">3.0</option></select>σ以上</span></div>
 <p class="bt-group bt-group-parent">補助</p>
-<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="vol15" aria-label="条件を有効化"></span><span class="bt-item-text">出来高(20)が1.5倍以上</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="vol20" aria-label="条件を有効化"></span><span class="bt-item-text">出来高(20)が2.0倍以上</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="vol25" aria-label="条件を有効化"></span><span class="bt-item-text">出来高(20)が2.5倍以上</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="vol30" aria-label="条件を有効化"></span><span class="bt-item-text">出来高(20)が3.0倍以上</span></div>
 </div>
 <div class="bt-block buy" data-signal-block="buy-reversal">
 <div class="bt-block-head"><h3>買い条件（逆張り）</h3><button type="button" class="bt-clear" data-bt-clear="buy">すべて外す</button></div>
@@ -390,9 +389,9 @@
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="bollinger25" aria-label="条件を有効化"></span><span class="bt-item-text">ボリンジャーバンド(20) −2.5σ以下</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="bollinger3" aria-label="条件を有効化"></span><span class="bt-item-text">ボリンジャーバンド(20) −3σ以下</span></div>
 <p class="bt-group bt-group-parent">補助</p>
-<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="vol15" aria-label="条件を有効化"></span><span class="bt-item-text">出来高(20)が1.5倍以上</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="vol20" aria-label="条件を有効化"></span><span class="bt-item-text">出来高(20)が2.0倍以上</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="vol25" aria-label="条件を有効化"></span><span class="bt-item-text">出来高(20)が2.5倍以上</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="vol30" aria-label="条件を有効化"></span><span class="bt-item-text">出来高(20)が3.0倍以上</span></div>
 </div>
 <div class="bt-formula" data-formula="buy"><div class="bt-formula-head">論理式（買い）<span class="bt-formula-state"></span></div><div class="bt-formula-chips"></div><div class="bt-formula-tools"><button type="button" data-fop="and">AND</button><button type="button" data-fop="or">OR</button><button type="button" data-fop="(">(</button><button type="button" data-fop=")">)</button><button type="button" data-fop="del">← 消す</button><button type="button" data-fop="clear">クリア</button></div></div>
 <div class="bt-block sell" data-signal-block="sell-trend">
@@ -417,10 +416,6 @@
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="bollingerUp2" aria-label="条件を有効化"></span><span class="bt-item-text">ボリンジャーバンド(20) +2σ以上</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="bollingerUp25" aria-label="条件を有効化"></span><span class="bt-item-text">ボリンジャーバンド(20) +2.5σ以上</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="bollingerUp3" aria-label="条件を有効化"></span><span class="bt-item-text">ボリンジャーバンド(20) +3σ以上</span></div>
-<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="bollingerUpR025" aria-label="条件を有効化"></span><span class="bt-item-text">ボリンジャーバンド(20) −0.25σ以上に回帰</span></div>
-<p class="bt-group">天井警戒</p>
-<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="rsiDivDn" aria-label="条件を有効化"></span><span class="bt-item-text">RSI弱気のダイバージェンス</span></div>
-<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="adlDivDn" aria-label="条件を有効化"></span><span class="bt-item-text">ADL弱気のダイバージェンス</span></div>
 <p class="bt-group bt-group-parent">損切り</p>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="ma50" checked aria-label="条件を有効化"></span><span class="bt-item-text">株価が<select class="bt-select" data-bt-num="maSellDays" aria-label="売りの移動平均日数"><option value="20">20</option><option value="50" selected>50</option><option value="200">200</option></select>日移動平均を下回る</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="high25" aria-label="条件を有効化"></span><span class="bt-item-text">52週高値から<select class="bt-select" data-bt-num="highPct" aria-label="52週高値からの下落率"><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="20" selected>20</option></select>%以上下落</span></div>
@@ -499,7 +494,7 @@
       const oldRsiId=Number(saved.nums&&saved.nums.rsiBuy)===25?"rsiLe25":"rsiLe30";
       const oldBollId=Number(saved.nums&&saved.nums.bollSigma)===3?"bollinger3":Number(saved.nums&&saved.nums.bollSigma)===2.5?"bollinger25":"bollinger2";
       const oldSigmaRiseId=Number(saved.nums&&saved.nums.sigmaRiseSigma)===3?"sigmaRise3":Number(saved.nums&&saved.nums.sigmaRiseSigma)===2.5?"sigmaRise25":"sigmaRise2";
-      ["buy","market","buyFormula","buyOr"].forEach(k=>{if(Array.isArray(saved[k]))saved[k]=saved[k].map(id=>id==="rsiGe"?oldRsiId:id==="bollinger"?oldBollId:id==="sigmaRise"?oldSigmaRiseId:id);});
+      ["buy","market","buyFormula","buyOr"].forEach(k=>{if(Array.isArray(saved[k]))saved[k]=saved[k].map(id=>id==="rsiGe"?oldRsiId:id==="bollinger"?oldBollId:id==="sigmaRise"?oldSigmaRiseId:id==="vol15"?"vol20":id);});
       const oldSellRsiId=Number(saved.nums&&saved.nums.rsiSell)===75?"rsiLe75":Number(saved.nums&&saved.nums.rsiSell)===85?"rsiLe85":"rsiLe80";
       ["sell","sellFormula","sellOr"].forEach(k=>{if(Array.isArray(saved[k]))saved[k]=saved[k].map(id=>id==="rsiLe"?oldSellRsiId:id);});
       boxes.forEach(b=>{let list=saved[b.dataset.bt]||[];if(b.dataset.bt==='screen'&&saved.buy)list=list.concat(saved.buy);if(b.dataset.bt==='buy'&&saved.market)list=list.concat(saved.market);b.checked=list.includes(b.value);});
@@ -805,7 +800,7 @@ document.addEventListener('click',function(e){
   },250);
  }
 });
-</script><script src="./backtest.js?v=20261213sr2" defer></script>
+</script><script src="./backtest.js?v=20261213vol" defer></script>
 <script src="./bt-flow-editor.js?v=20261206c" defer></script>
 <script src="./backtest-results.js?v=20261128restore" defer></script>
 </body></html>
