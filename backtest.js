@@ -2137,6 +2137,10 @@
       } else {
         btMain.parentNode.insertBefore(sec, btMain);
       }
+      // Trend screening panel hidden for now (2026-12-13 GRW): keep the logic
+      // and saved settings, but do not show it and do not apply the filter.
+      sec.style.display = "none";
+      state.mode = "off";
       var modeEl = sec.querySelector("#bt-regime-mode");
       var targetEl = sec.querySelector("#bt-regime-target");
       var cardsEl = sec.querySelector("#bt-regime-cards");
@@ -2222,7 +2226,7 @@
             h+='<div class="bt-res-note">反対方向より高得点。傾き：3・5・10日前比（固定）</div>';
           }else{
             h+='<div class="bt-regime-group">移行条件</div>';
-            group("移行条件",state.mode==="3"?["上昇・下落の確定条件をいずれも満たさない"]:di===0?["Stage2未成立・Stage4条件未成立","抵抗線・支持線をStage1期間中の高値・安値で更新"]:["Stage2成立後に200MAの上向きまたは株価＞200MAを満たさない","Stage4条件未成立"]);
+            group("移行条件",state.mode==="3"?["上昇・下落の確定条件をいずれも満たさない"]:di===0?["Stage2未成立・Stage4条件未成立","Stage2条件・Stage4条件のいずれも未成立"]:["Stage2成立後に200MAの上向きまたは株価＞200MAを満たさない","Stage4条件未成立"]);
           }
           card.innerHTML=h+'</div>';cardsEl.appendChild(card);
         });
@@ -2231,8 +2235,8 @@
       function trendSummary(def) {
         var i=state.defs[state.mode].indexOf(def), p=state.scoreSettings;
         var up=state.mode==="4"?i===1:i===0;
-        if(state.mode==="4"&&i===1)return "200MA上向き・株価＞200MA・抵抗線突破・出来高増加（4/4）";
-        if(state.mode==="4"&&i===3)return "200MA下向き・株価＜200MA・支持線下抜け（3/3）";
+        if(state.mode==="4"&&i===1)return "株価＞200MA・200MA上向き（2/2）";
+        if(state.mode==="4"&&i===3)return "株価＜200MA・200MA下向き（2/2）";
         if(up||i===state.defs[state.mode].length-1) return "MA "+trendMaLengths(p).join("/")+" "+(up?"上昇":"下落")+" "+(up?p.upThreshold:state.mode==="3"?3:p.downThreshold)+"/10以上";
         return state.mode==="3"?"上昇・下落未確定":i===0?"Stage2未成立・Stage4条件未成立":"Stage2成立後に200MA条件が崩れる";
       }
