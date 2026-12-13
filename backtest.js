@@ -72,12 +72,12 @@
     high25: "52週高値から閾値%以上下落",
        emaCrossDn9_21: "9EMA＜21EMA",  emaCrossDn21_50: "21EMA＜50EMA", 
     bollingerUp: "ボリンジャーバンド(20) +閾値σ以上",
-    takeProfit10: "買値からの上昇：10%", takeProfit15: "買値からの上昇：15%", takeProfit20: "買値からの上昇：20%", takeProfit25: "買値からの上昇：25%", takeProfit30: "買値からの上昇：30%", takeProfit50: "買値からの上昇：50%", takeProfit: "買値から閾値%上昇", holdDays: "保有期間：閾値日", holdDays10: "保有期間：10日", holdDays20: "保有期間：20日", holdDays40: "保有期間：40日", 
+    takeProfit10: "買値からの上昇：10%", takeProfit15: "買値からの上昇：15%", takeProfit20: "買値からの上昇：20%", takeProfit25: "買値からの上昇：25%", takeProfit30: "買値からの上昇：30%", takeProfit50: "買値からの上昇：50%", takeProfit: "買値から閾値%上昇", holdDays: "保有期間：閾値日", holdDays10: "保有期間：10日", holdDays20: "保有期間：20日", holdDays40: "保有期間：40日", holdCap40: "保有上限：40日", holdCap60: "保有上限：60日", holdCap120: "保有上限：120日", 
 
     rsiLe75: "RSI(14)≧75", rsiLe80: "RSI(14)≧80", rsiLe85: "RSI(14)≧85", rsiDivDn: "RSI弱気のダイバージェンス", adlDivDn: "ADL弱気のダイバージェンス"
   };
   var BUY_EVALUABLE = { highRenew3: 1, highRenew5: 1, highRenew252: 1, trendlineLower: 1, maTouch: 1, fibRetracement: 1, highPullback: 1, sigmaPullback: 1, breakoutRetest: 1, vol15: 1, vol20: 1, vol25: 1, vol30: 1, tt1: 1, tt2: 1, tt3: 1, tt4: 1, tt5: 1, tt6: 1, tt7: 1, rsi2Le2: 1, rsi2Le5: 1, rsiLe25: 1, rsiLe30: 1, rsiLe35: 1, rsiLe40: 1, bounceClose: 1, fall2: 1, fall25: 1, streakDrop: 1, streak2: 1, streak25: 1, streak3: 1, streak35: 1, sigmaRise: 1, sigmaRise2: 1, sigmaRise25: 1, sigmaRise3: 1, streakRise: 1, perfectOrder: 1, smaGc5_25: 1, smaGc25_75: 1, smaGc20_50: 1, smaGc5_20: 1, emaCross9_21: 1, macdCross: 1, priceMa5: 1, priceMa20: 1, bollinger05: 1, bollinger1: 1, bollinger15: 1, bollinger2: 1, bollinger25: 1, bollinger3: 1, bollinger: 1, breakout: 1 };
-  var SELL_EVALUABLE = { bollingerUp2: 1, bollingerUp25: 1, bollingerUp3: 1, bollingerUpR025: 1, ma50: 1, loss3: 1, loss5: 1, loss8: 1, loss10: 1, lossNone: 1, loss15: 1, high25: 1, rsiLe75: 1, rsiLe80: 1, rsiLe85: 1, dropPct: 1, emaCrossDn9_21: 1, emaCrossDn21_50: 1, bollingerUp: 1, takeProfit10: 1, takeProfit15: 1, takeProfit20: 1, takeProfit25: 1, takeProfit30: 1, takeProfit50: 1, takeProfit: 1, holdDays: 1, holdDays10: 1, holdDays20: 1, holdDays40: 1, rsiDivDn: 1, adlDivDn: 1 };
+  var SELL_EVALUABLE = { bollingerUp2: 1, bollingerUp25: 1, bollingerUp3: 1, bollingerUpR025: 1, ma50: 1, loss3: 1, loss5: 1, loss8: 1, loss10: 1, lossNone: 1, loss15: 1, high25: 1, rsiLe75: 1, rsiLe80: 1, rsiLe85: 1, dropPct: 1, emaCrossDn9_21: 1, emaCrossDn21_50: 1, bollingerUp: 1, takeProfit10: 1, takeProfit15: 1, takeProfit20: 1, takeProfit25: 1, takeProfit30: 1, takeProfit50: 1, takeProfit: 1, holdDays: 1, holdDays10: 1, holdDays20: 1, holdDays40: 1, holdCap40: 1, holdCap60: 1, holdCap120: 1, rsiDivDn: 1, adlDivDn: 1 };
 
   function sma(arr, i, n) {
     if (i + 1 < n) return null;
@@ -680,7 +680,7 @@
       if (id === "takeProfit") return closes[i] >= pos.price * (1 + (sc.profitPct == null ? 10 : sc.profitPct) / 100);
       if (/^takeProfit(10|15|20|25|30|50)$/.test(id)) return closes[i] >= pos.price * (1 + Number(id.slice(10)) / 100);
       if (id === "holdDays") return sc.holdDays != null && (i - pos.execIdx) >= sc.holdDays;
-      if (id === "holdDays10" || id === "holdDays20" || id === "holdDays40") return (i - pos.execIdx) >= (id === "holdDays10" ? 10 : id === "holdDays20" ? 20 : 40);
+      if (id === "holdDays10" || id === "holdDays20" || id === "holdDays40" || id === "holdCap40" || id === "holdCap60" || id === "holdCap120") return (i - pos.execIdx) >= (id === "holdDays10" ? 10 : id === "holdDays20" ? 20 : id === "holdCap60" ? 60 : id === "holdCap120" ? 120 : 40);
       var exD = /^emaCrossDn(\d+)_(\d+)$/.exec(id); if (exD) { var ed1 = emaOf(+exD[1]), ed2 = emaOf(+exD[2]); return ed1[i] != null && ed2[i] != null && ed1[i] < ed2[i]; }
       if (id === "ma50") { var ms = smaOf(sc.maDays == null ? 50 : sc.maDays); return ms[i] != null && c < ms[i]; }
 
@@ -1093,7 +1093,7 @@
         if (v === "rsi2Le2" || v === "rsi2Le5") return "rsi2Buy";
         if (v === "rsiLe25" || v === "rsiLe30" || v === "rsiLe35" || v === "rsiLe40") return "rsiBuy";
         if (v === "sigmaRise2" || v === "sigmaRise25" || v === "sigmaRise3") return "sigmaRiseFam";
-        if (v === "holdDays10" || v === "holdDays20" || v === "holdDays40") return "holdDaysFam";
+        if (v === "holdDays10" || v === "holdDays20" || v === "holdDays40" || v === "holdCap40" || v === "holdCap60" || v === "holdCap120") return "holdDaysFam";
         if (v === "rsiLe75" || v === "rsiLe80" || v === "rsiLe85") return "rsiSell";
         if (v === "bollingerUp2" || v === "bollingerUp25" || v === "bollingerUp3") return "bollingerSell";
         if (v === "loss3" || v === "loss5" || v === "loss8" || v === "loss10" || v === "lossNone" || v === "loss15") return "lossFam";
@@ -1193,7 +1193,7 @@
     var BUY_RULE_IDS = ["trendlineLower", "maTouch", "fibRetracement", "highPullback", "sigmaPullback", "breakoutRetest", "vol20", "vol25", "vol30", "emaCross9_21", "rsi2Le2", "rsi2Le5", "rsiLe25", "rsiLe30", "rsiLe35", "rsiLe40", "bounceClose", "fall2", "fall25", "macdCross", "bollinger05", "bollinger1", "bollinger15", "bollinger2", "bollinger25", "bollinger3", "breakout", "priceMa5", "priceMa20", "streakDrop", "streak2", "streak25", "streak3", "streak35", "sigmaRise2", "sigmaRise25", "sigmaRise3", "perfectOrder"];
     BUY_RULE_IDS = BUY_RULE_IDS.concat(MARKET === "us" ? ["smaGc5_20", "smaGc20_50"] : ["smaGc5_25", "smaGc25_75", "highRenew3", "highRenew5", "highRenew252"]);
     if (MARKET !== "us") BUY_RULE_IDS = BUY_RULE_IDS.filter(function(id){ return ["breakout","smaGc25_75","emaCross9_21","macdCross","sigmaRise","sigmaRise2","sigmaRise25","sigmaRise3","streakRise","perfectOrder"].indexOf(id) < 0; });
-    var SELL_RULE_IDS = ["emaCrossDn9_21", "emaCrossDn21_50", "ma50", "loss3", "loss5", "loss8", "loss10", "lossNone", "loss15", "dropPct", "high25", "rsiLe75", "rsiLe80", "rsiLe85", "bollingerUp2", "bollingerUp25", "bollingerUp3", "takeProfit10", "takeProfit15", "takeProfit20", "takeProfit25", "takeProfit30", "takeProfit50", "holdDays10", "holdDays20", "holdDays40"];
+    var SELL_RULE_IDS = ["emaCrossDn9_21", "emaCrossDn21_50", "ma50", "loss3", "loss5", "loss8", "loss10", "lossNone", "loss15", "dropPct", "high25", "rsiLe75", "rsiLe80", "rsiLe85", "bollingerUp2", "bollingerUp25", "bollingerUp3", "takeProfit10", "takeProfit15", "takeProfit20", "takeProfit25", "takeProfit30", "takeProfit50", "holdDays10", "holdDays20", "holdDays40", "holdCap40", "holdCap60", "holdCap120"];
     // IF rows live inside the formula frames, anchored on the TRIGGER
     // side (GRW 2026-11-24): re-entry rules (triggered by a sell) in the
     // sell frame, exit rules (triggered by a buy) in the buy frame.
