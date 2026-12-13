@@ -1271,6 +1271,7 @@
         if (v === "bollinger2" || v === "bollinger25" || v === "bollinger3") return "bollingerBuy";
         if (v === "rsi2Le2" || v === "rsi2Le5") return "rsi2Buy";
         if (v === "rsiLe25" || v === "rsiLe30") return "rsiBuy";
+        if (v === "sigmaRise" || v === "streakRise") return "sigmaRiseFam";
         return null;
       }
       var kids = Array.from(block.children);
