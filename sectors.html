@@ -160,8 +160,8 @@
 .bt-exec-col{display:flex;flex-direction:column;gap:14px;flex:0 0 auto}
 .bt-exec-note{display:block;color:#64748b;font-size:11px;margin-top:2px}
 .bt-block.screen{margin-top:12px}
-.bt-screen-row{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
-.bt-screen-row>.bt-block.screen{flex:1 1 0;min-width:280px}
+.bt-screen-row{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap}
+.bt-screen-row>.bt-block.screen{flex:1 1 0;min-width:280px;display:flex;flex-direction:column}.bt-screen-row .bt-block-foot{margin-top:auto;padding-top:10px}
 @media (max-width:760px){.bt-main{flex-direction:column}.bt-strat-tabs{flex-direction:row;flex-wrap:wrap}.bt-strat-tab{width:auto}}
 
 @media (max-width:640px){.bt-grid{grid-template-columns:1fr}}
@@ -301,6 +301,7 @@
 <div class="bt-item" title="複数チェックした場合は一番高い閾値が効きます"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="rs95" aria-label="条件を有効化"></span><span class="bt-item-text">RS値95以上</span></div>
 <div class="bt-item" title="複数チェックした場合は一番高い閾値が効きます"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="rs97" aria-label="条件を有効化"></span><span class="bt-item-text">RS値97以上</span></div>
 <div class="bt-item" title="複数チェックした場合は一番高い閾値が効きます"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="screen" value="rs99" aria-label="条件を有効化"></span><span class="bt-item-text">RS値99以上</span></div>
+<div class="bt-block-foot"><span class="bt-screen-note" id="bt-screen-note-rs"></span><button type="button" class="bt-screen-run" id="bt-screen-run-rs">実行</button></div>
 </div>
 </div>
 <div class="bt-main">
@@ -744,6 +745,6 @@ document.addEventListener('click',function(e){
   },250);
  }
 });
-</script><script src="./backtest.js?v=20261213stage5" defer></script>
+</script><script src="./backtest.js?v=20261213stage6" defer></script>
 <script src="./backtest-results.js?v=20261128restore" defer></script>
 </body></html>

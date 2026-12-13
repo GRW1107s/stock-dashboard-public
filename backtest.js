@@ -2922,9 +2922,10 @@
       if (sellAll.includes("holdDays")) { var hd = numOf("holdDays"); holdDaysVal = isFinite(hd) ? hd : 20; } else holdDaysVal = null;
     }
 
-    var screenRunBtn = document.getElementById("bt-screen-run");
+    function bindScreenRun(btnId, noteId) {
+    var screenRunBtn = document.getElementById(btnId);
     if (screenRunBtn) screenRunBtn.addEventListener("click", function () {
-      var note = document.getElementById("bt-screen-note");
+      var note = document.getElementById(noteId);
       var ids = checked("screen");
       if (!ids.length) { if (note) note.textContent = "条件を選んでください"; return; }
       if (typeof window.leaderScreenerEvalScreen !== "function") { if (note) note.textContent = "スクリーナーの読み込み待ちです"; return; }
@@ -2938,6 +2939,9 @@
       }
       if (note) note.textContent = codes.length ? codes.length + "銘柄が対象に入りました" : "条件を満たす銘柄がありませんでした";
     });
+    }
+    bindScreenRun("bt-screen-run", "bt-screen-note");
+    bindScreenRun("bt-screen-run-rs", "bt-screen-note-rs");
     // Rolling run: for each start date in [from, to], the universe is
     // the stocks passing the screening conditions as of that date
     // (judged from the day's snapshot), and each stock is simulated
