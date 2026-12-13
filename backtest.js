@@ -406,84 +406,6 @@
     return out;
   }
 
-  // Trend (regime) classification over a benchmark series. defs are
-  // evaluated in order; the first matching definition wins (-1 = none).
-  function computeTrendIdx(benchRows, defs) {
-    var ind = indicatorsFor(benchRows, 50);
-    var closes = ind.closes, rsi = ind.rsi, smaBy = ind.smaBy || {};
-    function sma(p) { return smaBy[p] || ind.ma20; }
-    var ftdArr = ind.pineByN && ind.pineByN[5] ? ind.pineByN[5].ftd : ind.pineFtd;
-    // Confirmed Uptrend: an FTD starts it; it holds while the number of
-    // active distribution days counted from that FTD stays within the
-    // chosen limit (same 25-session / +5% expiry as the DD count).
-    var cuCache = {};
-    function buildCu(n) {
-      var out = [], on = false, act = [];
-      for (var i = 0; i < closes.length; i++) {
-        if (ftdArr[i]) { on = true; act = []; }
-        if (on) {
-          var c = closes[i];
-          act = act.filter(function (a) { return i - a[0] < 25 && c < a[1] * 1.05; });
-          if (i > 0 && closes[i - 1] > 0 && c <= closes[i - 1] * 0.998 && ind.vols[i] > ind.vols[i - 1]) act.push([i, c]);
-          if (act.length > n) on = false;
-        }
-        out.push(on);
-      }
-      return out;
-    }
-    function cuAt(n, i) { if (!cuCache[n]) cuCache[n] = buildCu(n); return !!cuCache[n][i]; }
-    function cuNOf(def) { var v = (def.nums || {}).tCuDd; return (v === 3 || v === 4 || v === 5 || v === 6 || v === 7) ? v : 5; }
-    function warnAt(nn, i) { var src = (ind.pineByN && ind.pineByN[nn]) || { ftd: ind.pineFtd, warning: ind.pineWarning }; return !!(src.warning[i] && !src.ftd[i]); }
-    function ddNOf(def) { var v = (def.nums || {}).tDdN; return (v === 5 || v === 6 || v === 7) ? v : 5; }
-    function item(def, id, i) {
-      var nums = def.nums || {};
-      var tpxM = /^tPx(\d+)(Up|Dn)$/.exec(id);
-      if (tpxM) { var ta = sma(+tpxM[1]); return ta[i] != null && (tpxM[2] === "Up" ? closes[i] > ta[i] : closes[i] < ta[i]); }
-      var tcxM = /^tCross(\d+)_(\d+)$/.exec(id);
-      if (tcxM) { var ts1 = sma(+tcxM[1]), ts2 = sma(+tcxM[2]); return ts1[i] != null && ts2[i] != null && ts1[i] > ts2[i]; }
-      var tcxD = /^tCrossDn(\d+)_(\d+)$/.exec(id);
-      if (tcxD) { var ts3 = sma(+tcxD[1]), ts4 = sma(+tcxD[2]); return ts3[i] != null && ts4[i] != null && ts3[i] < ts4[i]; }
-      var texM = /^tEmaCross(\d+)_(\d+)$/.exec(id);
-      if (texM) { var te1 = (ind.emaBy || {})[+texM[1]], te2 = (ind.emaBy || {})[+texM[2]]; return !!(te1 && te2 && te1[i] != null && te2[i] != null && te1[i] > te2[i]); }
-      var texD = /^tEmaCrossDn(\d+)_(\d+)$/.exec(id);
-      if (texD) { var te3 = (ind.emaBy || {})[+texD[1]], te4 = (ind.emaBy || {})[+texD[2]]; return !!(te3 && te4 && te3[i] != null && te4[i] != null && te3[i] < te4[i]); }
-      if (id === "tDd") return warnAt(ddNOf(def), i);
-      if (id === "tDdNot") return !warnAt(ddNOf(def), i);
-      if (id === "tFtd") return cuAt(cuNOf(def), i);
-      if (id === "tMaNear") { var na = sma(nums.tMaDays || 200); return na[i] != null && na[i] > 0 && Math.abs(closes[i] / na[i] - 1) <= (nums.tNearPct || 3) / 100; }
-      if (id === "tRsiUp") return rsi[i] != null && rsi[i] >= (nums.tRsiUp || 50);
-      if (id === "tRsiDn") return rsi[i] != null && rsi[i] <= (nums.tRsiDn || 50);
-      if (id === "tRsiDivUp") return !!ind.divBull[i];
-      if (id === "tRsiDivDn") return !!ind.divBear[i];
-      if (id === "tSlope20Up") { var q1 = sma(20); return q1[i] != null && q1[i - 3] != null && q1[i] > q1[i - 3]; }
-      if (id === "tSlope50Up") { var q2 = sma(50); return q2[i] != null && q2[i - 5] != null && q2[i] > q2[i - 5]; }
-      if (id === "tSlope200Up") { var q3 = sma(200); return q3[i] != null && q3[i - 10] != null && q3[i] > q3[i - 10]; }
-      if (id === "tSlope20Dn") { var q4 = sma(20); return q4[i] != null && q4[i - 3] != null && q4[i] <= q4[i - 3]; }
-      if (id === "tSlope50Dn") { var q5 = sma(50); return q5[i] != null && q5[i - 5] != null && q5[i] <= q5[i - 5]; }
-      if (id === "tSlope200Dn") { var q6 = sma(200); return q6[i] != null && q6[i - 10] != null && q6[i] <= q6[i - 10]; }
-      if (id === "tHigherHigh") return !!ind.swingHH[i];
-      if (id === "tHigherLow") return !!ind.swingHL[i];
-      if (id === "tLowerHigh") return !!ind.swingLH[i];
-      if (id === "tLowerLow") return !!ind.swingLL[i];
-      return false;
-    }
-    var map = new Map();
-    for (var i = 0; i < benchRows.length; i++) {
-      var list = [];
-      for (var di = 0; di < defs.length; di++) {
-        var def = defs[di];
-        var bench = (def.items || []).filter(function (id) { return id.charAt(0) === "t"; });
-        if (!bench.length) { list.push(di); continue; }
-        var okk = def.join === "or" ? bench.some(function (id) { return item(def, id, i); }) : bench.every(function (id) { return item(def, id, i); });
-        if (okk) list.push(di);
-      }
-      map.set(ind.dates[i], list);
-    }
-    return map;
-  }
-
-  // Symmetric LoK trend-break scores, evaluated on confirmed daily bars.
-  function trendMaLengths(p) { return [20,50,100]; }
   function pbParams(num) {
     var out={};PULLBACK_DEFS.forEach(function(d){d.params.forEach(function(p){var v=Number(num(p[0],p[2]));out[p[0]]=p[1].indexOf(v)>=0?v:p[2];});});return out;
   }
@@ -549,56 +471,6 @@
       }return out;
     });
   }
-  function stageFourRows(rows) {
-    // Stage transitions use the 200MA condition only (2026-12-13 GRW):
-    // resistance breakout, the 1.5x volume check and support break were removed.
-    var closes=rows.map(function(r){return +r[4];});
-    var sum=0, ma=closes.map(function(v,i){sum+=v-(i>=200?closes[i-200]:0);return i>=199?sum/200:null;});
-    var stage=-1;
-    return closes.map(function(c,i){
-      if(i<109)return -1;
-      if(i<209){stage=0;return stage;}
-      var rising=ma[i]>ma[i-10], falling=ma[i]<ma[i-10];
-      var maOk=c>ma[i]&&rising, maDown=c<ma[i]&&falling;
-      // Initialization: no preceding Stage3 is known when the 200MA slope first becomes available.
-      if(i===209&&maDown)stage=3;
-      else if(stage===0&&maOk)stage=1;
-      else if((stage===0||stage===2)&&maDown)stage=3;
-      else if(stage===3){if(!maDown)stage=0;}
-      else if(stage===1){if(!maOk)stage=2;}
-      else if(stage===2&&maOk)stage=1;
-      else if(stage!==0&&stage!==2)stage=0;
-      return stage;
-    });
-  }
-
-  function scoreTrendRows(rows, settings, mode) {
-    if(mode === "4") return stageFourRows(rows);
-    var p = settings || {}, n = rows.length;
-    function num(k, fallback, max) { var v = Number(p[k]); return Number.isFinite(v) && v >= 1 ? Math.min(max, Math.floor(v)) : fallback; }
-    var lengths = trendMaLengths(p);
-    var lags = [3,5,10];
-    var pivot = 10, upLimit = num("upThreshold",5,10), downLimit = mode === "3" ? 3 : num("downThreshold",5,10);
-    var c = rows.map(function(r){return +r[4];}), h=rows.map(function(r){return +r[2];}), l=rows.map(function(r){return +r[3];});
-    var ma = lengths.map(function(len) { var sum=0; return c.map(function(v,i){ sum+=v-(i>=len?c[i-len]:0);return i>=len-1?sum/len:null;}); });
-    var ready = Math.max.apply(null,lengths.map(function(v,j){return v+lags[j];}))-1;
-    var lh=null,ph=null,ll=null,pl=null,last=-1;
-    var scored = c.map(function(v,i){
-      if(i>=pivot*2){var k=i-pivot, high=true, low=true;for(var j=k-pivot;j<=k+pivot;j++){if(j===k)continue;if(h[j]>h[k]||(j>k&&h[j]===h[k]))high=false;if(l[j]<l[k]||(j>k&&l[j]===l[k]))low=false;}if(high){ph=lh;lh=h[k];}if(low){pl=ll;ll=l[k];}}
-      if(i<ready)return -1;
-      var a=ma[0][i],b=ma[1][i],d=ma[2][i];
-      var bear=[v<a,v<b,v<d,a<=ma[0][i-lags[0]],b<=ma[1][i-lags[1]],d<=ma[2][i-lags[2]],a<b,b<d,ph!==null&&lh<ph&&v<=ph,(pl!==null&&ll<pl)||(ll!==null&&v<ll)];
-      var bull=[v>a,v>b,v>d,a>=ma[0][i-lags[0]],b>=ma[1][i-lags[1]],d>=ma[2][i-lags[2]],a>b,b>d,pl!==null&&ll>pl&&v>=pl,(ph!==null&&lh>ph)||(lh!==null&&v>lh)];
-      var u=bull.filter(Boolean).length, z=bear.filter(Boolean).length;
-      var direction=u>=upLimit&&u>z?1:z>=downLimit&&z>u?-1:0;
-      if(direction)last=direction;
-      if(mode==="2")return direction===1?0:direction===-1?1:last===1?0:last===-1?1:-1;
-      if(mode==="3")return direction===1?0:direction===-1?2:1;
-      return -1;
-    });
-    return scored;
-  }
-
   function runBacktest(rows, cfg) {
     var ownInd = indicatorsFor(rows, cfg.maDays == null ? 50 : cfg.maDays);
     var ind = cfg.judgeRows ? indicatorsFor(cfg.judgeRows, cfg.maDays == null ? 50 : cfg.maDays) : ownInd;
@@ -634,8 +506,7 @@
       hhA = remap(ind.swingHH); lhA = remap(ind.swingLH); hlA = remap(ind.swingHL); llA = remap(ind.swingLL); divBullA = remap(ind.divBull); divBearA = remap(ind.divBear); divBearAdlA = remap(ind.divBearAdl);
     }
     var n = rows.length;
-    // Per-strategy series lookups (regime mode runs several strategy
-    // configs over the same series; each may use its own MA periods).
+    // Per-series lookups (each config may use its own MA periods).
     var smaCache = {};
     function smaOf(p) {
       if (smaCache[p]) return smaCache[p];
@@ -854,60 +725,16 @@
     }
 
     var from = Math.max(0, cfg.fromIdx), to = Math.min(n - 1, cfg.toIdx);
-    var regime = cfg.regime || null;
-    var scoreStages = regime && regime.scoreSettings ? scoreTrendRows(rows, regime.scoreSettings, regime.mode) : null;
-    function stockCond(def, id, d) {
-      var nums = def.nums || {}, c = jCloses[d];
-      var pm = /^sPx(\d+)(Up|Dn)$/.exec(id);
-      if (pm) { var pa = smaOf(+pm[1]); return pa[d] != null && (pm[2] === "Up" ? c > pa[d] : c < pa[d]); }
-      if (id === "sMaNear") { var na = smaOf(nums.sMaDays || 200); return na[d] != null && na[d] > 0 && Math.abs(c / na[d] - 1) <= (nums.sNearPct || 3) / 100; }
-      var scxM = /^sCross(\d+)_(\d+)$/.exec(id);
-      if (scxM) { var ss1 = smaOf(+scxM[1]), ss2 = smaOf(+scxM[2]); return ss1[d] != null && ss2[d] != null && ss1[d] > ss2[d]; }
-      var scxD = /^sCrossDn(\d+)_(\d+)$/.exec(id);
-      if (scxD) { var ss3 = smaOf(+scxD[1]), ss4 = smaOf(+scxD[2]); return ss3[d] != null && ss4[d] != null && ss3[d] < ss4[d]; }
-      var sexM = /^sEmaCross(\d+)_(\d+)$/.exec(id);
-      if (sexM) { var se1 = emaOf(+sexM[1]), se2 = emaOf(+sexM[2]); return se1[d] != null && se2[d] != null && se1[d] > se2[d]; }
-      var sexD = /^sEmaCrossDn(\d+)_(\d+)$/.exec(id);
-      if (sexD) { var se3 = emaOf(+sexD[1]), se4 = emaOf(+sexD[2]); return se3[d] != null && se4[d] != null && se3[d] < se4[d]; }
-      if (id === "sRsiUp") return rsi[d] != null && rsi[d] >= (nums.sRsiUp || 50);
-      if (id === "sRsiDn") return rsi[d] != null && rsi[d] <= (nums.sRsiDn || 50);
-      if (id === "sRsiDivUp") return !!divBullA[d];
-      if (id === "sRsiDivDn") return !!divBearA[d];
-      if (id === "sSlope20Up") { var v1 = smaOf(20); return v1[d] != null && v1[d - 3] != null && v1[d] > v1[d - 3]; }
-      if (id === "sSlope50Up") { var v2 = smaOf(50); return v2[d] != null && v2[d - 5] != null && v2[d] > v2[d - 5]; }
-      if (id === "sSlope200Up") { var v3 = smaOf(200); return v3[d] != null && v3[d - 10] != null && v3[d] > v3[d - 10]; }
-      if (id === "sSlope20Dn") { var v4 = smaOf(20); return v4[d] != null && v4[d - 3] != null && v4[d] <= v4[d - 3]; }
-      if (id === "sSlope50Dn") { var v5 = smaOf(50); return v5[d] != null && v5[d - 5] != null && v5[d] <= v5[d - 5]; }
-      if (id === "sSlope200Dn") { var v6 = smaOf(200); return v6[d] != null && v6[d - 10] != null && v6[d] <= v6[d - 10]; }
-      if (id === "sHigherHigh") return !!hhA[d];
-      if (id === "sHigherLow") return !!hlA[d];
-      if (id === "sLowerHigh") return !!lhA[d];
-      if (id === "sLowerLow") return !!llA[d];
-      return false;
-    }
-    function stockItemsPass(def, d) {
-      var sItems = (def.items || []).filter(function (id) { return id.charAt(0) === "s"; });
-      if (!sItems.length) return true;
-      return def.join === "or" ? sItems.some(function (id) { return stockCond(def, id, d); }) : sItems.every(function (id) { return stockCond(def, id, d); });
-    }
-    function trendIdxAt(d) {
-      if (!regime) return -2;
-      if (scoreStages) return scoreStages[d] == null ? -1 : scoreStages[d];
-      var list = regime.byDate.get(dates[d]) || [];
-      for (var k = 0; k < list.length; k++) { if (stockItemsPass(regime.defs[list[k]], d)) return list[k]; }
-      return -1;
-    }
-    function activeSc(d) { if (!regime) return cfg; var ti = trendIdxAt(d); return ti >= 0 ? (regime.strategies[ti] || null) : null; }
     var trades = [], pos = null, pendingBuy = false, pendingReason = null, pendingSell = null, waitRule = null;
-    var pendingSc = null, pendingTrend = null;
-    if (cfg.startHeld && to >= from) pos = { execIdx: from, signalIdx: from, price: opens[from], date: dates[from], sc: activeSc(from) || cfg, trend: regime && trendIdxAt(from) >= 0 ? regime.names[trendIdxAt(from)] : null };
+    var pendingSc = null;
+    if (cfg.startHeld && to >= from) pos = { execIdx: from, signalIdx: from, price: opens[from], date: dates[from], sc: cfg };
     var equity = [], cash = 1;
     for (var d = from; d <= to; d++) {
       if (pendingBuy && !pos) {
         var buyFillSc = pendingSc || cfg;
         var buyFillPrice = (buyFillSc.buyExecTiming === "close") ? closes[d] : opens[d];
-        pos = { execIdx: d, signalIdx: d - 1, price: buyFillPrice, date: dates[d], reason: pendingReason, sc: buyFillSc, trend: pendingTrend };
-        pendingBuy = false; pendingReason = null; pendingSc = null; pendingTrend = null;
+        pos = { execIdx: d, signalIdx: d - 1, price: buyFillPrice, date: dates[d], reason: pendingReason, sc: buyFillSc };
+        pendingBuy = false; pendingReason = null; pendingSc = null;
         waitRule = null;
       } else if (pendingSell && pos) {
         var sellFillPrice = ((pos.sc || cfg).sellExecTiming === "close") ? closes[d] : opens[d];
@@ -915,7 +742,7 @@
         trades.push({
           buyDate: pos.date, buyPrice: pos.price, sellDate: dates[d],
           sellPrice: sellFillPrice, ret: ret, hold: d - pos.execIdx,
-          reason: pendingSell, open: false, trend: pos.trend || null, strategy: (pos.sc && pos.sc.__name) || null
+          reason: pendingSell, open: false, trend: null, strategy: null
         });
         cash *= sellFillPrice / pos.price;
         waitRule = null;
@@ -934,23 +761,19 @@
         if (r) pendingSell = r;
       }
       if (!pos && !pendingBuy) {
-        var buySc = null, buyTrend = null, canBuy = false;
+        var buySc = null, canBuy = false;
         if (waitRule) {
-          var current = regime ? activeSc(d) : waitRule.sc;
-          if (current && (!regime || !current.__allowedBuy || current.__allowedBuy.indexOf(waitRule.buy) >= 0)) { buySc = current; canBuy = buyCond(buySc, waitRule.buy, d); buyTrend = regime ? regime.names[trendIdxAt(d)] : null; }
-          else if (regime) { waitRule = null; if (current) { buySc = current; canBuy = buyOk(current, d); buyTrend = regime.names[trendIdxAt(d)]; } }
-        }
-        else {
-          var asc = activeSc(d);
-          if (asc) { buySc = asc; canBuy = buyOk(asc, d); buyTrend = regime ? regime.names[trendIdxAt(d)] : null; }
+          if (waitRule.sc) { buySc = waitRule.sc; canBuy = buyCond(buySc, waitRule.buy, d); }
+        } else {
+          buySc = cfg; canBuy = buyOk(cfg, d);
         }
         if (canBuy && buySc) {
           var bounceExec = waitRule ? waitRule.buy === "bounceClose" : (buySc.buy.indexOf("bounceClose") >= 0 && buyCond(buySc, "bounceClose", d));
           var entryReason = waitRule ? waitRule.buy : entryReasonOf(buySc, d);
           if (bounceExec) {
-            pos = { execIdx: d, signalIdx: d, price: closes[d], date: dates[d], reason: entryReason, sc: buySc, trend: buyTrend };
+            pos = { execIdx: d, signalIdx: d, price: closes[d], date: dates[d], reason: entryReason, sc: buySc };
             waitRule = null;
-          } else { pendingBuy = true; pendingReason = entryReason; pendingSc = buySc; pendingTrend = buyTrend; }
+          } else { pendingBuy = true; pendingReason = entryReason; pendingSc = buySc; }
         }
       }
     }
@@ -958,7 +781,7 @@
       trades.push({
         buyDate: pos.date, buyPrice: pos.price, sellDate: dates[to],
         sellPrice: closes[to], ret: closes[to] / pos.price - 1,
-        hold: to - pos.execIdx, reason: "period-end", open: true, trend: pos.trend || null, strategy: (pos.sc && pos.sc.__name) || null
+        hold: to - pos.execIdx, reason: "period-end", open: true, trend: null, strategy: null
       });
     }
     var closed = trades.filter(function (t) { return !t.open; });
@@ -1033,7 +856,7 @@
     };
   }
 
-  window.BacktestEngine = { runBacktest: runBacktest, computeTrendIdx: computeTrendIdx };
+  window.BacktestEngine = { runBacktest: runBacktest };
 
   // ---------- page wiring ----------
   function init() {
@@ -1980,348 +1803,6 @@
       };
     })();
 
-    // ---- trend (regime) switching panel: sits between the screening
-    // block and the buy/sell signal blocks. Definitions are judged on a
-    // benchmark series; the first matching trend (top-down) supplies the
-    // strategy for new buys, while open positions keep the strategy that
-    // opened them. Normal mode only.
-    var TREND_ITEMS = [
-      { id: "tPx20Up", text: "指数＞20MA" },
-      { id: "tPx50Up", text: "指数＞50MA" },
-      { id: "tPx200Up", text: "指数＞200MA" },
-      { id: "tPx20Dn", text: "指数＜20MA" },
-      { id: "tPx50Dn", text: "指数＜50MA" },
-      { id: "tPx200Dn", text: "指数＜200MA" },
-      { id: "tMaNear", text: "指数が[NUM:tMaDays]日MAの±[NUM:tNearPct]%以内", nums: { tMaDays: [20, 50, 200], tNearPct: [1, 2, 3, 5] } },
-      { id: "tCross20_50", text: "指数：20MA＞50MA" },
-      { id: "tCross20_200", text: "指数：20MA＞200MA" },
-      { id: "tCross50_200", text: "指数：50MA＞200MA" },
-      { id: "tCrossDn20_50", text: "指数：20MA＜50MA" },
-      { id: "tCrossDn20_200", text: "指数：20MA＜200MA" },
-      { id: "tCrossDn50_200", text: "指数：50MA＜200MA" },
-      { id: "tEmaCross9_21", text: "指数：9EMA＞21EMA" },
-      { id: "tEmaCross9_50", text: "指数：9EMA＞50EMA" },
-      { id: "tEmaCross21_50", text: "指数：21EMA＞50EMA" },
-      { id: "tEmaCrossDn9_21", text: "指数：9EMA＜21EMA" },
-      { id: "tEmaCrossDn9_50", text: "指数：9EMA＜50EMA" },
-      { id: "tEmaCrossDn21_50", text: "指数：21EMA＜50EMA" },
-      { id: "tDd", text: "Market in correction（DD[NUM:tDdN]以上）", nums: { tDdN: [5, 6, 7] } },
-      { id: "tDdNot", text: "Market in correctionでない（DD[NUM:tDdN]）", nums: { tDdN: [5, 6, 7] } },
-      { id: "tFtd", text: "Confirmed Uptrend（FTD発生後、DDが[NUM:tCuDd]以内）", nums: { tCuDd: [3, 4, 5, 6, 7] } },
-      { id: "tRsiUp", text: "指数RSIが[NUM:tRsiUp]以上", nums: { tRsiUp: [50, 60, 70] } },
-      { id: "tRsiDn", text: "指数RSIが[NUM:tRsiDn]以下", nums: { tRsiDn: [30, 40, 50] } },
-      { id: "tRsiDivUp", text: "指数RSIダイバージェンス（強気）" },
-      { id: "tRsiDivDn", text: "指数RSIダイバージェンス（弱気）" },
-      { id: "sPx20Up", text: "株価＞20MA" },
-      { id: "sPx50Up", text: "株価＞50MA" },
-      { id: "sPx200Up", text: "株価＞200MA" },
-      { id: "sPx20Dn", text: "株価＜20MA" },
-      { id: "sPx50Dn", text: "株価＜50MA" },
-      { id: "sPx200Dn", text: "株価＜200MA" },
-      { id: "sMaNear", text: "株価が[NUM:sMaDays]日MAの±[NUM:sNearPct]%以内", nums: { sMaDays: [20, 50, 200], sNearPct: [1, 2, 3, 5] } },
-      { id: "sCross20_50", text: "株価：20MA＞50MA" },
-      { id: "sCross20_200", text: "株価：20MA＞200MA" },
-      { id: "sCross50_200", text: "株価：50MA＞200MA" },
-      { id: "sCrossDn20_50", text: "株価：20MA＜50MA" },
-      { id: "sCrossDn20_200", text: "株価：20MA＜200MA" },
-      { id: "sCrossDn50_200", text: "株価：50MA＜200MA" },
-      { id: "sEmaCross9_21", text: "株価：9EMA＞21EMA" },
-      { id: "sEmaCross9_50", text: "株価：9EMA＞50EMA" },
-      { id: "sEmaCross21_50", text: "株価：21EMA＞50EMA" },
-      { id: "sEmaCrossDn9_21", text: "株価：9EMA＜21EMA" },
-      { id: "sEmaCrossDn9_50", text: "株価：9EMA＜50EMA" },
-      { id: "sEmaCrossDn21_50", text: "株価：21EMA＜50EMA" },
-      { id: "sRsiUp", text: "株価RSIが[NUM:sRsiUp]以上", nums: { sRsiUp: [50, 60, 70] } },
-      { id: "sRsiDn", text: "株価RSIが[NUM:sRsiDn]以下", nums: { sRsiDn: [30, 40, 50] } },
-      { id: "sRsiDivUp", text: "株価RSIダイバージェンス（強気）" },
-      { id: "sRsiDivDn", text: "株価RSIダイバージェンス（弱気）" },
-      { id: "tSlope20Up", text: "指数の20MAが上向き" }, { id: "tSlope50Up", text: "指数の50MAが上向き" }, { id: "tSlope200Up", text: "指数の200MAが上向き" },
-      { id: "tSlope20Dn", text: "指数の20MAが下向き" }, { id: "tSlope50Dn", text: "指数の50MAが下向き" }, { id: "tSlope200Dn", text: "指数の200MAが下向き" },
-      { id: "tHigherHigh", text: "指数の高値切上げ" }, { id: "tHigherLow", text: "指数の安値切上げ" },
-      { id: "tLowerHigh", text: "指数の高値切り下げ" }, { id: "tLowerLow", text: "指数の安値切り下げ・安値割れ" },
-      { id: "sSlope20Up", text: "株価の20MAが上向き" }, { id: "sSlope50Up", text: "株価の50MAが上向き" }, { id: "sSlope200Up", text: "株価の200MAが上向き" },
-      { id: "sSlope20Dn", text: "株価の20MAが下向き" }, { id: "sSlope50Dn", text: "株価の50MAが下向き" }, { id: "sSlope200Dn", text: "株価の200MAが下向き" },
-      { id: "sHigherHigh", text: "株価の高値切上げ" }, { id: "sHigherLow", text: "株価の安値切上げ" },
-      { id: "sLowerHigh", text: "株価の高値切り下げ" }, { id: "sLowerLow", text: "株価の安値切り下げ・安値割れ" }
-    ];
-    var TREND_NAMES = { "2": ["上昇", "下落"], "3": ["上昇", "レンジ", "下落"], "4": ["Stage1 底値形成", "Stage2 上昇", "Stage3 天井形成", "Stage4 下落"] };
-    // Each trend lists only the conditions that fit its direction:
-    // bullish trends get bullish conditions, bearish ones bearish ones.
-    var TREND_SETS = {
-      "2": [["tPx20Up", "tPx50Up", "tPx200Up", "tCross20_50", "tCross20_200", "tCross50_200", "tEmaCross9_21", "tEmaCross9_50", "tEmaCross21_50", "tFtd", "tRsiUp", "tRsiDivUp", "sPx20Up", "sPx50Up", "sPx200Up", "sCross20_50", "sCross20_200", "sCross50_200", "sEmaCross9_21", "sEmaCross9_50", "sEmaCross21_50", "sRsiUp", "sRsiDivUp", "tSlope20Up", "tSlope50Up", "tSlope200Up", "tHigherHigh", "tHigherLow", "sSlope20Up", "sSlope50Up", "sSlope200Up", "sHigherHigh", "sHigherLow"], ["tPx20Dn", "tPx50Dn", "tPx200Dn", "tCrossDn20_50", "tCrossDn20_200", "tCrossDn50_200", "tEmaCrossDn9_21", "tEmaCrossDn9_50", "tEmaCrossDn21_50", "tDd", "tRsiDn", "tRsiDivDn", "sPx20Dn", "sPx50Dn", "sPx200Dn", "sCrossDn20_50", "sCrossDn20_200", "sCrossDn50_200", "sEmaCrossDn9_21", "sEmaCrossDn9_50", "sEmaCrossDn21_50", "sRsiDn", "sRsiDivDn", "tSlope20Dn", "tSlope50Dn", "tSlope200Dn", "tLowerHigh", "tLowerLow", "sSlope20Dn", "sSlope50Dn", "sSlope200Dn", "sLowerHigh", "sLowerLow"]],
-      "3": [["tPx20Up", "tPx50Up", "tPx200Up", "tCross20_50", "tCross20_200", "tCross50_200", "tEmaCross9_21", "tEmaCross9_50", "tEmaCross21_50", "tFtd", "tRsiUp", "tRsiDivUp", "sPx20Up", "sPx50Up", "sPx200Up", "sCross20_50", "sCross20_200", "sCross50_200", "sEmaCross9_21", "sEmaCross9_50", "sEmaCross21_50", "sRsiUp", "sRsiDivUp", "tSlope20Up", "tSlope50Up", "tSlope200Up", "tHigherHigh", "tHigherLow", "sSlope20Up", "sSlope50Up", "sSlope200Up", "sHigherHigh", "sHigherLow"], ["tMaNear", "tDdNot", "sMaNear"], ["tPx20Dn", "tPx50Dn", "tPx200Dn", "tCrossDn20_50", "tCrossDn20_200", "tCrossDn50_200", "tEmaCrossDn9_21", "tEmaCrossDn9_50", "tEmaCrossDn21_50", "tDd", "tRsiDn", "tRsiDivDn", "sPx20Dn", "sPx50Dn", "sPx200Dn", "sCrossDn20_50", "sCrossDn20_200", "sCrossDn50_200", "sEmaCrossDn9_21", "sEmaCrossDn9_50", "sEmaCrossDn21_50", "sRsiDn", "sRsiDivDn", "tSlope20Dn", "tSlope50Dn", "tSlope200Dn", "tLowerHigh", "tLowerLow", "sSlope20Dn", "sSlope50Dn", "sSlope200Dn", "sLowerHigh", "sLowerLow"]],
-      "4": [["tPx20Dn", "tPx50Dn", "tPx200Dn", "tDdNot", "sPx20Dn", "sPx50Dn", "sPx200Dn"], ["tPx20Up", "tPx50Up", "tPx200Up", "tCross20_50", "tCross20_200", "tCross50_200", "tEmaCross9_21", "tEmaCross9_50", "tEmaCross21_50", "tFtd", "tRsiUp", "tRsiDivUp", "sPx20Up", "sPx50Up", "sPx200Up", "sCross20_50", "sCross20_200", "sCross50_200", "sEmaCross9_21", "sEmaCross9_50", "sEmaCross21_50", "sRsiUp", "sRsiDivUp", "tSlope20Up", "tSlope50Up", "tSlope200Up", "tHigherHigh", "tHigherLow", "sSlope20Up", "sSlope50Up", "sSlope200Up", "sHigherHigh", "sHigherLow"], ["tPx20Up", "tPx50Up", "tPx200Up", "tDd", "tRsiUp", "tRsiDivUp", "sPx20Up", "sPx50Up", "sPx200Up", "sRsiUp", "sRsiDivUp", "tLowerHigh", "sLowerHigh"], ["tPx20Dn", "tPx50Dn", "tPx200Dn", "tCrossDn20_50", "tCrossDn20_200", "tCrossDn50_200", "tEmaCrossDn9_21", "tEmaCrossDn9_50", "tEmaCrossDn21_50", "tDd", "tRsiDn", "tRsiDivDn", "sPx20Dn", "sPx50Dn", "sPx200Dn", "sCrossDn20_50", "sCrossDn20_200", "sCrossDn50_200", "sEmaCrossDn9_21", "sEmaCrossDn9_50", "sEmaCrossDn21_50", "sRsiDn", "sRsiDivDn", "tSlope20Dn", "tSlope50Dn", "tSlope200Dn", "tLowerHigh", "tLowerLow", "sSlope20Dn", "sSlope50Dn", "sSlope200Dn", "sLowerHigh", "sLowerLow"]]
-    };
-    // GRW 2026-11-28: for now the trend judgment targets the stock only.
-    // Index items stay defined (and the engine still judges them) but are
-    // not offered in the cards; saved defs lose them at the render prune.
-    Object.keys(TREND_SETS).forEach(function (m) {
-      TREND_SETS[m] = TREND_SETS[m].map(function (set) { return set.filter(function (id) { return id.charAt(0) === "s"; }); });
-    });
-    function trendDefaults(mode) {
-      if (mode === "2") return [
-        { items: ["sPx200Up"], nums: { sMaDays: 200 }, join: "and", strat: 0 },
-        { items: ["sPx200Dn"], nums: { sMaDays: 200 }, join: "and", strat: -1 }
-      ];
-      if (mode === "3") return [
-        { items: ["sPx200Up"], nums: { sMaDays: 200 }, join: "and", strat: 0 },
-        { items: ["sMaNear"], nums: { sMaDays: 200, sNearPct: 3 }, join: "and", strat: -1 },
-        { items: ["sPx200Dn"], nums: { sMaDays: 200 }, join: "and", strat: -1 }
-      ];
-      return [
-        { items: ["sPx200Dn"], nums: { sMaDays: 200 }, join: "and", strat: -1 },
-        { items: ["sPx200Up"], nums: { sMaDays: 200 }, join: "and", strat: 0 },
-        { items: ["sPx200Up"], nums: { sMaDays: 200 }, join: "and", strat: -1 },
-        { items: ["sPx200Dn"], nums: { sMaDays: 200 }, join: "and", strat: -1 }
-      ];
-    }
-    function loadBenchRows(target, fromVal, toVal) {
-      if (target === "1306") return loadJson("ohlcv/jp/1306-T.json").then(function (d) { return (d && d.rows) || []; });
-      var endY = toVal ? +toVal.slice(0, 4) : new Date().getFullYear();
-      var startY = fromVal ? Math.max(1971, +fromVal.slice(0, 4) - 2) : 1971;
-      var years = [];
-      for (var y = startY; y <= endY; y++) years.push(y);
-      return Promise.all(years.map(function (yy) { return loadJson("history-" + yy + ".json").catch(function () { return null; }); })).then(function (files) {
-        var byDate = new Map();
-        files.forEach(function (h) {
-          if (!h) return;
-          (MARKET === "us" ? (h.rows || []) : (h.tse_rows || [])).forEach(function (row) {
-            var cell = row[target];
-            if (cell && cell.close != null) {
-              var vol = cell.volume_value > 0 ? cell.volume_value : (cell.shares_10000 || 0);
-              byDate.set(row.date, [row.date, cell.close, cell.close, cell.close, cell.close, vol]);
-            }
-          });
-        });
-        return Array.from(byDate.values()).sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
-      });
-    }
-    var regimeApi = (function setupRegime() {
-      var KEY = "stock-dashboard-bt-regime-" + MARKET;
-      var state = { scoreSettings: {maType:"SMA",maPeriods:"20/50/100",short:20,medium:50,long:100,slopeShort:3,slopeMedium:5,slopeLong:10,pivot:10,upThreshold:5,downThreshold:5}, mode: "off", target: MARKET === "us" ? "sp500" : "1306", defs: { "2": trendDefaults("2"), "3": trendDefaults("3"), "4": trendDefaults("4") }, filter: { "2": [true, true], "3": [true, true, true], "4": [true, true, true, true] } };
-      try {
-        var saved = JSON.parse(localStorage.getItem(KEY) || "null");
-        if (saved && saved.defs) { Object.assign(state.scoreSettings,saved.scoreSettings || {},{maType:"SMA",maPeriods:"20/50/100"}); state.mode = saved.mode || "off"; state.target = saved.target || state.target; if (saved.defs["2"]) state.defs["2"] = saved.defs["2"]; if (saved.defs["3"]) state.defs["3"] = saved.defs["3"]; if (saved.defs["4"]) state.defs["4"] = saved.defs["4"]; if (saved.filter) ["2", "3", "4"].forEach(function (mk) { if (Array.isArray(saved.filter[mk])) state.filter[mk] = saved.filter[mk].map(function (v) { return v !== false; }); }); }
-      } catch (e) {}
-      ["2", "3", "4"].forEach(function (mk) {
-        (state.defs[mk] || []).forEach(function (def) {
-          if (!def || !Array.isArray(def.items)) return;
-          var dv = +(def.nums || {}).sMaDays;
-          var days = [20, 50, 100, 200].indexOf(dv) >= 0 ? dv : 200;
-          var tv = +(def.nums || {}).tMaDays;
-          var tdays = [20, 50, 100, 200].indexOf(tv) >= 0 ? tv : 200;
-          def.items = def.items.map(function (id) { return id === "sMaUp" ? "sPx" + days + "Up" : id === "sMaDn" ? "sPx" + days + "Dn" : id === "tMaUp" ? "tPx" + tdays + "Up" : id === "tMaDn" ? "tPx" + tdays + "Dn" : id; });
-          def.items = def.items.map(function (id) {
-            var cm = /^(tCross|tCrossDn|sCross|sCrossDn)$/.exec(id);
-            if (!cm) return id;
-            var pre = cm[1], tp = pre.charAt(0) === "t";
-            var kk = ((def.nums || {})[tp ? "tCrossShort" : "sCrossShort"] || 20) + "_" + ((def.nums || {})[tp ? "tCrossLong" : "sCrossLong"] || 50);
-            return ["5_20", "20_50", "50_100", "100_150", "150_200"].indexOf(kk) >= 0 ? pre + kk : null;
-          }).filter(function (x) { return x != null; });
-          // MA periods are 20/50/200 only: drop checks that no longer exist
-          // (100/150 price checks, old cross pairs, 100MA slopes) and pull
-          // saved near-MA periods back into the offered set.
-          var validIds = {};
-          TREND_ITEMS.forEach(function (it) { validIds[it.id] = 1; });
-          def.items = def.items.filter(function (id) { return validIds[id]; });
-          if (def.nums) ["tMaDays", "sMaDays"].forEach(function (k) { if (def.nums[k] != null && [20, 50, 200].indexOf(+def.nums[k]) < 0) def.nums[k] = 200; });
-        });
-      });
-      var btMain = panel.querySelector(".bt-main");
-      if (!btMain) return { collect: function () { return null; } };
-      var sec = document.createElement("section");
-      sec.className = "bt-regime";
-      sec.id = "bt-regime";
-      var targets = MARKET === "us"
-        ? [["sp500", "S&P500"], ["nasdaq100", "NASDAQ100"], ["nasdaq", "NASDAQ総合"], ["dow", "ダウ"]]
-        : [["1306", "TOPIX連動ETF（1306）"], ["nikkei", "日経225（終値ベース）"]];
-      sec.innerHTML = '<div class="bt-regime-head"><span class="bt-regime-title">スクリーニング（トレンド）</span>' +
-        '<select id="bt-regime-mode" class="bt-select" aria-label="トレンドの分類数"><option value="off">使わない</option><option value="2">2分類</option><option value="3">3分類</option><option value="4">Stage Analysis</option></select>' +
-        '<label class="bt-regime-target" style="display:none">判定対象 <select id="bt-regime-target" class="bt-select" aria-label="トレンド判定対象">' + targets.map(function (t) { return '<option value="' + t[0] + '">' + t[1] + "</option>"; }).join("") + "</select></label>" +
-        '<span id="bt-regime-score-controls" style="display:none"></span><span class="bt-res-note">通常モードの実行に適用します。各銘柄の株価で判定し、チェックしたトレンドでのみ買い条件を適用します。保有中は売り条件で判定します。</span></div>' +
-        '<div class="bt-regime-cards" id="bt-regime-cards"></div>';
-      var screenBlock = panel.querySelector(".bt-block.screen");
-      var screenAnchor = (screenBlock && screenBlock.closest && screenBlock.closest(".bt-screen-row")) || screenBlock;
-      // Trend screening panel removed from the screen (2026-12-13 GRW).
-      // The code and saved settings stay; the panel is simply not inserted
-      // and the filter is not applied. To restore, drop the if (false) guard.
-      if (false) {
-        if (screenAnchor && screenAnchor.parentNode) {
-          screenAnchor.parentNode.insertBefore(sec, screenAnchor.nextSibling);
-        } else {
-          btMain.parentNode.insertBefore(sec, btMain);
-        }
-      }
-      state.mode = "off";
-      var modeEl = sec.querySelector("#bt-regime-mode");
-      var targetEl = sec.querySelector("#bt-regime-target");
-      var cardsEl = sec.querySelector("#bt-regime-cards");
-      var scoreControls = sec.querySelector("#bt-regime-score-controls");
-      var assignEl = document.createElement("div");
-      assignEl.className = "bt-regime-assign";
-      assignEl.id = "bt-regime-assign";
-      modeEl.value = state.mode;
-      targetEl.value = state.target;
-      function persist() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
-      function trendFam(id) {
-        if (/Slope/.test(id)) return id.replace(/\d+/g, "");
-        if (/RsiDiv/.test(id)) return id.replace(/(Up|Dn)$/, "");
-        if (/Higher/.test(id)) return "swingUp";
-        if (/Lower/.test(id)) return "swingDn";
-        if (/^sPx\d+(Up|Dn)$/.test(id)) return id.replace(/\d+/g, "");
-        if (/^tPx\d+(Up|Dn)$/.test(id)) return id.replace(/\d+/g, "");
-        if (/^(t|s)(Ema)?Cross(Dn)?\d+_\d+$/.test(id)) return id.replace(/\d+/g, "");
-        return id;
-      }
-      var TREND_NUM_DEFAULTS = { tMaDays: 200, tCrossShort: 20, tCrossLong: 50, tDdN: 5, tCuDd: 5, tNearPct: 3, tRsiUp: 50, tRsiDn: 50, sMaDays: 200, sCrossShort: 20, sCrossLong: 50, sNearPct: 3, sRsiUp: 50, sRsiDn: 50 };
-      function itemHtml(def, item) {
-        var parts = item.text.split(/\[NUM:(\w+)\]/);
-        var html = "";
-        for (var pi = 0; pi < parts.length; pi++) {
-          if (pi % 2 === 0) html += esc(parts[pi]);
-          else {
-            var key = parts[pi];
-            var cur = def.nums[key] == null ? TREND_NUM_DEFAULTS[key] : def.nums[key];
-            html += '<select class="bt-select bt-regime-num" data-trend-num="' + key + '" aria-label="数値">' + item.nums[key].map(function (v) { return '<option value="' + v + '"' + (String(cur) === String(v) ? " selected" : "") + ">" + v + "</option>"; }).join("") + "</select>";
-          }
-        }
-        return html;
-      }
-      function scoreInput(key, max) {
-        return '<input class="bt-select bt-regime-num" type="number" min="1" max="'+max+'" step="1" data-score-key="'+key+'" value="'+esc(state.scoreSettings[key])+'" style="width:52px;box-sizing:border-box">';
-      }
-      function renderCards() {
-        cardsEl.innerHTML = "";
-        if (state.mode === "off") { cardsEl.style.display = "none"; scoreControls.style.display="none"; return; }
-        cardsEl.style.display = "";
-        scoreControls.style.display="inline-flex";
-        scoreControls.style.flexWrap="wrap";
-        scoreControls.style.alignItems="center";
-        scoreControls.style.gap="8px 14px";
-        cardsEl.style.gridTemplateColumns = "repeat(" + (TREND_NAMES[state.mode].length + 1) + ", minmax(0, 1fr))";
-        var p = state.scoreSettings;
-        scoreControls.innerHTML=state.mode==="4"?'<span>200MA（固定）</span><span class="bt-res-note">傾き：10日前比（固定）</span>':'<span>移動平均線 MA 20/50/100（固定）</span><span class="bt-res-note">Pivot 10（固定）</span>';
-        var ma="MA", periods=trendMaLengths(p);
-        var names=TREND_NAMES[state.mode];
-        names.forEach(function(name,di){
-          var up=state.mode==="4"?di===1:di===0;
-          var down=di===names.length-1;
-          var card=document.createElement("div");card.className="bt-regime-card";
-          var h='<div class="bt-regime-card-head"><strong>'+esc(name)+'</strong>';
-          var stage2=state.mode==="4"&&di===1, stage4=state.mode==="4"&&di===3;
-          if(stage2) h+='<span>4 / 4 条件（固定）</span>';
-          else if(stage4) h+='<span>3 / 3 条件（固定）</span>';
-          else if(up||down) h+='<span>組み合わせ <label>'+(down&&state.mode==="3"?'<strong>3</strong>':scoreInput(up?"upThreshold":"downThreshold",10))+' / 10 条件以上'+(down&&state.mode==="3"?"（固定）":"")+'</label></span>';
-          h+='</div><div class="bt-regime-items">';
-          function group(title,items,checked){
-            h+='<div class="bt-regime-fam" aria-label="'+esc(title)+'">';
-            items.forEach(function(t){h+='<label class="bt-regime-item"><input type="checkbox"'+(checked===false?"":" checked")+' disabled aria-label="'+esc(t)+'（一括選択）"> '+esc(t)+'</label>';});
-            h+='</div>';
-          }
-          if(stage2){
-            group("Stage2への移行条件",["200MAが上向き","株価＞200MA","Stage1の抵抗線をブレイクアウト","ブレイクアウト時の出来高増加"]);
-            h+='<div class="bt-res-note">全条件必須。傾き：10日前比。抵抗線：Stage1の直前日までの最高値。出来高：直前20日平均の1.5倍以上。</div>';
-            h+='<div class="bt-res-note">移行後は200MAの2条件で継続判定。Stage4条件で下落へ移行。</div>';
-          }else if(stage4){
-            group("Stage4への移行条件",["200MAが下向き","株価＜200MA","Stage3の支持線を下抜け"]);
-            h+='<div class="bt-res-note">全条件必須。傾き：10日前比。支持線：Stage3の直前日までの最安値。出来高条件なし。</div>';
-            h+='<div class="bt-res-note">Stage1からの下落再開はStage1の支持線を使用。初回200MA傾き確定時はMAの2条件で初期判定。移行後はMAの2条件で継続。</div>';
-          }else if(up||down){
-            var op=up?"＞":"＜", slope=up?"上向き":"下向き";
-            ["MA"].forEach(function(kind){
-              var active=kind===ma;
-              group("株価と移動平均線 "+kind,periods.map(function(n){return "株価"+op+n+kind;}),active);
-              group("移動平均線の傾き "+kind,periods.map(function(n){return n+kind+"が"+slope;}),active);
-              group("移動平均線の配列 "+kind,[periods[0]+kind+op+periods[1]+kind,periods[1]+kind+op+periods[2]+kind],active);
-            });
-            group("高値・安値",up?["安値切り上げ","高値切り上げ・高値突破"]:["高値切り下げ","安値切り下げ・安値割れ"]);
-            h+='<div class="bt-res-note">反対方向より高得点。傾き：3・5・10日前比（固定）</div>';
-          }else{
-            h+='<div class="bt-regime-group">移行条件</div>';
-            group("移行条件",state.mode==="3"?["上昇・下落の確定条件をいずれも満たさない"]:di===0?["Stage2未成立・Stage4条件未成立","Stage2条件・Stage4条件のいずれも未成立"]:["Stage2成立後に200MAの上向きまたは株価＞200MAを満たさない","Stage4条件未成立"]);
-          }
-          card.innerHTML=h+'</div>';cardsEl.appendChild(card);
-        });
-        cardsEl.appendChild(assignEl);
-      }
-      function trendSummary(def) {
-        var i=state.defs[state.mode].indexOf(def), p=state.scoreSettings;
-        var up=state.mode==="4"?i===1:i===0;
-        if(state.mode==="4"&&i===1)return "株価＞200MA・200MA上向き（2/2）";
-        if(state.mode==="4"&&i===3)return "株価＜200MA・200MA下向き（2/2）";
-        if(up||i===state.defs[state.mode].length-1) return "MA "+trendMaLengths(p).join("/")+" "+(up?"上昇":"下落")+" "+(up?p.upThreshold:state.mode==="3"?3:p.downThreshold)+"/10以上";
-        return state.mode==="3"?"上昇・下落未確定":i===0?"Stage2未成立・Stage4条件未成立":"Stage2成立後に200MA条件が崩れる";
-      }
-      function filterOn(di) { var f = state.filter[state.mode]; return !f || f[di] !== false; }
-      function renderAssign() {
-        assignEl.innerHTML = "";
-        if (state.mode === "off") { assignEl.style.display = "none"; return; }
-        assignEl.style.display = "";
-        var names = TREND_NAMES[state.mode];
-        var title = document.createElement("div");
-        title.className = "bt-regime-assign-title";
-        title.textContent = "絞り込むトレンド";
-        assignEl.appendChild(title);
-        names.forEach(function (name, di) {
-          var row = document.createElement("label");
-          row.className = "bt-regime-assign-row";
-          row.innerHTML = '<input type="checkbox" class="bt-regime-filter" data-card="' + di + '"' + (filterOn(di) ? " checked" : "") + '><span class="bt-regime-assign-name">' + esc(name) + '</span>';
-          assignEl.appendChild(row);
-        });
-      }
-      modeEl.addEventListener("change", function () { state.mode = modeEl.value; persist(); renderCards(); renderAssign(); });
-      targetEl.addEventListener("change", function () { state.target = targetEl.value; persist(); });
-      sec.addEventListener("change", function (e) {
-        var t = e.target;
-        if (!t || !t.getAttribute) return;
-        var sk=t.getAttribute("data-score-key"); if(sk){if(sk==="maPeriods"||sk==="maType"){return;}else {var v=Number(t.value);if(!Number.isInteger(v)||v<1||v>Number(t.max)){t.value=state.scoreSettings[sk];return;}state.scoreSettings[sk]=v;}persist();renderCards();renderAssign();return;}
-        if (t.classList.contains("bt-regime-astrat")) {
-          var da = parseInt(t.getAttribute("data-card"), 10);
-          if (!isNaN(da) && state.mode !== "off") { state.defs[state.mode][da].strat = parseInt(t.value, 10); persist(); }
-          return;
-        }
-        if (t.classList.contains("bt-regime-filter")) {
-          var fd = parseInt(t.getAttribute("data-card"), 10);
-          if (!isNaN(fd) && state.mode !== "off") {
-            if (!Array.isArray(state.filter[state.mode])) state.filter[state.mode] = TREND_NAMES[state.mode].map(function () { return true; });
-            state.filter[state.mode][fd] = !!t.checked;
-            persist();
-          }
-          return;
-        }
-        if (t.classList.contains("bt-regime-num")) {
-          var cardEl = t.closest(".bt-regime-card");
-          var ckEl = cardEl ? cardEl.querySelector(".bt-regime-ck") : null;
-          var dnum = ckEl ? parseInt(ckEl.getAttribute("data-card"), 10) : NaN;
-          if (!isNaN(dnum) && state.mode !== "off") { state.defs[state.mode][dnum].nums[t.getAttribute("data-trend-num")] = parseFloat(t.value); persist(); }
-          return;
-        }
-        var di = parseInt(t.getAttribute("data-card"), 10);
-        if (isNaN(di) || state.mode === "off") return;
-        var def = state.defs[state.mode][di];
-        if (t.classList.contains("bt-regime-ck")) {
-          var id = t.value;
-          if (t.checked) { if (def.items.indexOf(id) < 0) def.items.push(id); }
-          else def.items = def.items.filter(function (x) { return x !== id; });
-          persist();
-        }
-        else if (t.classList.contains("bt-regime-joinck")) { def.join = t.value; var jc = t.closest(".bt-regime-card"); if (jc) jc.querySelectorAll(".bt-regime-joinck").forEach(function (b) { b.checked = b.value === def.join; }); persist(); }
-      });
-      renderCards();
-      renderAssign();
-      return {
-        collect: function () {
-          if (state.mode === "off") return null;
-          return {
-            target: state.target,
-            mode: state.mode, scoreSettings: Object.assign({},state.scoreSettings,{maType:"SMA",maPeriods:"20/50/100"},state.mode==="3"?{downThreshold:3}:{}),
-            names: TREND_NAMES[state.mode].slice(),
-            defs: state.defs[state.mode].map(function (d, i) { return { items: d.items.slice(), nums: Object.assign({}, d.nums), join: d.join, enabled: filterOn(i) }; })
-          };
-        }
-      };
-    })();
-
     function checked(group) {
       return Array.from(panel.querySelectorAll('input[type="checkbox"][data-bt="' + group + '"]:checked')).map(function (b) { return b.value; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
     }
@@ -2405,7 +1886,7 @@
             return;
           }
           var res = runBacktest(rows, {
-            fromIdx: fromIdx, toIdx: toIdx, regime: cfgBase.regime || null, buy: cfgBase.buy, sell: cfgBase.sell, screen: cfgBase.screen, buyFormula: cfgBase.buyFormula, sellFormula: cfgBase.sellFormula,
+            fromIdx: fromIdx, toIdx: toIdx, buy: cfgBase.buy, sell: cfgBase.sell, screen: cfgBase.screen, buyFormula: cfgBase.buyFormula, sellFormula: cfgBase.sellFormula,
             ddLimit: cfgBase.ddLimit, rsiBuy: rsiBuyVal, dropPct: dropPctVal, ddSell: ddSellVal, lossPct: lossPctVal, highPct: highPctVal, bounceCloseSigma: bounceCloseSigmaVal, streakSigma: streakSigmaVal, sigmaRiseSigma: sigmaRiseSigmaVal, streakRiseSigma: streakRiseSigmaVal, sellExecTiming: (document.getElementById("bt-sell-exec-timing") || {}).value || "open", buyExecTiming: (document.getElementById("bt-buy-exec-timing") || {}).value || "open", maDays: maDaysVal, bollSigma: bollSigmaVal, bollSellSigma: bollSellSigmaVal, breakoutDays: breakoutDaysVal, pbTrendPivot: 20, pbTrendTol: 0, pbMA: numOf("pbMA"), pbMATol: 0, pbFibPivot: numOf("pbFibPivot"), pbFib: numOf("pbFib"), pbHighDays: numOf("pbHighDays"), pbHighPct: numOf("pbHighPct"), pbSigmaDays: numOf("pbSigmaDays"), pbSigma: numOf("pbSigma"), pbBreakDays: numOf("pbBreakDays"), pbBreakAge: numOf("pbBreakAge"), pbBreakTol: numOf("pbBreakTol"), chBPivot: 3, chBRise: 20, chBMinDepth: 8, chBMaxDepth: 40, chBRim: 10, chBHandle: 15, chBMinDays: 3, chBMaxDays: 30, chBVolume: 1.2, chDPivot: 3, chDRise: 20, chDMinDepth: 8, chDMaxDepth: 40, chDRim: 10, chDHandle: 15, chDMinDays: 3, chDMaxDays: 30, profitPct: profitPctVal, holdDays: holdDaysVal, reentry: slotsApi.activeReentry(), exitRules: slotsApi.activeExitRules(), startHeld: slotsApi.activeStartHeld()
           });
           out.push({ title: title, out: res });
@@ -3253,7 +2734,6 @@
       var fromVal = normDate((document.getElementById("bt-from") || {}).value);
       var toVal = normDate((document.getElementById("bt-to") || {}).value);
       var periodYears = parseInt((document.getElementById("bt-period") || {}).value || "3", 10);
-      var regimeReq = regimeApi.collect();
 
       runBtn.disabled = true;
       results.innerHTML = '<p class="bt-res-note">実行中…</p>';
@@ -3268,25 +2748,6 @@
         return Promise.all(jobs).then(function (loaded) { return { names: names, loaded: loaded }; });
       }).then(function (ctx) {
         return { names: ctx.names, loaded: ctx.loaded };
-      }).then(function (ctx) {
-        if (!regimeReq) { ctx.regimeObj = null; return ctx; }
-        return (regimeReq.scoreSettings ? Promise.resolve([]) : loadBenchRows(regimeReq.target, fromVal, toVal)).then(function (brows) {
-          if (!regimeReq.scoreSettings && (!brows || brows.length < 2)) { ctx.regimeObj = null; return ctx; }
-          var byDate = regimeReq.scoreSettings ? new Map() : computeTrendIdx(brows, regimeReq.defs);
-          var nums = {};
-          panel.querySelectorAll("[data-bt-num]").forEach(function (el) { nums[el.getAttribute("data-bt-num")] = el.value; });
-          var base = stratCfg({buy: buyCfg, sell: sell, screen: screen, nums: nums, buyFormula: buyFormulaNow, sellFormula: sellFormulaNow, reentry: slotsApi.activeReentry(), exitRules: slotsApi.activeExitRules(), startHeld: slotsApi.activeStartHeld()}, null);
-          // Checked trends apply the buy conditions as-is; unchecked
-          // trends take no new buys (GRW 2026-12-13).
-          var strategies = regimeReq.defs.map(function (def, di) {
-            if (!def.enabled) return null;
-            var sc = Object.assign({}, base);
-            sc.__name = regimeReq.names[di];
-            return sc;
-          });
-          ctx.regimeObj = { byDate: byDate, strategies: strategies, names: regimeReq.names, defs: regimeReq.defs, mode: regimeReq.mode, scoreSettings: regimeReq.scoreSettings };
-          return ctx;
-        }).catch(function () { ctx.regimeObj = null; return ctx; });
       }).then(function (ctx) {
         var entries = [];
         ctx.loaded.forEach(function (item) {
@@ -3308,7 +2769,7 @@
             return;
           }
           var out = runBacktest(rows, {
-            fromIdx: fromIdx, toIdx: toIdx, judgeRows: item.judgeRows || null, regime: ctx.regimeObj || null, buy: buyCfg, sell: sell, screen: screen, buyFormula: buyFormulaNow, sellFormula: sellFormulaNow,
+            fromIdx: fromIdx, toIdx: toIdx, judgeRows: item.judgeRows || null, buy: buyCfg, sell: sell, screen: screen, buyFormula: buyFormulaNow, sellFormula: sellFormulaNow,
             ddLimit: ddLimit, rsiBuy: rsiBuyVal, dropPct: dropPctVal, ddSell: ddSellVal, lossPct: lossPctVal, highPct: highPctVal, bounceCloseSigma: bounceCloseSigmaVal, streakSigma: streakSigmaVal, sigmaRiseSigma: sigmaRiseSigmaVal, streakRiseSigma: streakRiseSigmaVal, sellExecTiming: (document.getElementById("bt-sell-exec-timing") || {}).value || "open", buyExecTiming: (document.getElementById("bt-buy-exec-timing") || {}).value || "open", maDays: maDaysVal, bollSigma: bollSigmaVal, bollSellSigma: bollSellSigmaVal, breakoutDays: breakoutDaysVal, pbTrendPivot: 20, pbTrendTol: 0, pbMA: numOf("pbMA"), pbMATol: 0, pbFibPivot: numOf("pbFibPivot"), pbFib: numOf("pbFib"), pbHighDays: numOf("pbHighDays"), pbHighPct: numOf("pbHighPct"), pbSigmaDays: numOf("pbSigmaDays"), pbSigma: numOf("pbSigma"), pbBreakDays: numOf("pbBreakDays"), pbBreakAge: numOf("pbBreakAge"), pbBreakTol: numOf("pbBreakTol"), chBPivot: 3, chBRise: 20, chBMinDepth: 8, chBMaxDepth: 40, chBRim: 10, chBHandle: 15, chBMinDays: 3, chBMaxDays: 30, chBVolume: 1.2, chDPivot: 3, chDRise: 20, chDMinDepth: 8, chDMaxDepth: 40, chDRim: 10, chDHandle: 15, chDMinDays: 3, chDMaxDays: 30, profitPct: profitPctVal, holdDays: holdDaysVal, reentry: slotsApi.activeReentry(), exitRules: slotsApi.activeExitRules(), startHeld: slotsApi.activeStartHeld()
           });
           entries.push({ title: title, out: out });
@@ -3320,16 +2781,6 @@
         slotsApi.activeReentry().forEach(function (r) { applied.push("再エントリー：" + condLabel("sell", r.sell) + "で売った後は" + condLabel("buy", r.buy) + "で買い戻す"); });
         slotsApi.activeExitRules().forEach(function (r) { applied.push("撤退ルール：" + condLabel("buy", r.buy) + "で買った後は" + condLabel("sell", r.sell) + "でのみ売る"); });
         if (slotsApi.activeStartHeld()) applied.push("最初から保有した状態で開始");
-        if (ctx.regimeObj) {
-          var onNames = ctx.regimeObj.names.filter(function (nm, i) { return !!ctx.regimeObj.strategies[i]; });
-          applied.push("スクリーニング（トレンド）：" + (onNames.length ? onNames.join("・") : "なし（新規買いなし）"));
-          var bd = {};
-          entries.forEach(function (e) { if (e.out) e.out.trades.forEach(function (t) { if (t.trend && !t.open) { var b = bd[t.trend] || (bd[t.trend] = { n: 0, w: 0, s: 0 }); b.n++; b.s += t.ret; if (t.ret > 0) b.w++; } }); });
-          var bdTxt = ctx.regimeObj.names.filter(function (nm) { return bd[nm]; }).map(function (nm) { var b = bd[nm]; return nm + " " + b.n + "件（勝率" + Math.round(b.w / b.n * 100) + "%・平均" + (b.s / b.n * 100).toFixed(1) + "%）"; }).join(" / ");
-          if (bdTxt) applied.push("トレンド別内訳：" + bdTxt);
-        } else if (regimeReq) {
-          applied.push("トレンド判定データを取得できなかったため、トレンドは適用されませんでした");
-        }
         if (ctx.loaded.some(function (it) { return UNDERLYING[it.code]; })) applied.push(JUDGE_NOTE);
         var notes = '<p class="bt-res-note">適用した条件：' + esc(applied.join(" / ") || "なし") + "<br>" + btExecNote() + "手数料・税金は含みません。シャープレシオは日次リターンから計算しています（無リスク金利0）。" + (buy.length ? "" : "買い条件（判定できるもの）が未選択のため、対象銘柄は期間開始の翌営業日に買います。") + "</p>";
         if (skipped.length) {
@@ -3337,14 +2788,14 @@
         }
         var finish = function () {
           results.innerHTML = '<div id="bt-stock-results"></div>' + notes;
-          renderStockResults(document.getElementById("bt-stock-results"), entries, { stratName: ctx.regimeObj ? "トレンド" : slotsApi.activeName() });
+          renderStockResults(document.getElementById("bt-stock-results"), entries, { stratName: slotsApi.activeName() });
         };
         if (indexKeys.length) {
           var endYear = toVal ? +toVal.slice(0, 4) : new Date().getFullYear();
           var startYear = fromVal ? +fromVal.slice(0, 4) : 1971;
           var indexYears = [];
           for (var iy = startYear - 1; iy <= endYear; iy++) indexYears.push(iy);
-          loadIndexEntries(indexKeys, indexYears, { regime: ctx.regimeObj || null, buy: buyCfg, sell: sell, screen: screen, buyFormula: buyFormulaNow, sellFormula: sellFormulaNow, ddLimit: ddLimit }, fromVal, toVal, periodYears)
+          loadIndexEntries(indexKeys, indexYears, { buy: buyCfg, sell: sell, screen: screen, buyFormula: buyFormulaNow, sellFormula: sellFormulaNow, ddLimit: ddLimit }, fromVal, toVal, periodYears)
             .then(function (ixEntries) { entries.push.apply(entries, ixEntries); finish(); })
             .catch(function () { finish(); });
         } else {
