@@ -178,7 +178,7 @@ div.rank-entry.ind-jump:hover{background:#eef4fc}
 .bt-screen-note{font-size:12px;color:#1d4ed8}
 .bt-screen-run{padding:5px 18px;border:1px solid #2563eb;background:#2563eb;color:#fff;border-radius:6px;font-size:13px;cursor:pointer}
 .bt-group{font-size:12px;font-weight:700;color:#64748b;margin:10px 0 2px}
-.bt-block.sell .bt-item{display:flex;align-items:center;gap:6px}.bt-block .bt-item.bt-item-wide{flex:1 1 100%;max-width:100%}
+.bt-block.sell .bt-item{display:flex;align-items:center;gap:6px}.bt-block .bt-item.bt-item-indent{margin-left:14px}.bt-block .bt-item.bt-item-wide{flex:1 1 100%;max-width:100%}
 .bt-re-inline{margin-left:auto;font-size:12px;color:#475569;white-space:nowrap}
 .bt-re-for{width:176px}
 .bt-pat-label{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -299,8 +299,9 @@ div.rank-entry.ind-jump:hover{background:#eef4fc}
 <div class="bt-block buy" data-signal-block="buy-trend">
 <div class="bt-block-head"><h3>買い条件（順張り）</h3><button type="button" class="bt-clear" data-bt-clear="buy">すべて外す</button></div>
 <p class="bt-group">ブレイクアウト</p>
-<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="priceMa5" aria-label="条件を有効化"></span><span class="bt-item-text">株価＞5MA</span></div>
-<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="priceMa20" aria-label="条件を有効化"></span><span class="bt-item-text">株価＞20MA</span></div>
+<p class="bt-group bt-group-parent">移動平均線</p>
+<div class="bt-item bt-item-indent"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="priceMa5" aria-label="条件を有効化"></span><span class="bt-item-text">株価＞5MA</span></div>
+<div class="bt-item bt-item-indent"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="priceMa20" aria-label="条件を有効化"></span><span class="bt-item-text">株価＞20MA</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="smaGc5_25" aria-label="条件を有効化"></span><span class="bt-item-text">5MA＞25MA</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="highRenew3" aria-label="条件を有効化"></span><span class="bt-item-text">3日来高値更新</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="highRenew5" aria-label="条件を有効化"></span><span class="bt-item-text">5日来高値更新</span></div>
