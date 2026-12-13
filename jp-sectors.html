@@ -339,12 +339,12 @@ div.rank-entry.ind-jump:hover{background:#eef4fc}
 <div class="bt-block-head"><h3>売り条件</h3><button type="button" class="bt-clear" data-bt-clear="sell">すべて外す</button></div>
 <p class="bt-group bt-group-parent">利確</p>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="takeProfit" aria-label="条件を有効化"></span><span class="bt-item-text">買値から<select class="bt-select" data-bt-num="profitPct" aria-label="利確の上昇率"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10" selected>10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option></select>%上昇</span></div>
-<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="rsiLe75" aria-label="条件を有効化"></span><span class="bt-item-text">RSI(14)が75以上</span></div>
-<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="rsiLe80" aria-label="条件を有効化"></span><span class="bt-item-text">RSI(14)が80以上</span></div>
-<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="rsiLe85" aria-label="条件を有効化"></span><span class="bt-item-text">RSI(14)が85以上</span></div>
-<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="bollingerUp2" aria-label="条件を有効化"></span><span class="bt-item-text">ボリンジャーバンド(20) +2σ以上</span></div>
-<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="bollingerUp25" aria-label="条件を有効化"></span><span class="bt-item-text">ボリンジャーバンド(20) +2.5σ以上</span></div>
-<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="bollingerUp3" aria-label="条件を有効化"></span><span class="bt-item-text">ボリンジャーバンド(20) +3σ以上</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="rsiLe75" aria-label="条件を有効化"></span><span class="bt-item-text">RSI(14)≧75</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="rsiLe80" aria-label="条件を有効化"></span><span class="bt-item-text">RSI(14)≧80</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="rsiLe85" aria-label="条件を有効化"></span><span class="bt-item-text">RSI(14)≧85</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="bollingerUp2" aria-label="条件を有効化"></span><span class="bt-item-text">BB(20)≧+2σ</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="bollingerUp25" aria-label="条件を有効化"></span><span class="bt-item-text">BB(20)≧+2.5σ</span></div>
+<div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="bollingerUp3" aria-label="条件を有効化"></span><span class="bt-item-text">BB(20)≧+3σ</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="holdDays10" aria-label="条件を有効化"></span><span class="bt-item-text">保有期間：10日</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="holdDays20" aria-label="条件を有効化"></span><span class="bt-item-text">保有期間：20日</span></div>
 <div class="bt-item"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="holdDays40" aria-label="条件を有効化"></span><span class="bt-item-text">保有期間：40日</span></div>
@@ -1194,7 +1194,7 @@ document.addEventListener('click',function(e){
  }
 });
 </script>
-<script src="./backtest.js?v=20261213stage13" defer></script>
+<script src="./backtest.js?v=20261213stage14" defer></script>
 <script>
 (function(){
   const btn=document.getElementById('bt-export-all-jp'), status=document.getElementById('bt-export-all-jp-status');
