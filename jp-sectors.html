@@ -323,6 +323,8 @@ div.rank-entry.ind-jump:hover{background:#eef4fc}
 <div class="bt-item bt-item-indent" style="margin-left:28px"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="rsi2Le5" aria-label="条件を有効化"></span><span class="bt-item-text">RSI(2)≦5</span></div>
 <div class="bt-item bt-item-indent" style="margin-left:28px"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="rsiLe25" aria-label="条件を有効化"></span><span class="bt-item-text">RSI(14)≦25</span></div>
 <div class="bt-item bt-item-indent" style="margin-left:28px"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="rsiLe30" aria-label="条件を有効化"></span><span class="bt-item-text">RSI(14)≦30</span></div>
+<div class="bt-item bt-item-indent" style="margin-left:28px"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="rsiLe35" aria-label="条件を有効化"></span><span class="bt-item-text">RSI(14)≦35</span></div>
+<div class="bt-item bt-item-indent" style="margin-left:28px"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="rsiLe40" aria-label="条件を有効化"></span><span class="bt-item-text">RSI(14)≦40</span></div>
 <p class="bt-group bt-group-parent" style="margin-left:14px">下落率</p>
 <div class="bt-item bt-item-indent" style="margin-left:28px"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="bounceClose" aria-label="条件を有効化"></span><span class="bt-item-text">前日に<select class="bt-select" data-bt-num="bounceCloseSigma" aria-label="引け成行買いのσ閾値"><option value="1.5">1.5</option><option value="1.6">1.6</option><option value="1.7">1.7</option><option value="1.8">1.8</option><option value="1.9">1.9</option><option value="2" selected>2</option><option value="2.1">2.1</option><option value="2.2">2.2</option><option value="2.3">2.3</option><option value="2.4">2.4</option><option value="2.5">2.5</option><option value="2.6">2.6</option><option value="2.7">2.7</option><option value="2.8">2.8</option><option value="2.9">2.9</option><option value="3">3</option></select>σ以上下落したとき、引け成行で買う</span></div>
 <div class="bt-item bt-item-indent" style="margin-left:28px"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="buy" value="streakDrop" aria-label="条件を有効化"></span><span class="bt-item-text">連続下落が<select class="bt-select" data-bt-num="streakSigma" aria-label="連続下落のσ"><option value="1.5">1.5</option><option value="1.6">1.6</option><option value="1.7">1.7</option><option value="1.8">1.8</option><option value="1.9">1.9</option><option value="2.0" selected>2.0</option><option value="2.1">2.1</option><option value="2.2">2.2</option><option value="2.3">2.3</option><option value="2.4">2.4</option><option value="2.5">2.5</option><option value="2.6">2.6</option><option value="2.7">2.7</option><option value="2.8">2.8</option><option value="2.9">2.9</option><option value="3.0">3.0</option></select>σ以上</span></div>
@@ -1192,7 +1194,7 @@ document.addEventListener('click',function(e){
  }
 });
 </script>
-<script src="./backtest.js?v=20261213stage18" defer></script>
+<script src="./backtest.js?v=20261213stage19" defer></script>
 <script>
 (function(){
   const btn=document.getElementById('bt-export-all-jp'), status=document.getElementById('bt-export-all-jp-status');
