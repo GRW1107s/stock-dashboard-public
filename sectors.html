@@ -94,7 +94,7 @@
 .page-tabs a[aria-current="page"]{position:relative;z-index:1}
 
 
-.bt-grid.bt-signal-grid{grid-template-columns:repeat(2,minmax(260px,1fr));align-items:stretch;overflow-x:auto;width:100%}.bt-signal-grid>.bt-block{min-width:0}.bt-signal-grid>.bt-block[data-signal-block="buy"]{grid-row:1;grid-column:1}.bt-signal-grid>.bt-block[data-signal-block="sell"]{grid-row:1;grid-column:2}.bt-signal-grid .bt-item{max-width:100%;white-space:normal}.bt-signal-grid>.bt-block.sell .bt-item.bt-item-wide{flex:1 1 100%;max-width:100%}.bt-signal-grid .bt-fam{flex:1 1 100%}.bt-main>#bt-strat-tabs{display:none!important}
+.bt-grid.bt-signal-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;width:100%}.bt-signal-grid>.bt-block{min-width:0}.bt-signal-grid>.bt-block[data-signal-block="buy"]{grid-row:1;grid-column:1}.bt-signal-grid>.bt-block[data-signal-block="sell"]{grid-row:1;grid-column:2}.bt-signal-grid .bt-item{max-width:100%;white-space:normal}.bt-signal-grid>.bt-block.sell .bt-item.bt-item-wide{flex:1 1 100%;max-width:100%}.bt-signal-grid .bt-fam{flex:1 1 100%}.bt-main>#bt-strat-tabs{display:none!important}
 </style><link rel="stylesheet" href="./dashboard-nav.css?v=20261106inset30"><link rel="stylesheet" href="./sector-screener.css?v=20261119tgt"><script src="./dashboard-nav.js?v=20261128resultsrestore" defer></script><script src="./asof-date.js?v=20261118asof" defer></script><script src="./industry-ja.js?v=20261117gics" defer></script><script src="./us-industry-panels.js?v=20261125rk" defer></script><script src="./sector-column-filter.js?v=20261119qoq" defer></script><script src="./sector-screener.js?v=20261213scr" defer></script></head><body><main><nav class="page-tabs" aria-label="ページ切り替え"><a href="./index.html">市場概況</a><a href="./jp-sectors.html">日本株</a><a href="./sectors.html" aria-current="page">米国株</a><a href="./us-anomalies.html">米国アノマリー</a><a href="./jp-themes.html">日本株テーマ投資</a></nav>
 <h1>S&P500 11セクター 日次観測</h1><p class="sub">11セクターETFの騰落率・出来高増減率・判定</p>
 <div class="guide"><span class="dot buy">✓</span> 買い集め：上昇＋出来高増加　 <span class="dot sell">×</span> 売り抜け：−0.20%以下＋出来高増加　 <span class="ftd">FTD</span> 反発試行4日目以降に+1.25%以上＋出来高増加<br><span class="muted">「強さ」はETFの当日騰落率−SPYの当日騰落率（％ポイント）。判定はETFの出来高を使用した独自の簡易指標で、セクター全銘柄への資金流入を直接測定するものではありません。<br>※ IBD公式判定の完全再現ではなく、Stalling Dayは含みません。</span><div class="dd-expiry-note" aria-label="DDの失効条件"><strong>DD失効条件</strong> ① 発生日から25取引日が経過 ② DD当日の終値から5%以上上昇。どちらかに該当すると有効DD件数から除外します。</div></div>
@@ -152,17 +152,17 @@
 .bt-sweep-table tr.sel td:first-child{box-shadow:inset 2px 0 0 #2563eb,inset 0 2px 0 #2563eb,inset 0 -2px 0 #2563eb}
 .bt-sweep-table tr.sel td:last-child{box-shadow:inset -2px 0 0 #2563eb,inset 0 2px 0 #2563eb,inset 0 -2px 0 #2563eb}
 
-.bt-main{display:flex;gap:14px;align-items:flex-start;margin-top:12px}
+.bt-main{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,3fr) minmax(0,2fr);gap:14px;align-items:start;margin-top:12px}
 .bt-strat-tabs{display:flex;flex-direction:column;gap:6px;min-width:148px}
 .bt-strat-tab{display:flex;align-items:center;gap:7px;border:1px solid #d7e0ea;border-radius:8px;padding:8px 10px;background:#f8fafc;cursor:pointer;font-size:14px;text-align:left;width:100%;color:#000}
 .bt-strat-tab.active{background:#e8eefc;border-color:#2563eb;font-weight:700;color:#000}
-.bt-main .bt-grid{flex:1;min-width:0}
-.bt-exec-col{display:flex;flex-direction:column;gap:14px;flex:0 0 auto}
+.bt-main>.bt-grid{grid-column:1/3;min-width:0}
+.bt-exec-col{display:flex;flex-direction:column;gap:14px;min-width:0;grid-column:3}.bt-exec-col .bt-block{min-width:0}.bt-exec-col select{max-width:100%}
 .bt-exec-note{display:block;color:#64748b;font-size:11px;margin-top:2px}
 .bt-block.screen{margin-top:12px}
 .bt-screen-row{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}.bt-holdings-block input[type="radio"]{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:13px;height:13px;border:1px solid #767676;border-radius:2px;background:#fff;display:inline-grid;place-content:center;cursor:pointer}.bt-holdings-block input[type="radio"]:checked{background:#2563eb;border-color:#2563eb}.bt-holdings-block input[type="radio"]:checked::before{content:"";display:block;box-sizing:border-box;width:5px;height:8px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:translateY(-1px) rotate(45deg)}.bt-holdings-block input[type="radio"]:focus-visible{outline:2px solid #2563eb;outline-offset:2px}.bt-screen-row .bt-rs-formula{overflow-wrap:anywhere}@media(max-width:1100px){.bt-screen-row{grid-template-columns:repeat(2,minmax(0,1fr))}.bt-screen-row>[data-signal-block="screen-cap"]{grid-column:1/-1}}@media(max-width:650px){.bt-screen-row{grid-template-columns:minmax(0,1fr)}}.bt-rs-row{display:flex;flex-wrap:wrap;gap:6px 18px}.bt-rs-formula{margin-top:12px;padding-top:12px;font-size:12px;color:#475569;line-height:1.8}
 .bt-screen-row>.bt-block.screen{min-width:0;display:flex;flex-direction:column;justify-content:flex-start}.bt-screen-row .bt-block-head{flex:none}.bt-screen-row .bt-block-foot{margin-top:auto;padding-top:10px}
-@media (max-width:760px){.bt-main{flex-direction:column}.bt-strat-tabs{flex-direction:row;flex-wrap:wrap}.bt-strat-tab{width:auto}}
+@media (max-width:1000px){.bt-main{grid-template-columns:repeat(2,minmax(0,1fr))}.bt-main>.bt-grid,.bt-main>.bt-exec-col{grid-column:1/-1}.bt-main>.bt-exec-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:650px){.bt-main{grid-template-columns:minmax(0,1fr)}.bt-grid.bt-signal-grid{grid-template-columns:minmax(0,1fr)}.bt-signal-grid>.bt-block[data-signal-block="buy"],.bt-signal-grid>.bt-block[data-signal-block="sell"]{grid-column:1;grid-row:auto}.bt-main>.bt-exec-col{display:flex;flex-direction:column}.bt-strat-tabs{flex-direction:row;flex-wrap:wrap}.bt-strat-tab{width:auto}}
 
 @media (max-width:640px){.bt-grid{grid-template-columns:1fr}}
 .bt-block{border:1px solid #dbe3ec;border-radius:10px;padding:10px 12px;background:#fff}
