@@ -865,6 +865,13 @@
     var panel = document.getElementById("backtest-panel");
     if (!panel) return;
     var MARKET = panel.getAttribute("data-bt-market") || "jp";
+    // Fixed checkbox logic on the US backtest page; other pages retain their formula editor.
+    var fixedLogic = panel.getAttribute("data-bt-fixed-logic");
+    function checkboxFormula(group, ids) {
+      // "No stop loss" is not an exit trigger.
+      var enabled = ids.filter(function(id) { return group !== "sell" || id !== "lossNone"; });
+      return buildDefaultFormula(enabled, group === "sell" && fixedLogic === "buy-and-sell-or" ? enabled : []);
+    }
     function ohlcvUrl(code) {
       return MARKET === "us" ? "ohlcv/us/" + code + ".json" : "ohlcv/jp/" + code + "-T.json";
     }
@@ -1279,7 +1286,10 @@
     var curFormulas = { buy: [], sell: [] };
     var formulaSel = { buy: -1, sell: -1 };
     var formulaValid = { buy: true, sell: true };
-    if (window.__btSavedFormulas) {
+    if (fixedLogic) {
+      curFormulas.buy = checkboxFormula("buy", checked("buy"));
+      curFormulas.sell = checkboxFormula("sell", checked("sell"));
+    } else if (window.__btSavedFormulas) {
       curFormulas.buy = (window.__btSavedFormulas.buy || []).slice();
       curFormulas.sell = (window.__btSavedFormulas.sell || []).slice();
     } else if (window.__btSavedRoles) {
@@ -1291,7 +1301,7 @@
     }
     function chipLabel(group, id) { return condLabel(group, id); }
     function formulaText(tokens, group, ids) {
-      if (!tokens.length) return ids.map(function (id) { return condLabel(group, id); }).join(group === "buy" ? " かつ " : " または ");
+      if (!tokens.length) return ids.map(function (id) { return condLabel(group, id); }).join(group === "buy" || fixedLogic === "and" ? " かつ " : " または ");
       return tokens.map(function (tk) {
         if (tk === "and") return " かつ ";
         if (tk === "or") return " または ";
@@ -1573,7 +1583,7 @@
     }
     window.__btFormulas = {
       get: function () { return { buy: curFormulas.buy.slice(), sell: curFormulas.sell.slice() }; },
-      set: function (b, s2) { curFormulas.buy = (b || []).slice(); curFormulas.sell = (s2 || []).slice(); renderFormula("buy"); renderFormula("sell"); }
+      set: function (b, s2) { curFormulas.buy = fixedLogic ? checkboxFormula("buy", checked("buy")) : (b || []).slice(); curFormulas.sell = fixedLogic ? checkboxFormula("sell", checked("sell")) : (s2 || []).slice(); renderFormula("buy"); renderFormula("sell"); }
     };
     panel.addEventListener("change", function (e) {
       if (panel.dataset.applying) return;
@@ -1581,6 +1591,7 @@
       if (!tg || !tg.getAttribute) return;
       var grp = tg.getAttribute("data-bt");
       if ((grp !== "buy" && grp !== "sell") || tg.type !== "checkbox") return;
+      if (fixedLogic) { setFormula(grp, checkboxFormula(grp, checked(grp))); return; }
       var tokens = curFormulas[grp].slice();
       if (tg.checked) {
         if (tokens.indexOf(tg.value) < 0) {
@@ -1635,7 +1646,7 @@
       }
       function blank() { return { buy: [], sell: [], buyFormula: [], sellFormula: [], nums: {}, cmp: false, reentry: [], exitRules: [], startHeld: false }; }
       function collectDom() {
-        var st = { buy: checked("buy"), sell: checked("sell"), buyFormula: curFormulas.buy.slice(), sellFormula: curFormulas.sell.slice(), nums: {}, reentry: readReentryDom(), exitRules: curExitRules.map(function (r) { return { buy: r.buy, sell: r.sell }; }), startHeld: !!((panel.querySelector("#bt-start-held") || {}).checked) };
+        var st = { buy: checked("buy"), sell: checked("sell"), buyFormula: fixedLogic ? checkboxFormula("buy", checked("buy")) : curFormulas.buy.slice(), sellFormula: fixedLogic ? checkboxFormula("sell", checked("sell")) : curFormulas.sell.slice(), nums: {}, reentry: readReentryDom(), exitRules: curExitRules.map(function (r) { return { buy: r.buy, sell: r.sell }; }), startHeld: !!((panel.querySelector("#bt-start-held") || {}).checked) };
         panel.querySelectorAll("[data-bt-num]").forEach(function (n) { st.nums[n.getAttribute("data-bt-num")] = n.value; });
         return st;
       }
@@ -1697,6 +1708,10 @@
         var keepSell = function (id) { return !!id && ["macdCrossDn","ddGe","emaCrossDn9_50","maCrossDn20_50","maCrossDn20_200","maCrossDn50_200","bollingerUpR025","rsiDivDn","adlDivDn"].indexOf(id) < 0; };
         sl.sell = sl.sell.filter(keepSell);
         sl.sellFormula = normalizeFormula(sl.sellFormula.filter(keepSell));
+        if (fixedLogic) {
+          sl.buyFormula = checkboxFormula("buy", sl.buy);
+          sl.sellFormula = checkboxFormula("sell", sl.sell);
+        }
         sl.reentry = sl.reentry.filter(function (r) { return r && keepBuy(r.buy) && keepSell(r.sell); });
         sl.exitRules = sl.exitRules.filter(function (r) { return r && keepBuy(r.buy) && keepSell(r.sell); });
         sl.startHeld = !!sl.startHeld;
@@ -1718,8 +1733,9 @@
           var on = list.indexOf(b.value) >= 0;
           if (b.checked !== on) { b.checked = on; b.dispatchEvent(new Event("change", { bubbles: true })); }
         });
-        curFormulas.buy = (st.buyFormula || []).slice();
-        curFormulas.sell = (st.sellFormula || []).slice();
+        curFormulas.buy = fixedLogic ? checkboxFormula("buy", checked("buy")) : (st.buyFormula || []).slice();
+        curFormulas.sell = fixedLogic ? checkboxFormula("sell", checked("sell")) : (st.sellFormula || []).slice();
+        if (fixedLogic) { st.buyFormula = curFormulas.buy.slice(); st.sellFormula = curFormulas.sell.slice(); }
         formulaSel.buy = -1; formulaSel.sell = -1;
         renderFormula("buy"); renderFormula("sell");
         panel.querySelectorAll("[data-bt-num]").forEach(function (n) {
@@ -2817,8 +2833,8 @@
       var screen = (st.screen || []).filter(function (id) { return BUY_EVALUABLE[id]; });
       var buyList = (st.buy || []).filter(function (id) { return BUY_EVALUABLE[id]; });
       var sell = (st.sell || []).filter(function (id) { return SELL_EVALUABLE[id]; });
-      var buyFormula = Array.isArray(st.buyFormula) ? st.buyFormula.filter(function (tk) { return tk === "and" || tk === "or" || tk === "not" || tk === "(" || tk === ")" || buyList.indexOf(tk) >= 0; }) : buildDefaultFormula(buyList, (st.buyOr || []).filter(function (id) { return buyList.indexOf(id) >= 0; }));
-      var sellFormula = Array.isArray(st.sellFormula) ? st.sellFormula.filter(function (tk) { return tk === "and" || tk === "or" || tk === "not" || tk === "(" || tk === ")" || sell.indexOf(tk) >= 0; }) : buildDefaultFormula(sell, st.sellOr ? st.sellOr.filter(function (id) { return sell.indexOf(id) >= 0; }) : sell.slice());
+      var buyFormula = fixedLogic ? checkboxFormula("buy", buyList) : Array.isArray(st.buyFormula) ? st.buyFormula.filter(function (tk) { return tk === "and" || tk === "or" || tk === "not" || tk === "(" || tk === ")" || buyList.indexOf(tk) >= 0; }) : buildDefaultFormula(buyList, (st.buyOr || []).filter(function (id) { return buyList.indexOf(id) >= 0; }));
+      var sellFormula = fixedLogic ? checkboxFormula("sell", sell) : Array.isArray(st.sellFormula) ? st.sellFormula.filter(function (tk) { return tk === "and" || tk === "or" || tk === "not" || tk === "(" || tk === ")" || sell.indexOf(tk) >= 0; }) : buildDefaultFormula(sell, st.sellOr ? st.sellOr.filter(function (id) { return sell.indexOf(id) >= 0; }) : sell.slice());
       return {
         buy: buyList, sell: sell, screen: screen, buyFormula: buyFormula, sellFormula: sellFormula,
         ddLimit: null,
