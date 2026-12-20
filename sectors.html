@@ -357,6 +357,11 @@
 </div>
 </div>
 <div class="bt-exec-col">
+<div class="bt-block" data-signal-block="buy-priority">
+<div class="bt-block-head"><h3>買い優先順位</h3></div>
+<div class="bt-item"><span class="bt-item-text">同じ日に候補が空き枠より多いときの選び方：<select class="bt-select" id="bt-buy-priority" aria-label="買い候補の優先順位"><option value="dvol" selected>売買代金が大きい順</option><option value="price">株価が高い順</option><option value="rs">RSが高い順</option><option value="code">銘柄コード順</option><option value="random">ランダム</option></select></span></div>
+<div class="bt-item"><span class="bt-item-text bt-exec-note">※保有銘柄数の制限と同様、バックテスト計算には未反映です。</span></div>
+</div>
 <div class="bt-block" data-signal-block="buy-exec">
 <div class="bt-block-head"><h3>買い執行</h3></div>
 <div class="bt-item"><span class="bt-item-text">買いシグナル成立後の執行：<select class="bt-select" id="bt-buy-exec-timing" aria-label="買いの執行タイミング"><option value="open" selected>翌営業日の始値</option><option value="close">翌営業日の引け</option></select></span></div>
