@@ -21,7 +21,9 @@
   function btExecNote() {
     var buyClose = (document.getElementById("bt-buy-exec-timing") || {}).value === "close";
     var sellClose = (document.getElementById("bt-sell-exec-timing") || {}).value === "close";
-    return "判定は終値、買いの執行は" + (buyClose ? "翌営業日の引け" : "翌営業日の始値") + "です（σ下落の買いは当日の終値で買います）。売りの執行は" + (sellClose ? "翌営業日の引け" : "翌営業日の始値") + "です。";
+    var panel = document.getElementById("backtest-panel");
+    var holdNote = panel && panel.getAttribute("data-bt-market") === "us" ? "保有期限は120営業日固定（経過日の終値で判定し、翌営業日に売却）。" : "";
+    return holdNote + "判定は終値、買いの執行は" + (buyClose ? "翌営業日の引け" : "翌営業日の始値") + "です（σ下落の買いは当日の終値で買います）。売りの執行は" + (sellClose ? "翌営業日の引け" : "翌営業日の始値") + "です。";
   }
 
   var PULLBACK_DEFS = [{"id":"trendlineLower","name":"トレンドライン下限","params":[]},{"id":"maTouch","name":"移動平均線タッチ","params":[["pbMA",[5,10,20,50,100,200],20,"","","ma"]]},{"id":"fibRetracement","name":"Fibonacci Retracement","params":[["pbFibPivot",[3,5,10,15,20],10,"Pivot "],["pbFib",[38.2,50,61.8],38.2,"戻し ","%"]]},{"id":"highPullback","name":"直近高値からの調整","params":[["pbHighDays",[10,20,50],20,"直近 ","日"],["pbHighPct",[3,5,8,10,15],5,"下落 ","%以上"]]},{"id":"sigmaPullback","name":"標準偏差による押し目","params":[["pbSigmaDays",[20,60,252],60,"期間 ","日"],["pbSigma",[1,1.5,2,2.5,3],1.5,"下落 ","σ以上"]]},{"id":"breakoutRetest","name":"ブレイクアウト後の押し目","params":[["pbBreakDays",[10,20,50,60,120],20,"高値期間 ","日"],["pbBreakAge",[5,10,20,30],10,"突破後 ","日以内"],["pbBreakTol",[0,0.5,1,2,3],1,"許容幅 ","%"]]}];
@@ -702,6 +704,9 @@
     }
     function sellReason(i, pos) {
       var sc = prepSc(pos && pos.sc ? pos.sc : cfg);
+      // Mandatory holding deadline is independent of optional exit rules and formula.
+      // Keep the existing convention: signal after 120 trading bars, fill next session.
+      if (cfg.maxHoldDays > 0 && i - pos.execIdx >= cfg.maxHoldDays) return "holdCap120";
       if (pos && pos.reason && sc.__exitMap[pos.reason]) {
         return sellCond(sc, sc.__exitMap[pos.reason], i, pos) ? sc.__exitMap[pos.reason] : null;
       }
@@ -867,6 +872,20 @@
     var MARKET = panel.getAttribute("data-bt-market") || "jp";
     // Fixed checkbox logic on the US backtest page; other pages retain their formula editor.
     var fixedLogic = panel.getAttribute("data-bt-fixed-logic");
+    // The US page uses a mandatory 120-session cap. Other markets retain their settings.
+    var mandatoryHoldDays = MARKET === "us" ? 120 : null;
+    function runPageBacktest(rows, config) {
+      if (!mandatoryHoldDays) return runBacktest(rows, config);
+      var isHoldingRule = function (id) { return /^(holdDays(?:10|20|40)?|holdCap(?:40|60|120))$/.test(id); };
+      var sell = (config.sell || []).filter(function (id) { return !isHoldingRule(id); });
+      var configFixed = Object.assign({}, config, {
+        maxHoldDays: mandatoryHoldDays,
+        sell: sell,
+        sellFormula: checkboxFormula("sell", sell),
+        exitRules: (config.exitRules || []).filter(function (r) { return !r || !isHoldingRule(r.sell); })
+      });
+      return runBacktest(rows, configFixed);
+    }
     function checkboxFormula(group, ids) {
       // "No stop loss" is not an exit trigger.
       var enabled = ids.filter(function(id) { return group !== "sell" || id !== "lossNone"; });
@@ -1903,7 +1922,7 @@
             out.push({ title: title, out: null, noData: "指定期間のデータがありません（保有データ：" + rows[0][0] + " 〜 " + lastDate + "）。" });
             return;
           }
-          var res = runBacktest(rows, {
+          var res = runPageBacktest(rows, {
             fromIdx: fromIdx, toIdx: toIdx, buy: cfgBase.buy, sell: cfgBase.sell, screen: cfgBase.screen, buyFormula: cfgBase.buyFormula, sellFormula: cfgBase.sellFormula,
             ddLimit: cfgBase.ddLimit, rsiBuy: rsiBuyVal, dropPct: dropPctVal, ddSell: ddSellVal, lossPct: lossPctVal, highPct: highPctVal, bounceCloseSigma: bounceCloseSigmaVal, streakSigma: streakSigmaVal, sigmaRiseSigma: sigmaRiseSigmaVal, streakRiseSigma: streakRiseSigmaVal, sellExecTiming: (document.getElementById("bt-sell-exec-timing") || {}).value || "open", buyExecTiming: (document.getElementById("bt-buy-exec-timing") || {}).value || "open", maDays: maDaysVal, bollSigma: bollSigmaVal, bollSellSigma: bollSellSigmaVal, breakoutDays: breakoutDaysVal, pbTrendPivot: 20, pbTrendTol: 0, pbMA: numOf("pbMA"), pbMATol: 0, pbFibPivot: numOf("pbFibPivot"), pbFib: numOf("pbFib"), pbHighDays: numOf("pbHighDays"), pbHighPct: numOf("pbHighPct"), pbSigmaDays: numOf("pbSigmaDays"), pbSigma: numOf("pbSigma"), pbBreakDays: numOf("pbBreakDays"), pbBreakAge: numOf("pbBreakAge"), pbBreakTol: numOf("pbBreakTol"), chBPivot: 3, chBRise: 20, chBMinDepth: 8, chBMaxDepth: 40, chBRim: 10, chBHandle: 15, chBMinDays: 3, chBMaxDays: 30, chBVolume: 1.2, chDPivot: 3, chDRise: 20, chDMinDepth: 8, chDMaxDepth: 40, chDRim: 10, chDHandle: 15, chDMinDays: 3, chDMaxDays: 30, profitPct: profitPctVal, holdDays: holdDaysVal, reentry: slotsApi.activeReentry(), exitRules: slotsApi.activeExitRules(), startHeld: slotsApi.activeStartHeld()
           });
@@ -2614,7 +2633,7 @@
             if (fromIdx < 0) return;
             var toIdx = Math.min(rows.length - 1, fromIdx + horizon - 1);
             if (toIdx <= fromIdx) return;
-            var out = runBacktest(rows, {
+            var out = runPageBacktest(rows, {
               fromIdx: fromIdx, toIdx: toIdx, judgeRows: (ctx.store.__judge || {})[code] || null, buy: buy, sell: sell, buyFormula: buyFormulaNow, sellFormula: sellFormulaNow,
               ddLimit: ddLimit, rsiBuy: rsiBuyVal, dropPct: dropPctVal, ddSell: ddSellVal, lossPct: lossPctVal, highPct: highPctVal, bounceCloseSigma: bounceCloseSigmaVal, streakSigma: streakSigmaVal, sigmaRiseSigma: sigmaRiseSigmaVal, streakRiseSigma: streakRiseSigmaVal, sellExecTiming: (document.getElementById("bt-sell-exec-timing") || {}).value || "open", buyExecTiming: (document.getElementById("bt-buy-exec-timing") || {}).value || "open", maDays: maDaysVal, bollSigma: bollSigmaVal, bollSellSigma: bollSellSigmaVal, breakoutDays: breakoutDaysVal, pbTrendPivot: 20, pbTrendTol: 0, pbMA: numOf("pbMA"), pbMATol: 0, pbFibPivot: numOf("pbFibPivot"), pbFib: numOf("pbFib"), pbHighDays: numOf("pbHighDays"), pbHighPct: numOf("pbHighPct"), pbSigmaDays: numOf("pbSigmaDays"), pbSigma: numOf("pbSigma"), pbBreakDays: numOf("pbBreakDays"), pbBreakAge: numOf("pbBreakAge"), pbBreakTol: numOf("pbBreakTol"), chBPivot: 3, chBRise: 20, chBMinDepth: 8, chBMaxDepth: 40, chBRim: 10, chBHandle: 15, chBMinDays: 3, chBMaxDays: 30, chBVolume: 1.2, chDPivot: 3, chDRise: 20, chDMinDepth: 8, chDMaxDepth: 40, chDRim: 10, chDHandle: 15, chDMinDays: 3, chDMaxDays: 30, profitPct: profitPctVal, holdDays: holdDaysVal, reentry: slotsApi.activeReentry(), exitRules: slotsApi.activeExitRules(), startHeld: slotsApi.activeStartHeld()
             });
@@ -2786,7 +2805,7 @@
             entries.push({ title: title, out: null, noData: "指定期間のデータがありません（保有データ：" + rows[0][0] + " 〜 " + lastDate + "）。" });
             return;
           }
-          var out = runBacktest(rows, {
+          var out = runPageBacktest(rows, {
             fromIdx: fromIdx, toIdx: toIdx, judgeRows: item.judgeRows || null, buy: buyCfg, sell: sell, screen: screen, buyFormula: buyFormulaNow, sellFormula: sellFormulaNow,
             ddLimit: ddLimit, rsiBuy: rsiBuyVal, dropPct: dropPctVal, ddSell: ddSellVal, lossPct: lossPctVal, highPct: highPctVal, bounceCloseSigma: bounceCloseSigmaVal, streakSigma: streakSigmaVal, sigmaRiseSigma: sigmaRiseSigmaVal, streakRiseSigma: streakRiseSigmaVal, sellExecTiming: (document.getElementById("bt-sell-exec-timing") || {}).value || "open", buyExecTiming: (document.getElementById("bt-buy-exec-timing") || {}).value || "open", maDays: maDaysVal, bollSigma: bollSigmaVal, bollSellSigma: bollSellSigmaVal, breakoutDays: breakoutDaysVal, pbTrendPivot: 20, pbTrendTol: 0, pbMA: numOf("pbMA"), pbMATol: 0, pbFibPivot: numOf("pbFibPivot"), pbFib: numOf("pbFib"), pbHighDays: numOf("pbHighDays"), pbHighPct: numOf("pbHighPct"), pbSigmaDays: numOf("pbSigmaDays"), pbSigma: numOf("pbSigma"), pbBreakDays: numOf("pbBreakDays"), pbBreakAge: numOf("pbBreakAge"), pbBreakTol: numOf("pbBreakTol"), chBPivot: 3, chBRise: 20, chBMinDepth: 8, chBMaxDepth: 40, chBRim: 10, chBHandle: 15, chBMinDays: 3, chBMaxDays: 30, chBVolume: 1.2, chDPivot: 3, chDRise: 20, chDMinDepth: 8, chDMaxDepth: 40, chDRim: 10, chDHandle: 15, chDMinDays: 3, chDMaxDays: 30, profitPct: profitPctVal, holdDays: holdDaysVal, reentry: slotsApi.activeReentry(), exitRules: slotsApi.activeExitRules(), startHeld: slotsApi.activeStartHeld()
           });
@@ -2941,7 +2960,7 @@
               entries.push({ title: title, out: null, noData: "指定期間のデータがありません（保有データ：" + rows[0][0] + " 〜 " + lastDate + "）。" });
               return;
             }
-            entries.push({ title: title, out: runBacktest(rows, Object.assign({ fromIdx: fromIdx, toIdx: toIdx, judgeRows: item.judgeRows || null }, cfg)) });
+            entries.push({ title: title, out: runPageBacktest(rows, Object.assign({ fromIdx: fromIdx, toIdx: toIdx, judgeRows: item.judgeRows || null }, cfg)) });
           });
           return { name: it.name, cfg: cfg, entries: entries };
         });
@@ -3221,7 +3240,7 @@
         function rollEntries(p, rd) {
           return rd.wins.map(function (w) {
             var t = validTargets[w.t];
-            return { title: t.title, out: runBacktest(t.rows, Object.assign({ fromIdx: w.fromIdx, toIdx: w.toIdx, judgeRows: t.judgeRows || null }, p.cfg)) };
+            return { title: t.title, out: runPageBacktest(t.rows, Object.assign({ fromIdx: w.fromIdx, toIdx: w.toIdx, judgeRows: t.judgeRows || null }, p.cfg)) };
           });
         }
         function statOf(entries) {
@@ -3530,7 +3549,7 @@
         }
         function patEntries(p) {
           return targets.map(function (t) {
-            return t.rows ? { title: t.title, out: runBacktest(t.rows, Object.assign({ fromIdx: t.fromIdx, toIdx: t.toIdx, judgeRows: t.judgeRows || null }, p.cfg)) } : { title: t.title, out: null, noData: t.noData };
+            return t.rows ? { title: t.title, out: runPageBacktest(t.rows, Object.assign({ fromIdx: t.fromIdx, toIdx: t.toIdx, judgeRows: t.judgeRows || null }, p.cfg)) } : { title: t.title, out: null, noData: t.noData };
           });
         }
         var done = 0;
