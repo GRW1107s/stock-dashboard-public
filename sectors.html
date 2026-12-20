@@ -160,7 +160,7 @@
 .bt-exec-col{display:flex;flex-direction:column;gap:14px;flex:0 0 auto}
 .bt-exec-note{display:block;color:#64748b;font-size:11px;margin-top:2px}
 .bt-block.screen{margin-top:12px}
-.bt-screen-row{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}.bt-screen-row>.bt-holdings-block .bt-holdings-options{display:flex;flex-wrap:wrap;gap:6px 18px}.bt-holdings-option{display:inline-flex;align-items:center;gap:6px;padding:3px 6px;font-size:12px;cursor:pointer}.bt-holdings-option input{margin:0;accent-color:#2563eb}.bt-holdings-note{margin-top:12px;font-size:12px;color:#475569;line-height:1.6}.bt-screen-row .bt-rs-formula{overflow-wrap:anywhere}@media(max-width:1100px){.bt-screen-row{grid-template-columns:repeat(2,minmax(0,1fr))}.bt-screen-row>[data-signal-block="screen-cap"]{grid-column:1/-1}}@media(max-width:650px){.bt-screen-row{grid-template-columns:minmax(0,1fr)}}.bt-rs-row{display:flex;flex-wrap:wrap;gap:6px 18px}.bt-rs-formula{margin-top:12px;padding-top:12px;font-size:12px;color:#475569;line-height:1.8}
+.bt-screen-row{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}.bt-holdings-block input[type="radio"]{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:13px;height:13px;border:1px solid #767676;border-radius:2px;background:#fff;display:inline-grid;place-content:center;cursor:pointer}.bt-holdings-block input[type="radio"]:checked{background:#2563eb;border-color:#2563eb}.bt-holdings-block input[type="radio"]:checked::before{content:"";display:block;box-sizing:border-box;width:5px;height:8px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:translateY(-1px) rotate(45deg)}.bt-holdings-block input[type="radio"]:focus-visible{outline:2px solid #2563eb;outline-offset:2px}.bt-screen-row .bt-rs-formula{overflow-wrap:anywhere}@media(max-width:1100px){.bt-screen-row{grid-template-columns:repeat(2,minmax(0,1fr))}.bt-screen-row>[data-signal-block="screen-cap"]{grid-column:1/-1}}@media(max-width:650px){.bt-screen-row{grid-template-columns:minmax(0,1fr)}}.bt-rs-row{display:flex;flex-wrap:wrap;gap:6px 18px}.bt-rs-formula{margin-top:12px;padding-top:12px;font-size:12px;color:#475569;line-height:1.8}
 .bt-screen-row>.bt-block.screen{min-width:0;display:flex;flex-direction:column;justify-content:flex-start}.bt-screen-row .bt-block-head{flex:none}.bt-screen-row .bt-block-foot{margin-top:auto;padding-top:10px}
 @media (max-width:760px){.bt-main{flex-direction:column}.bt-strat-tabs{flex-direction:row;flex-wrap:wrap}.bt-strat-tab{width:auto}}
 
@@ -302,12 +302,12 @@
 </div>
 <div class="bt-block screen bt-holdings-block" data-signal-block="screen-holdings">
 <div class="bt-block-head"><h3 id="bt-holdings-title">保有銘柄の制限</h3></div>
-<div class="bt-holdings-options" role="radiogroup" aria-labelledby="bt-holdings-title">
-<label class="bt-holdings-option"><input type="radio" name="bt-max-holdings" value="5">5銘柄</label>
-<label class="bt-holdings-option"><input type="radio" name="bt-max-holdings" value="10" checked>10銘柄</label>
-<label class="bt-holdings-option"><input type="radio" name="bt-max-holdings" value="15">15銘柄</label>
+<div class="bt-rs-row" role="radiogroup" aria-labelledby="bt-holdings-title">
+<label class="bt-item"><span class="bt-ck"><input type="radio" name="bt-max-holdings" value="5"></span><span class="bt-item-text">5銘柄</span></label>
+<label class="bt-item"><span class="bt-ck"><input type="radio" name="bt-max-holdings" value="10" checked></span><span class="bt-item-text">10銘柄</span></label>
+<label class="bt-item"><span class="bt-ck"><input type="radio" name="bt-max-holdings" value="15"></span><span class="bt-item-text">15銘柄</span></label>
 </div>
-<div class="bt-holdings-note">※選択した保有枠はバックテスト計算には未反映です。</div>
+<div class="bt-rs-formula">※保有枠はバックテスト計算に未反映です。</div>
 </div>
 </div>
 <div class="bt-main">
