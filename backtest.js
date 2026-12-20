@@ -22,7 +22,7 @@
     var buyClose = (document.getElementById("bt-buy-exec-timing") || {}).value === "close";
     var sellClose = (document.getElementById("bt-sell-exec-timing") || {}).value === "close";
     var panel = document.getElementById("backtest-panel");
-    var holdNote = panel && panel.getAttribute("data-bt-market") === "us" ? "保有期限は120営業日固定（経過日の終値で判定し、翌営業日に売却）。" : "";
+    var holdNote = panel && panel.getAttribute("data-bt-market") === "us" ? "保有期限は120営業日固定（買付日を0日とし、119営業日後の終値で判定、120営業日後に売却）。" : "";
     return holdNote + "判定は終値、買いの執行は" + (buyClose ? "翌営業日の引け" : "翌営業日の始値") + "です（σ下落の買いは当日の終値で買います）。売りの執行は" + (sellClose ? "翌営業日の引け" : "翌営業日の始値") + "です。";
   }
 
@@ -705,8 +705,8 @@
     function sellReason(i, pos) {
       var sc = prepSc(pos && pos.sc ? pos.sc : cfg);
       // Mandatory holding deadline is independent of optional exit rules and formula.
-      // Keep the existing convention: signal after 120 trading bars, fill next session.
-      if (cfg.maxHoldDays > 0 && i - pos.execIdx >= cfg.maxHoldDays) return "holdCap120";
+      // Signal one session before the deadline so execution occurs by day 120.
+      if (cfg.maxHoldDays > 0 && i - pos.execIdx >= cfg.maxHoldDays - 1) return "holdCap120";
       if (pos && pos.reason && sc.__exitMap[pos.reason]) {
         return sellCond(sc, sc.__exitMap[pos.reason], i, pos) ? sc.__exitMap[pos.reason] : null;
       }
