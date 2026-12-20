@@ -348,7 +348,7 @@
 <div class="bt-item bt-item-indent" style="margin-left:28px"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="takeProfit30" aria-label="条件を有効化"></span><span class="bt-item-text">買値からの上昇：30%</span></div>
 <div class="bt-item bt-item-indent" style="margin-left:28px"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="takeProfit50" aria-label="条件を有効化"></span><span class="bt-item-text">買値からの上昇：50%</span></div>
 <p class="bt-group" style="margin-left:14px">保有上限</p>
-<div class="bt-item bt-item-indent" style="margin-left:28px"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="holdCap120" aria-label="条件を有効化"></span><span class="bt-item-text">保有上限：120日</span></div>
+<div class="bt-item bt-item-indent" style="margin-left:28px"><span class="bt-item-text">保有上限：120営業日（固定）</span></div>
 <p class="bt-group" style="margin-left:14px">RSI</p>
 <div class="bt-item bt-item-indent" style="margin-left:28px"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="rsiLe80" aria-label="条件を有効化"></span><span class="bt-item-text">RSI(14)≧80</span></div>
 <div class="bt-item bt-item-indent" style="margin-left:28px"><span class="bt-ck"><input type="checkbox" class="bt-check" data-bt="sell" value="rsiLe85" aria-label="条件を有効化"></span><span class="bt-item-text">RSI(14)≧85</span></div>
@@ -738,7 +738,7 @@ document.addEventListener('click',function(e){
   },250);
  }
 });
-</script><script src="./backtest.js?v=20261220-fixed-logic" defer></script>
+</script><script src="./backtest.js?v=20261220-hold120-fixed" defer></script>
 <script src="./backtest-results.js?v=20261128restore" defer></script>
 <script>
 (function(){
