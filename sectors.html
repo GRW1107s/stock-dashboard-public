@@ -160,8 +160,7 @@
 .bt-exec-col{display:flex;flex-direction:column;gap:14px;min-width:0;grid-column:3}.bt-exec-col .bt-block{min-width:0}.bt-exec-col select{max-width:100%}
 @media (min-width:1001px){
   .bt-main>.bt-signal-grid,.bt-main>.bt-exec-col{align-self:stretch}
-  .bt-main>.bt-exec-col:not(:has(>.bt-closed)){display:grid;grid-template-rows:repeat(3,1fr)}
-  .bt-exec-col>.bt-block:not(.bt-closed){flex:1 1 0}
+  .bt-main>.bt-exec-col{display:grid;grid-template-rows:repeat(3,1fr)}
 }
 .bt-exec-col label.bt-item{display:inline-flex;align-items:center;gap:6px;padding:3px 6px;font-size:12px;line-height:normal;color:#000;font-weight:400}
 .bt-exec-col label.bt-item .bt-item-text{flex:auto}
@@ -774,7 +773,7 @@ document.addEventListener('click',function(e){
   },250);
  }
 });
-</script><script src="./backtest.js?v=20261220-hold120-exact" defer></script>
+</script><script src="./backtest.js?v=20261221-exec-open" defer></script>
 <script src="./backtest-results.js?v=20261128restore" defer></script>
 <script>
 (function(){
