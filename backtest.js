@@ -1160,7 +1160,7 @@
         return b;
       }
       panel.querySelectorAll(".bt-block").forEach(function (block) {
-        // No collapse toggle on screening blocks (2026-12-13 GRW).
+        if (block.closest(".bt-exec-col")) return;
         if (block.classList.contains("buy") || block.classList.contains("sell") || block.classList.contains("screen")) return;
         var head = block.querySelector(".bt-block-head");
         if (!head) return;
