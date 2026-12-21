@@ -359,17 +359,24 @@
 <div class="bt-exec-col">
 <div class="bt-block" data-signal-block="buy-priority">
 <div class="bt-block-head"><h3>買い優先順位</h3></div>
-<div class="bt-item"><span class="bt-item-text">同じ日に候補が空き枠より多いときの選び方：<select class="bt-select" id="bt-buy-priority" aria-label="買い候補の優先順位"><option value="dvol" selected>売買代金が大きい順</option><option value="price">株価が高い順</option><option value="rs">RSが高い順</option><option value="code">銘柄コード順</option><option value="random">ランダム</option></select></span></div>
+<input type="hidden" id="bt-buy-priority" value="dvol">
+<label class="bt-item"><span class="bt-ck"><input type="checkbox" data-choice="bt-buy-priority" value="rs"></span><span class="bt-item-text">RSの高い順</span></label>
+<label class="bt-item"><span class="bt-ck"><input type="checkbox" data-choice="bt-buy-priority" value="deep"></span><span class="bt-item-text">買い条件を強く満たす順</span></label>
+<label class="bt-item"><span class="bt-ck"><input type="checkbox" data-choice="bt-buy-priority" value="dvol" checked></span><span class="bt-item-text">売買代金の大きい順</span></label>
 <div class="bt-item"><span class="bt-item-text bt-exec-note">※保有銘柄数の制限と同様、バックテスト計算には未反映です。</span></div>
 </div>
 <div class="bt-block" data-signal-block="buy-exec">
 <div class="bt-block-head"><h3>買い執行</h3></div>
-<div class="bt-item"><span class="bt-item-text">買いシグナル成立後の執行：<select class="bt-select" id="bt-buy-exec-timing" aria-label="買いの執行タイミング"><option value="open" selected>翌営業日の始値</option><option value="close">翌営業日の引け</option></select></span></div>
+<input type="hidden" id="bt-buy-exec-timing" value="open">
+<label class="bt-item"><span class="bt-ck"><input type="checkbox" data-choice="bt-buy-exec-timing" value="open" checked></span><span class="bt-item-text">翌営業日の始値</span></label>
+<label class="bt-item"><span class="bt-ck"><input type="checkbox" data-choice="bt-buy-exec-timing" value="close"></span><span class="bt-item-text">翌営業日の引け</span></label>
 <div class="bt-item"><span class="bt-item-text bt-exec-note">σ下落の引け成行買い（bounceClose）は、この設定に関わらず当日の終値で買います。</span></div>
 </div>
 <div class="bt-block" data-signal-block="sell-exec">
 <div class="bt-block-head"><h3>売り執行</h3></div>
-<div class="bt-item"><span class="bt-item-text">売りシグナル成立後の執行：<select class="bt-select" id="bt-sell-exec-timing" aria-label="売りの執行タイミング"><option value="open" selected>翌営業日の始値</option><option value="close">翌営業日の引け</option></select></span></div>
+<input type="hidden" id="bt-sell-exec-timing" value="open">
+<label class="bt-item"><span class="bt-ck"><input type="checkbox" data-choice="bt-sell-exec-timing" value="open" checked></span><span class="bt-item-text">翌営業日の始値</span></label>
+<label class="bt-item"><span class="bt-ck"><input type="checkbox" data-choice="bt-sell-exec-timing" value="close"></span><span class="bt-item-text">翌営業日の引け</span></label>
 </div>
 </div>
 </div>
@@ -407,6 +414,22 @@
   const fromDate=document.getElementById('bt-from');
   const toDate=document.getElementById('bt-to');
   const sellExecTiming=document.getElementById('bt-sell-exec-timing');
+  // Keep the existing execution API in sync with the visible checkboxes.
+  const choiceFields=['bt-buy-priority','bt-buy-exec-timing','bt-sell-exec-timing'].map(id=>document.getElementById(id));
+  function syncChoice(field){
+    const boxes=Array.from(panel.querySelectorAll('[data-choice="'+field.id+'"]'));
+    if(!boxes.some(box=>box.value===field.value))field.value=field.id==="bt-buy-priority"?"dvol":"open";
+    boxes.forEach(box=>{box.checked=box.value===field.value;});
+  }
+  choiceFields.forEach(field=>{
+    panel.querySelectorAll('[data-choice="'+field.id+'"]').forEach(box=>{
+      box.addEventListener('change',()=>{
+        field.value=box.value;
+        syncChoice(field);
+        save();
+      });
+    });
+  });
   function save(){
     const state={screen:boxes.filter(b=>b.dataset.bt==='screen'&&b.checked).map(b=>b.value),
                  buy:boxes.filter(b=>b.dataset.bt==='buy'&&b.checked).map(b=>b.value),
@@ -420,6 +443,7 @@
                  universe:universe.value,period:period.value,
                  mode:mode?mode.value:'normal',rollHorizon:rollHorizon?rollHorizon.value:'21',
                  symbols:symbols?symbols.value:'',from:fromDate?fromDate.value:'',to:toDate?toDate.value:'',rsiV:2,
+                 buyPriority:choiceFields[0].value,buyExecTiming:choiceFields[1].value,
                  sellExecTiming:sellExecTiming?sellExecTiming.value:'open'};
     try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
     summary.textContent='スクリーニング条件 '+state.screen.length+'件 / 買い条件 '+state.buy.length+'件 / 売り条件 '+state.sell.length+'件 を選択中'+((state.buy.length+state.screen.length)===0?'（買い・スクリーニング条件が未選択です）':'');
@@ -451,6 +475,8 @@
       if(saved.symbols&&symbols)symbols.value=saved.symbols;
       if(saved.from&&fromDate)fromDate.value=String(saved.from).replace(/-/g,'/');
       if(saved.to&&toDate)toDate.value=String(saved.to).replace(/-/g,'/');
+      if(saved.buyPriority)choiceFields[0].value=saved.buyPriority;
+      if(saved.buyExecTiming)choiceFields[1].value=saved.buyExecTiming;
       if(saved.sellExecTiming&&sellExecTiming)sellExecTiming.value=saved.sellExecTiming;
     }
   }catch(e){}
@@ -482,7 +508,7 @@
   if(symbols){symbols.addEventListener('change',save);symbols.addEventListener('input',save);}
   if(fromDate)fromDate.addEventListener('change',save);
   if(toDate)toDate.addEventListener('change',save);
-  if(sellExecTiming)sellExecTiming.addEventListener('change',save);
+  choiceFields.forEach(syncChoice);
   // Dates can be typed as yyyymmdd: digits are grouped with '/' as you
   // type, and pressing Enter inserts a '/' at the caret.
   [fromDate,toDate].forEach(el=>{
